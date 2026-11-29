@@ -25,7 +25,7 @@ jobs:
       - name: Install dependencies
         run: npm install
 
-      - name: Build native Google plugin
+      - name: Build Google Login Bundle
         run: npm run build
 
       - name: Create Android project
