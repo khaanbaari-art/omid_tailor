@@ -1,0 +1,6 @@
+{
+  "appId": "com.omidtailor.app",
+  "appName": "OMID TAILOR",
+  "webDir": ".",
+  "bundledWebRuntime": false
+}
