@@ -1,6 +1,7 @@
 const $=id=>document.getElementById(id), keys=['قد','شانه','آستین','بغل','شلوار','یخن','دم پاچه','دم آستین'];
 const collars=['انتخاب کنید','واسکتی','شعبازی','چپه یخن','دیزاین','ملی','عربی','سرشانه','خامک'], sleeves=['انتخاب کنید','ساده','ساده کمبر','کفک','چاک دار','بلوتوث','محراب','چتکه دار'], bags=['انتخاب کنید','کیسه رو','کیسه ملایی','کیسه جاقلمی','کیسه پرک دار'];
-let db=JSON.parse(localStorage.omidDB||'{"customers":[],"orders":[],"expenses":[],"nextOrderNumber":1}');db.customers ||= [];db.orders ||= [];db.expenses ||= [];db.nextOrderNumber ||= Math.max(1,...db.orders.map(o=>Number(o.orderNo)||0))+1;db.orders.forEach(o=>{if(!o.orderNo){o.orderNo=String(db.nextOrderNumber++).padStart(3,'0')}o.status ||= 'current';o.payments ||= []});const save=()=>{localStorage.omidDB=JSON.stringify(db);render();window.omidCloud?.queueSave(db)};
+let db=JSON.parse(localStorage.omidDB||'{"customers":[],"orders":[],"expenses":[],"nextOrderNumber":1}');
+db.customers ||= [];db.orders ||= [];db.expenses ||= [];db.nextOrderNumber ||= Math.max(1,...db.orders.map(o=>Number(o.orderNo)||0))+1;db.orders.forEach(o=>{if(!o.orderNo){o.orderNo=String(db.nextOrderNumber++).padStart(3,'0')}o.status ||= 'current';o.payments ||= []});const save=()=>{localStorage.omidDB=JSON.stringify(db);render();window.omidCloud?.queueSave(db)};
 function faDate(d=new Date()){let p=new Intl.DateTimeFormat('en-u-ca-persian-nu-latn',{year:'numeric',month:'numeric',day:'numeric'}).formatToParts(d),v={};p.forEach(x=>v[x.type]=x.value);return `${v.year}/${Number(v.month)}/${Number(v.day)}`}
 $('today').textContent=faDate();setInterval(()=>$('today').textContent=faDate(),60000);
 function tab(id){document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.tab===id))}window.tab=tab;document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
@@ -17,24 +18,29 @@ window.openReceiptChoices=id=>{let o=db.orders.find(x=>x.id===id);if(o)chooseRec
 function englishDigits(v){return String(v??'—').replace(/[۰-۹٠-٩]/g,ch=>{let p='۰۱۲۳۴۵۶۷۸۹';let a='٠١٢٣٤٥٦٧٨٩';let i=p.indexOf(ch);return i>=0?String(i):String(a.indexOf(ch))})}
 function receiptRow(label,value,numeric=false){return `<p class="receipt-row"><span>${label}:</span><span class="receipt-value ${numeric?'num':''}">${esc(englishDigits(value===undefined||value===null||value===''?'—':value))}</span></p>`}
 function printReceipt(o,type){let isCustomer=type==='customer',left=Number(o.price||0)-Number(o.paid||0),rows;
- if(isCustomer){rows=[receiptRow('مشتری',o.customerName),receiptRow('شماره سفارش',o.orderNo||o.id,true),receiptRow('متراژ پارچه',o.meters,true),receiptRow('قیمت کل',Number(o.price||0).toLocaleString('en-US'),true),receiptRow('پیش‌پرداخت',Number(o.paid||0).toLocaleString('en-US'),true),receiptRow('باقی‌مانده',left.toLocaleString('en-US'),true),receiptRow('تاریخ وصول',o.received),receiptRow('تاریخ تحویل',o.delivery||'—')].join('')}
- else {rows=[receiptRow('مشتری',o.customerName),receiptRow('شماره سفارش',o.orderNo||o.id,true),'<hr>',...keys.map((k,i)=>receiptRow(k,o.measures?.[i]||'—',true)),receiptRow('مدل یخن',o.collar||'—'),receiptRow('مدل آستین',o.sleeve||'—'),receiptRow('مدل کیسه',o.bag||'—'),receiptRow('تاریخ تحویل',o.delivery||'—')].join('')}
- let w=window.open('','_blank');if(!w){alert('برای چاپ، اجازه بازشدن پنجره چاپ را بده.');return}
- w.document.write(`<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><title>رسید ${isCustomer?'مشتری':'خیاط'} - خیاطی امید</title><style>@page{size:58mm auto;margin:2mm}*{box-sizing:border-box}body{font:12px Tahoma,sans-serif;width:54mm;margin:auto;color:#000;line-height:1.8}h3{text-align:center;margin:5px 0}.logo{text-align:center;font-size:20px}.small{font-size:10px;text-align:center}.receipt{padding:2px}.receipt-row{display:flex;align-items:baseline;justify-content:flex-start;gap:5px;margin:5px 0}.receipt-value{display:inline-block;margin-inline-start:4px;padding-inline-start:2px;unicode-bidi:isolate;overflow-wrap:anywhere}.receipt-value.num{direction:ltr;text-align:left;font-family:Arial,Tahoma,sans-serif;white-space:nowrap}hr{border:0;border-top:1px dashed #000;margin:8px 0}</style></head><body><section class="receipt"><div class="logo">✂ 🧵</div><h3>خیاطی و پارچه‌فروشی امید</h3><p class="small">${isCustomer?'رسید مخصوص مشتری':'رسید مخصوص خیاط - اندازه و مدل'}</p><hr>${rows}<hr>${isCustomer?'<p class="small">از اعتماد شما سپاسگزاریم</p>':'<p class="small">رسید داخلی خیاطی امید</p>'}</section><script>window.onload=()=>setTimeout(()=>window.print(),350)<\/script></body></html>`);w.document.close()}
-
+if(isCustomer){rows=[receiptRow('مشتری',o.customerName),receiptRow('شماره سفارش',o.orderNo||o.id,true),receiptRow('متراژ پارچه',o.meters,true),receiptRow('قیمت کل',Number(o.price||0).toLocaleString('en-US'),true),receiptRow('پیش‌پرداخت',Number(o.paid||0).toLocaleString('en-US'),true),receiptRow('باقی‌مانده',left.toLocaleString('en-US'),true),receiptRow('تاریخ وصول',o.received),receiptRow('تاریخ تحویل',o.delivery||'—')].join('')}
+else{rows=[receiptRow('مشتری',o.customerName),receiptRow('شماره سفارش',o.orderNo||o.id,true),'<hr>',...keys.map((k,i)=>receiptRow(k,o.measures?.[i]||'—',true)),receiptRow('مدل یخن',o.collar||'—'),receiptRow('مدل آستین',o.sleeve||'—'),receiptRow('مدل کیسه',o.bag||'—'),receiptRow('تاریخ تحویل',o.delivery||'—')].join('')}
+let w=window.open('','_blank');if(!w){alert('برای چاپ، اجازه بازشدن پنجره چاپ را بده.');return}
+w.document.write(`<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><title>رسید ${isCustomer?'مشتری':'خیاط'} - خیاطی امید</title><style>@page{size:58mm auto;margin:2mm}*{box-sizing:border-box}body{font:12px Tahoma,sans-serif;width:54mm;margin:auto;color:#000;line-height:1.8}h3{text-align:center;margin:5px 0}.logo{text-align:center;font-size:20px}.small{font-size:10px;text-align:center}.receipt{padding:2px}.receipt-row{display:flex;align-items:baseline;justify-content:flex-start;gap:5px;margin:5px 0}.receipt-value{display:inline-block;margin-inline-start:4px;padding-inline-start:2px;unicode-bidi:isolate;overflow-wrap:anywhere}.receipt-value.num{direction:ltr;text-align:left;font-family:Arial,Tahoma,sans-serif;white-space:nowrap}hr{border:0;border-top:1px dashed #000;margin:8px 0}</style></head><body><section class="receipt"><div class="logo">✂ 🧵</div><h3>خیاطی و پارچه‌فروشی امید</h3><p class="small">${isCustomer?'رسید مخصوص مشتری':'رسید مخصوص خیاط - اندازه و مدل'}</p><hr>${rows}<hr>${isCustomer?'<p class="small">از اعتماد شما سپاسگزاریم</p>':'<p class="small">رسید داخلی خیاطی امید</p>'}</section><script>window.onload=()=>setTimeout(()=>window.print(),350)<\/script></body></html>`);w.document.close()}
 function renderCustomers(){let q=$('customerSearch').value.toLowerCase();$('customerList').innerHTML=db.customers.filter(c=>(c.name+c.phone).toLowerCase().includes(q)).map(c=>`<article class="item"><b>${esc(c.name)}</b><small>${esc(c.phone||'بدون شماره')} · ${db.orders.filter(o=>o.customerId===c.id).length} سفارش</small><p>اندازه‌ها: ${c.measures.map((v,i)=>keys[i]+': '+(v||'—')).join('، ')}</p><p>یخن: ${esc(c.collar||'—')} | آستین: ${esc(c.sleeve||'—')} | کیسه: ${esc(c.bag||'—')}</p><div class="actions"><button class="gold" onclick="newOrder('${c.id}')">＋ ثبت سفارش جدید</button><button onclick="editCustomer('${c.id}')">ویرایش اندازه‌ها</button></div></article>`).join('')||'<p class="muted">هنوز مشتری ثبت نشده است.</p>'}
-function orderCard(o,done=false){let balance=Math.max(0,Number(o.price)-Number(o.paid||0));return `<article class="item"><b>${esc(o.customerName)}</b><small>سفارش ${o.orderNo||o.id} · وصول ${o.received}</small><p>متراژ: ${esc(o.meters)} | کل: ${Number(o.price).toLocaleString('fa-IR')} | پرداخت: ${Number(o.paid||0).toLocaleString('fa-IR')} | باقی: ${balance.toLocaleString('fa-IR')}</p><p>تحویل: ${esc(o.delivery||'تعیین نشده')} · وضعیت: ${done?'تکمیل‌شده':'در حال انجام'}</p><div class="actions"><button onclick="openReceiptChoices('${o.id}')">انتخاب نوع رسید</button>${!done?`<button onclick="addPayment('${o.id}')">ثبت پرداخت</button><button class="gold" onclick="completeOrder('${o.id}')">تکمیل شد</button>`:''}</div></article>`}function renderOrders(){let q=$('orderSearch').value.toLowerCase();$('orderList').innerHTML=db.orders.filter(o=>o.status!=='completed'&&(o.customerName+(o.orderNo||o.id)).toLowerCase().includes(q)).map(o=>orderCard(o)).join('')||'<p class="muted">سفارش جاری وجود ندارد.</p>'; $('completedList').innerHTML=db.orders.filter(o=>o.status==='completed').map(o=>orderCard(o,true)).join('')||'<p class="muted">هنوز سفارشی تکمیل نشده است.</p>';let balances={};db.orders.forEach(o=>{balances[o.customerId]=(balances[o.customerId]||0)+Math.max(0,Number(o.price)-Number(o.paid||0))});$('debtList').innerHTML=db.customers.map(c=>({c,b:balances[c.id]||0})).filter(x=>x.b>0).map(x=>`<article class="item"><b>${esc(x.c.name)}</b><p>طلب باقی‌مانده: <strong>${x.b.toLocaleString('fa-IR')}</strong></p></article>`).join('')||'<p class="muted">هیچ طلب باقی‌مانده‌ای ثبت نشده است.</p>'}window.printById=id=>window.openReceiptChoices(id);window.completeOrder=id=>{let o=db.orders.find(x=>x.id===id);if(o&&confirm('این سفارش تکمیل شد و به فهرست تکمیل‌شده منتقل شود؟')){o.status='completed';o.completedDate=faDate();save()}};window.addPayment=id=>{let o=db.orders.find(x=>x.id===id);if(!o)return;let amount=Number(prompt('مبلغ پرداخت جدید را وارد کن:',''));if(!Number.isFinite(amount)||amount<=0)return alert('مبلغ معتبر نیست');if(amount>Number(o.price)-Number(o.paid||0))return alert('مبلغ از باقی‌مانده بیشتر است');o.paid=Number(o.paid||0)+amount;o.payments ||= [];o.payments.push({amount,date:faDate()});save()};window.printerInfo=()=>alert('برای چاپ مستقیم مانند برنامه نمونه، باید نسخه APK اندروید با پشتیبانی بلوتوث کلاسیک SPP و فرمان‌های ESC/POS ساخته شود. نسخه وب/Netlify به‌تنهایی نمی‌تواند این اتصال را روی همه پرینترها برقرار کند.');
+function orderCard(o,done=false){let balance=Math.max(0,Number(o.price||0)-Number(o.paid||0));return `<article class="item"><b>${esc(o.customerName)}</b><small>سفارش ${o.orderNo||o.id} · وصول ${o.received}</small><p>متراژ: ${esc(o.meters)} | کل: ${Number(o.price).toLocaleString('fa-IR')} | پرداخت: ${Number(o.paid||0).toLocaleString('fa-IR')} | باقی: ${balance.toLocaleString('fa-IR')}</p><p>تحویل: ${esc(o.delivery||'تعیین نشده')} · وضعیت: ${done?'تکمیل‌شده':'در حال انجام'}</p><div class="actions"><button onclick="openReceiptChoices('${o.id}')">انتخاب نوع رسید</button>${!done?`<button onclick="addPayment('${o.id}')">ثبت پرداخت</button><button class="gold" onclick="completeOrder('${o.id}')">تکمیل شد</button>`:''}</div></article>`}
+function renderOrders(){let q=$('orderSearch').value.toLowerCase();$('orderList').innerHTML=db.orders.filter(o=>o.status!=='completed'&&(o.customerName+(o.orderNo||o.id)).toLowerCase().includes(q)).map(o=>orderCard(o)).join('')||'<p class="muted">سفارش جاری وجود ندارد.</p>'; $('completedList').innerHTML=db.orders.filter(o=>o.status==='completed').map(o=>orderCard(o,true)).join('')||'<p class="muted">هنوز سفارشی تکمیل نشده است.</p>';let balances={};db.orders.forEach(o=>{balances[o.customerId]=(balances[o.customerId]||0)+Math.max(0,Number(o.price)-Number(o.paid||0))});$('debtList').innerHTML=db.customers.map(c=>({c,b:balances[c.id]||0})).filter(x=>x.b>0).map(x=>`<article class="item"><b>${esc(x.c.name)}</b><p>طلب باقی‌مانده: <strong>${x.b.toLocaleString('fa-IR')}</strong></p></article>`).join('')||'<p class="muted">هیچ طلب باقی‌مانده‌ای ثبت نشده است.</p>'}
+window.printById=id=>window.openReceiptChoices(id);window.completeOrder=id=>{let o=db.orders.find(x=>x.id===id);if(o&&confirm('این سفارش تکمیل شد و به فهرست تکمیل‌شده منتقل شود؟')){o.status='completed';o.completedDate=faDate();save()}};window.addPayment=id=>{let o=db.orders.find(x=>x.id===id);if(!o)return;let amount=Number(prompt('مبلغ پرداخت جدید را وارد کن:',''));if(!Number.isFinite(amount)||amount<=0)return alert('مبلغ معتبر نیست');if(amount>Number(o.price)-Number(o.paid||0))return alert('مبلغ از باقی‌مانده بیشتر است');o.paid=Number(o.paid||0)+amount;o.payments ||= [];o.payments.push({amount,date:faDate()});save()};window.printerInfo=()=>alert('برای چاپ مستقیم مانند برنامه نمونه، باید نسخه APK اندروید با پشتیبانی بلوتوث کلاسیک SPP و فرمان‌های ESC/POS ساخته شود. نسخه وب/Netlify به‌تنهایی نمی‌تواند این اتصال را روی همه پرینترها برقرار کند.');
 function dateKey(s){let m=String(s||'').trim().replace(/[۰-۹]/g,c=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(c)).match(/^(\d{3,4})\/(\d{1,2})\/(\d{1,2})$/);return m?Number(m[1])*10000+Number(m[2])*100+Number(m[3]):null}
 function reportRows(from,to){let a=dateKey(from),b=dateKey(to);if(a===null)a=dateKey(faDate());if(b===null)b=a;if(a>b)[a,b]=[b,a];const inside=d=>{let k=dateKey(d);return k!==null&&k>=a&&k<=b};let payments=[];db.orders.forEach(o=>{(o.payments||[]).forEach(x=>{if(inside(x.date))payments.push({name:o.customerName,orderNo:o.orderNo,amount:Number(x.amount)||0,date:x.date})});if(inside(o.received)&&Number(o.paid||0)>0&&!(o.payments||[]).some(x=>x.date===o.received))payments.push({name:o.customerName,orderNo:o.orderNo,amount:Number(o.paid)||0,date:o.received})});return {orders:db.orders.filter(o=>inside(o.received)),expenses:db.expenses.filter(x=>inside(x.date)),payments}}
 function drawReport(from,to){let r=reportRows(from,to),expenseSum=r.expenses.reduce((s,x)=>s+Number(x.amount||0),0),paymentSum=r.payments.reduce((s,x)=>s+Number(x.amount||0),0),sales=r.orders.reduce((s,o)=>s+Number(o.price||0),0);$('dailyOrders').textContent=r.orders.length.toLocaleString('fa-IR');$('dailySales').textContent=sales.toLocaleString('fa-IR');$('dailyPayments').textContent=paymentSum.toLocaleString('fa-IR');$('dailyExpenses').textContent=expenseSum.toLocaleString('fa-IR');$('dailyExpenseCount').textContent=r.expenses.length.toLocaleString('fa-IR');$('dailyNet').textContent=(paymentSum-expenseSum).toLocaleString('fa-IR');$('reportHeading').textContent=`هزینه‌ها از ${from} تا ${to}`;$('dailyExpenseList').innerHTML=r.expenses.slice().sort((a,b)=>(dateKey(b.date)||0)-(dateKey(a.date)||0)).map(x=>`<article class="item"><b>${esc(x.title)}</b><small>${esc(x.date)} · ${Number(x.amount).toLocaleString('fa-IR')} افغانی</small><p>${esc(x.note||'بدون توضیحات')}</p><button onclick="deleteExpense('${x.id}')">حذف هزینه</button></article>`).join('')||'<p class="muted">در این بازه هزینه‌ای ثبت نشده است.</p>';$('dailyOrderList').innerHTML=r.orders.map(o=>`<article class="item"><b>${esc(o.customerName)}</b><p>سفارش ${esc(o.orderNo)} · فروش ${Number(o.price||0).toLocaleString('fa-IR')} افغانی</p></article>`).join('')||'<p class="muted">سفارشی در این بازه ثبت نشده است.</p>';$('dailyPaymentList').innerHTML=r.payments.map(x=>`<article class="item"><b>${esc(x.name)}</b><p>${esc(x.date)} · دریافت ${x.amount.toLocaleString('fa-IR')} افغانی</p></article>`).join('')||'<p class="muted">دریافتی ثبت نشده است.</p>'}
 function searchDailyReport(){let f=$('reportFrom').value.trim()||faDate(),t=$('reportTo').value.trim()||f;if(dateKey(f)===null||dateKey(t)===null)return alert('تاریخ را به شکل سال/ماه/روز وارد کن؛ مانند ۱۴۰۵/۸/۳۰');drawReport(f,t)}window.searchDailyReport=searchDailyReport;function showTodayReport(){let t=faDate();$('reportFrom').value=t;$('reportTo').value=t;drawReport(t,t)}window.showTodayReport=showTodayReport;
 $('expenseForm').onsubmit=e=>{e.preventDefault();let date=$('expenseDate').value.trim()||faDate();if(dateKey(date)===null)return alert('تاریخ را به شکل سال/ماه/روز وارد کن');db.expenses.unshift({id:String(Date.now()),title:$('expenseTitle').value.trim(),amount:Number($('expenseAmount').value),date,note:$('expenseNote').value.trim()});e.target.reset();$('expenseDate').value=faDate();save();$('reportFrom').value=date;$('reportTo').value=date;drawReport(date,date);alert('هزینه ثبت شد')};window.deleteExpense=id=>{if(confirm('این هزینه حذف شود؟')){db.expenses=db.expenses.filter(x=>x.id!==id);save();searchDailyReport()}};
 function renderDaily(){if(!$('dailyExpenses'))return;$('expenseDate').value ||= faDate();$('reportFrom').value ||= faDate();$('reportTo').value ||= faDate();drawReport(faDate(),faDate())}window.renderDaily=renderDaily;
-function render(){renderCustomers();renderOrders();renderDaily();$('customerCount').textContent=db.customers.length;$('orderCount').textContent=db.orders.filter(o=>o.status!=='completed').length;$('completedCount').textContent=db.orders.filter(o=>o.status==='completed').length;$('debtTotal').textContent=db.orders.reduce((s,o)=>s+Math.max(0,Number(o.price)-Number(o.paid||0)),0).toLocaleString('fa-IR')}function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function closeDialog(id){$(id).close()}window.closeDialog=closeDialog;
-function backup(){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([JSON.stringify(db,null,2)],{type:'application/json'}));a.href=u;a.download='omid-backup.json';a.click();URL.revokeObjectURL(u)}window.backup=backup;function restore(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!Array.isArray(d.customers)||!Array.isArray(d.orders))throw 0;db=d;db.customers ||= [];db.orders ||= [];db.expenses ||= [];db.fabricItems ||= [];db.fabricPurchases ||= [];db.fabricSales ||= [];db.orders.forEach(o=>{o.status ||= 'current';o.payments ||= [];o.businessType ||= 'tailoring'});db.expenses.forEach(x=>x.category ||= 'general');save();alert('پشتیبان بازیابی شد')}catch{alert('فایل پشتیبان معتبر نیست')}};r.readAsText(f)}window.restore=restore;function setPin(){let p=$('newPin').value;if(!/^\d{4,8}$/.test(p))return alert('رمز باید ۴ تا ۸ رقم باشد');localStorage.omidPin=p;$('newPin').value='';alert('رمز ذخیره شد؛ قفل ورود در این نسخه به‌صورت ساده محلی است')}window.setPin=setPin;
+function render(){renderCustomers();renderOrders();renderDaily();$('customerCount').textContent=db.customers.length;$('orderCount').textContent=db.orders.filter(o=>o.status!=='completed').length;$('completedCount').textContent=db.orders.filter(o=>o.status==='completed').length;$('debtTotal').textContent=db.orders.reduce((s,o)=>s+Math.max(0,Number(o.price)-Number(o.paid||0)),0).toLocaleString('fa-IR')}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function closeDialog(id){$(id).close()}window.closeDialog=closeDialog;
+function backup(){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([JSON.stringify(db,null,2)],{type:'application/json'}));a.href=u;a.download='omid-backup.json';a.click();URL.revokeObjectURL(u)}window.backup=backup;
+function restore(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!Array.isArray(d.customers)||!Array.isArray(d.orders))throw 0;db=d;db.customers ||= [];db.orders ||= [];db.expenses ||= [];db.fabricItems ||= [];db.fabricPurchases ||= [];db.fabricSales ||= [];db.orders.forEach(o=>{o.status ||= 'current';o.payments ||= [];o.businessType ||= 'tailoring'});db.expenses.forEach(x=>x.category ||= 'general');save();alert('پشتیبان بازیابی شد')}catch{alert('فایل پشتیبان معتبر نیست')}};r.readAsText(f)}window.restore=restore;
+function setPin(){let p=$('newPin').value;if(!/^\d{4,8}$/.test(p))return alert('رمز باید ۴ تا ۸ رقم باشد');localStorage.omidPin=p;$('newPin').value='';alert('رمز ذخیره شد؛ قفل ورود در این نسخه به‌صورت ساده محلی است')}window.setPin=setPin;
 render();if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js');
 
-// گالری نمونه‌کارها: ذخیره عکس‌ها در IndexedDB تا با بستن برنامه از بین نروند.
+// گالری نمونه‌کارها
 const sampleDBPromise=new Promise((resolve,reject)=>{const req=indexedDB.open('OmidSamplesDB',1);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains('samples'))req.result.createObjectStore('samples',{keyPath:'id',autoIncrement:true})};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)});
 async function sampleStore(mode,action,value){const d=await sampleDBPromise;return new Promise((resolve,reject)=>{const tx=d.transaction('samples',mode),store=tx.objectStore('samples'),r=action==='all'?store.getAll():action==='add'?store.add(value):store.delete(value);r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}
 window.addSamples=async function(e){const files=[...e.target.files].filter(f=>f.type.startsWith('image/'));if(!files.length)return;for(const file of files){if(file.size>12*1024*1024){alert('هر عکس باید کمتر از ۱۲ مگابایت باشد: '+file.name);continue}await sampleStore('readwrite','add',{name:file.name,blob:file,created:Date.now()})}e.target.value='';renderSamples()};
@@ -74,31 +80,258 @@ function renderFinance(){
  drawFinanceChart(orders,fabric,expenses);
 }
 window.renderFinance=renderFinance;window.financeToday=()=>{let d=faDate();$('financeFrom').value=d;$('financeTo').value=d;renderFinance()};
-function drawFinanceChart(orders,fabric,expenses){const c=$('financeChart');if(!c)return;const ctx=c.getContext('2d'),w=c.clientWidth||600,h=220,dpr=window.devicePixelRatio||1;c.width=w*dpr;c.height=h*dpr;ctx.scale(dpr,dpr);ctx.clearRect(0,0,w,h);const vals=[orders.reduce((s,x)=>s+Number(x.price||0),0),fabric.reduce((s,x)=>s+Number(x.total||0),0),expenses.reduce((s,x)=>s+Number(x.amount||0),0)];const labels=['فروش خیاطی','فروش پارچه','هزینه‌ها'],max=Math.max(1,...vals),barW=Math.min(70,(w-70)/3);ctx.font='12px Tahoma';ctx.textAlign='center';vals.forEach((v,i)=>{const x=35+i*(w-50)/3+10,bh=(h-65)*v/max;ctx.fillStyle=['#277b78','#d3a94e','#d87868'][i];ctx.fillRect(x, h-42-bh,barW,bh);ctx.fillStyle='#334155';ctx.fillText(money(v),x+barW/2,h-48-bh);ctx.fillText(labels[i],x+barW/2,h-18)});}
-// Expense entries keep the original fields and gain an accounting category.
+function drawFinanceChart(orders,fabric,expenses){const c=$('financeChart');if(!c)return;const ctx=c.getContext('2d'),w=c.clientWidth||600,h=220,dpr=window.devicePixelRatio||1;c.width=w*dpr;c.height=h*dpr;ctx.scale(dpr,dpr);ctx.clearRect(0,0,w,h);const vals=[orders.reduce((s,x)=>s+Number(x.price||0),0),fabric.reduce((s,x)=>s+Number(x.total||0),0),expenses.reduce((s,x)=>s+Number(x.amount||0),0)];const labels=['فروش خیاطی','فروش پارچه','هزینه‌ها'],max=Math.max(1,...vals),barW=Math.min(70,(w-70)/3);ctx.font='12px Tahoma';ctx.textAlign='center';vals.forEach((v,i)=>{const x=35+i*(w-50)/3+10,bh=(h-65)*v/max;ctx.fillStyle=['#277b78','#d3a94e','#d87868'][i];ctx.fillRect(x,h-42-bh,barW,bh);ctx.fillStyle='#334155';ctx.fillText(money(v),x+barW/2,h-48-bh);ctx.fillText(labels[i],x+barW/2,h-18)})}
 const oldExpenseSubmit=$('expenseForm').onsubmit;
 $('expenseForm').onsubmit=function(e){const cat=$('expenseCategory').value;oldExpenseSubmit.call(this,e);if(db.expenses[0]){db.expenses[0].category=cat;localStorage.omidDB=JSON.stringify(db)}};
-// Keep every previous screen renderer and extend it; no existing customer/order/report screen is removed.
-const oldRender=render;render=function(){oldRender();renderFabric();renderFabricSales();};
-// Migration and date defaults for older backups/data.
+const oldRender=render;render=function(){oldRender();renderFabric();renderFabricSales()};
 db.fabricItems ||= [];db.fabricPurchases ||= [];db.fabricSales ||= [];db.expenses.forEach(x=>x.category ||= 'general');db.orders.forEach(o=>o.businessType ||= 'tailoring');
 $('saleDate').value=faDate();$('financeFrom').value=faDate();$('financeTo').value=faDate();
 render();renderFinance();
 
-
-
-/* Google Drive per-user backup. Uses browser OAuth access tokens; Client Secret is never exposed. */
+/* Google Drive backup: Native Android + Web OAuth */
 (()=>{
- const el=id=>document.getElementById(id),input=el('driveClientId');if(!input)return;
+ const el=id=>document.getElementById(id);
+ const input=el('driveClientId');
+ if(!input)return;
+
  let tokenClient=null,accessToken=null,expiresAt=0,pending=null;
- const status=s=>{if(el('driveStatus'))el('driveStatus').textContent=s};
- const ready=ok=>['driveBackup','driveRestore'].forEach(id=>{if(el(id))el(id).disabled=!ok});
- input.value=localStorage.getItem('omidGoogleClientId')||((window.OMID_GOOGLE_CLIENT_ID||'').includes('YOUR_')?'':(window.OMID_GOOGLE_CLIENT_ID||''));
- function init(){if(!window.google?.accounts?.oauth2){status('کتابخانه ورود گوگل هنوز بارگذاری نشده؛ چند ثانیه صبر کن و دوباره بزن.');return false}const id=input.value.trim();if(!id){status('Google OAuth Client ID را وارد کن.');return false}localStorage.setItem('omidGoogleClientId',id);tokenClient=google.accounts.oauth2.initTokenClient({client_id:id,scope:'https://www.googleapis.com/auth/drive.file',callback:r=>{if(r.error){status('اتصال گوگل ناموفق بود: '+r.error);return}accessToken=r.access_token;expiresAt=Date.now()+(Number(r.expires_in||3600)-60)*1000;ready(true);status('حساب گوگل وصل شد. اکنون می‌توانی پشتیبان بگیری یا بازیابی کنی.');if(pending){const fn=pending;pending=null;fn()}}});return true}
- function authorize(fn){pending=fn;if(!tokenClient&&!init())return;if(!accessToken||Date.now()>=expiresAt){tokenClient.requestAccessToken({prompt:'consent'});return}pending=null;fn()}
- async function api(url,opts={}){if(!accessToken||Date.now()>=expiresAt)throw Error('نشست گوگل منقضی شده؛ دوباره اتصال حساب گوگل را بزن.');const r=await fetch(url,{...opts,headers:{...(opts.headers||{}),Authorization:'Bearer '+accessToken}});if(!r.ok)throw Error('Google Drive '+r.status+': '+(await r.text()).slice(0,180));return r}
- async function latest(){const q=encodeURIComponent("name='OMID_TAILOR_Backup.json' and trashed=false");const r=await api('https://www.googleapis.com/drive/v3/files?q='+q+'&orderBy=modifiedTime%20desc&pageSize=1&fields=files(id,name,modifiedTime)');return (await r.json()).files?.[0]||null}
- async function backup(){try{status('در حال ذخیره پشتیبان در Google Drive…');const data=JSON.stringify(JSON.parse(localStorage.getItem('omidDB')||'{}'),null,2);const f=await latest();if(f){await api('https://www.googleapis.com/upload/drive/v3/files/'+f.id+'?uploadType=media',{method:'PATCH',headers:{'Content-Type':'application/json'},body:data})}else{const boundary='omid_backup_'+Date.now(),meta={name:'OMID_TAILOR_Backup.json',mimeType:'application/json'},body='--'+boundary+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+JSON.stringify(meta)+'\r\n--'+boundary+'\r\nContent-Type: application/json\r\n\r\n'+data+'\r\n--'+boundary+'--';await api('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart',{method:'POST',headers:{'Content-Type':'multipart/related; boundary='+boundary},body})}status('پشتیبان با موفقیت در Google Drive همین حساب ذخیره شد.')}catch(e){status(e.message);console.error(e)}}
- async function restore(){if(!confirm('اطلاعات فعلی این دستگاه با آخرین پشتیبان Google Drive جایگزین شود؟ بهتر است ابتدا از اطلاعات فعلی پشتیبان بگیری.'))return;try{status('در حال جستجوی پشتیبان…');const f=await latest();if(!f)throw Error('فایل پشتیبان OMID TAILOR در این حساب Drive پیدا نشد.');const d=await (await api('https://www.googleapis.com/drive/v3/files/'+f.id+'?alt=media')).json();if(!Array.isArray(d.customers)||!Array.isArray(d.orders))throw Error('فایل پشتیبان معتبر نیست.');d.expenses||=[];d.fabricItems||=[];d.fabricPurchases||=[];d.fabricSales||=[];localStorage.setItem('omidDB',JSON.stringify(d));status('بازیابی انجام شد؛ برنامه دوباره بارگذاری می‌شود.');setTimeout(()=>location.reload(),700)}catch(e){status(e.message);console.error(e)}}
- el('driveConnect')?.addEventListener('click',()=>{if(!input.value.trim())return status('Client ID وب را از Google Cloud وارد کن.');if(!init())return;authorize(()=>{})});el('driveBackup')?.addEventListener('click',()=>authorize(backup));el('driveRestore')?.addEventListener('click',()=>authorize(restore));
+
+ const status=s=>{
+   if(el('driveStatus'))el('driveStatus').textContent=s;
+ };
+
+ const ready=ok=>{
+   ['driveBackup','driveRestore'].forEach(id=>{
+     if(el(id))el(id).disabled=!ok;
+   });
+ };
+
+ const isNative=()=>!!window.Capacitor?.isNativePlatform?.();
+
+ input.value=localStorage.getItem('omidGoogleClientId')||
+ ((window.OMID_GOOGLE_CLIENT_ID||'').includes('YOUR_')?'':(window.OMID_GOOGLE_CLIENT_ID||''));
+
+ function init(){
+   if(!window.google?.accounts?.oauth2){
+     status('کتابخانه ورود گوگل هنوز بارگذاری نشده؛ چند ثانیه صبر کن.');
+     return false;
+   }
+
+   const id=input.value.trim();
+   if(!id){
+     status('Google OAuth Client ID وب را وارد کن.');
+     return false;
+   }
+
+   localStorage.setItem('omidGoogleClientId',id);
+
+   tokenClient=google.accounts.oauth2.initTokenClient({
+     client_id:id,
+     scope:'https://www.googleapis.com/auth/drive.file',
+     callback:r=>{
+       if(r.error){
+         status('اتصال گوگل ناموفق بود: '+r.error);
+         return;
+       }
+       accessToken=r.access_token;
+       expiresAt=Date.now()+(Number(r.expires_in||3600)-60)*1000;
+       ready(true);
+       status('حساب گوگل وصل شد.');
+       if(pending){
+         const fn=pending;
+         pending=null;
+         fn();
+       }
+     }
+   });
+
+   return true;
+ }
+
+ async function authorize(fn){
+   if(isNative()){
+     try{
+       if(!window.omidNativeGoogleLogin){
+         throw Error('ماژول ورود گوگل اندروید بارگذاری نشده است.');
+       }
+
+       if(!accessToken||Date.now()>=expiresAt){
+         status('در حال اتصال به حساب گوگل در اندروید…');
+         accessToken=await window.omidNativeGoogleLogin();
+
+         if(!accessToken){
+           throw Error('توکن Google Drive دریافت نشد.');
+         }
+
+         expiresAt=Date.now()+50*60*1000;
+         ready(true);
+         status('حساب گوگل وصل شد.');
+       }
+
+       await fn();
+     }catch(e){
+       status('اتصال گوگل ناموفق بود: '+(e.message||e));
+       console.error(e);
+     }
+     return;
+   }
+
+   pending=fn;
+
+   if(!tokenClient&&!init())return;
+
+   if(!accessToken||Date.now()>=expiresAt){
+     tokenClient.requestAccessToken({prompt:'consent'});
+     return;
+   }
+
+   pending=null;
+   await fn();
+ }
+
+ async function api(url,opts={}){
+   if(!accessToken||Date.now()>=expiresAt){
+     throw Error('نشست گوگل منقضی شده؛ دوباره حساب گوگل را وصل کن.');
+   }
+
+   const r=await fetch(url,{
+     ...opts,
+     headers:{
+       ...(opts.headers||{}),
+       Authorization:'Bearer '+accessToken
+     }
+   });
+
+   if(!r.ok){
+     throw Error('Google Drive '+r.status+': '+(await r.text()).slice(0,180));
+   }
+
+   return r;
+ }
+
+ async function latest(){
+   const q=encodeURIComponent("name='OMID_TAILOR_Backup.json' and trashed=false");
+   const r=await api(
+     'https://www.googleapis.com/drive/v3/files?q='+q+'&orderBy=modifiedTime%20desc&pageSize=1&fields=files(id,name,modifiedTime)'
+   );
+   return (await r.json()).files?.[0]||null;
+ }
+
+ async function backup(){
+   try{
+     status('در حال ذخیره پشتیبان در Google Drive…');
+
+     const data=JSON.stringify(
+       JSON.parse(localStorage.getItem('omidDB')||'{}'),
+       null,2
+     );
+
+     const f=await latest();
+
+     if(f){
+       await api(
+         'https://www.googleapis.com/upload/drive/v3/files/'+f.id+'?uploadType=media',
+         {
+           method:'PATCH',
+           headers:{'Content-Type':'application/json'},
+           body:data
+         }
+       );
+     }else{
+       const boundary='omid_backup_'+Date.now();
+       const meta={
+         name:'OMID_TAILOR_Backup.json',
+         mimeType:'application/json'
+       };
+
+       const body=
+         '--'+boundary+'\r\n'+
+         'Content-Type: application/json; charset=UTF-8\r\n\r\n'+
+         JSON.stringify(meta)+'\r\n'+
+         '--'+boundary+'\r\n'+
+         'Content-Type: application/json\r\n\r\n'+
+         data+'\r\n'+
+         '--'+boundary+'--';
+
+       await api(
+         'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart',
+         {
+           method:'POST',
+           headers:{
+             'Content-Type':'multipart/related; boundary='+boundary
+           },
+           body
+         }
+       );
+     }
+
+     status('پشتیبان با موفقیت در Google Drive ذخیره شد.');
+   }catch(e){
+     status(e.message);
+     console.error(e);
+   }
+ }
+
+ async function restore(){
+   if(!confirm('اطلاعات فعلی این دستگاه با آخرین پشتیبان Google Drive جایگزین شود؟ ابتدا از اطلاعات فعلی پشتیبان بگیر.')){
+     return;
+   }
+
+   try{
+     status('در حال جستجوی پشتیبان…');
+
+     const f=await latest();
+
+     if(!f){
+       throw Error('فایل پشتیبان OMID TAILOR در این حساب پیدا نشد.');
+     }
+
+     const d=await(
+       await api('https://www.googleapis.com/drive/v3/files/'+f.id+'?alt=media')
+     ).json();
+
+     if(!Array.isArray(d.customers)||!Array.isArray(d.orders)){
+       throw Error('فایل پشتیبان معتبر نیست.');
+     }
+
+     d.expenses||=[];
+     d.fabricItems||=[];
+     d.fabricPurchases||=[];
+     d.fabricSales||=[];
+
+     localStorage.setItem('omidDB',JSON.stringify(d));
+
+     status('بازیابی انجام شد؛ برنامه دوباره بارگذاری می‌شود.');
+     setTimeout(()=>location.reload(),700);
+
+   }catch(e){
+     status(e.message);
+     console.error(e);
+   }
+ }
+
+ el('driveConnect')?.addEventListener('click',()=>{
+   if(isNative()){
+     authorize(async()=>{
+       status('حساب گوگل اندروید وصل شد.');
+     });
+     return;
+   }
+
+   if(!input.value.trim()){
+     return status('Client ID وب را از Google Cloud وارد کن.');
+   }
+
+   if(!init())return;
+   authorize(async()=>{});
+ });
+
+ el('driveBackup')?.addEventListener('click',()=>{
+   authorize(backup);
+ });
+
+ el('driveRestore')?.addEventListener('click',()=>{
+   authorize(restore);
+ });
+
 })();
