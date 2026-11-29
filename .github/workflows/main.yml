@@ -31,6 +31,45 @@ jobs:
       - name: Create Android project
         run: npx cap add android
 
+      - name: Fix Android Build Versions
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          root = Path("android")
+
+          for pattern in ("*.gradle", "*.gradle.kts", "*.toml"):
+              for file in root.rglob(pattern):
+                  content = file.read_text()
+                  content = content.replace("8.7.2", "8.9.1")
+                  content = re.sub(
+                      r'(compileSdk(?:Version)?\s*=\s*)35\b',
+                      r'\g<1>36',
+                      content
+                  )
+                  content = re.sub(
+                      r'(compileSdk(?:Version)?\s+)35\b',
+                      r'\g<1>36',
+                      content
+                  )
+                  file.write_text(content)
+
+          wrapper = root / "gradle/wrapper/gradle-wrapper.properties"
+          content = wrapper.read_text()
+          content = re.sub(
+              r'gradle-[0-9.]+-',
+              'gradle-8.11.1-',
+              content
+          )
+          wrapper.write_text(content)
+          PY
+
+      - name: Install Android SDK 36
+        run: |
+          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses
+          $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-36"
+
       - name: Configure Google Login MainActivity
         run: |
           mkdir -p android/app/src/main/java/com/omidtailor/app
