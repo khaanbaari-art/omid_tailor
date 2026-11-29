@@ -1,3 +1,4 @@
+
 name: OMID TAILOR Android APK
 
 on:
@@ -31,6 +32,11 @@ jobs:
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
+
+      - name: Get Android SHA-1
+        run: |
+          cd android
+          ./gradlew signingReport
 
       - uses: actions/upload-artifact@v4
         with:
