@@ -1,10 +1,9 @@
-
 {
   "name": "omid-tailor",
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "build": "echo Web app ready"
+    "build": "esbuild www/native-google.js --bundle --format=iife --outfile=www/native-google.bundle.js"
   },
   "dependencies": {
     "@capacitor/core": "^7.4.3",
@@ -13,7 +12,7 @@
   },
   "devDependencies": {
     "@capacitor/cli": "^7.4.3",
-    "@capacitor/assets": "^3.0.5"
+    "@capacitor/assets": "^3.0.5",
+    "esbuild": "^0.25.0"
   }
 }
-
