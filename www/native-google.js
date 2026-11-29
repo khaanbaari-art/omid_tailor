@@ -1,30 +1,40 @@
+
 import { SocialLogin } from '@capgo/capacitor-social-login';
 
-window.omidNativeGoogleLogin = async function () {
-  try {
-    const result = await SocialLogin.login({
-      provider: 'google',
-      options: {
-        scopes: [
-          'email',
-          'profile',
-          'https://www.googleapis.com/auth/drive.file'
-        ],
-        forceRefreshToken: true
-      }
-    });
+let initialized = false;
 
-    const token =
-      result.result?.accessToken?.token ||
-      result.result?.accessToken;
+async function initializeGoogle() {
+  if (initialized) return;
 
-    if (!token) {
-      throw new Error('توکن گوگل دریافت نشد.');
+  await SocialLogin.initialize({
+    google: {
+      webClientId:
+        '266706780512-fqbk00trrqmv030nreafhn28fm10a8vg.apps.googleusercontent.com',
+      mode: 'online'
     }
+  });
 
-    return token;
-  } catch (error) {
-    console.error('Google Native Login:', error);
-    throw error;
+  initialized = true;
+}
+
+window.omidNativeGoogleLogin = async function () {
+  await initializeGoogle();
+
+  const response = await SocialLogin.login({
+    provider: 'google',
+    options: {
+      scopes: [
+        'https://www.googleapis.com/auth/drive.file'
+      ],
+      forceRefreshToken: true
+    }
+  });
+
+  const token = response.result?.accessToken?.token;
+
+  if (!token) {
+    throw new Error('توکن دسترسی Google Drive دریافت نشد.');
   }
+
+  return token;
 };
