@@ -161,8 +161,11 @@ render();renderFinance();
 
  const isNative=()=>!!window.Capacitor?.isNativePlatform?.();
 
- input.value=localStorage.getItem('omidGoogleClientId')||
- ((window.OMID_GOOGLE_CLIENT_ID||'').includes('YOUR_')?'':(window.OMID_GOOGLE_CLIENT_ID||''));
+ const configuredId=String(window.OMID_GOOGLE_CLIENT_ID||'').trim();
+ const savedId=String(localStorage.getItem('omidGoogleClientId')||'').trim();
+ const validId=id=>id.endsWith('.apps.googleusercontent.com');
+ input.value=validId(configuredId)?configuredId:(validId(savedId)?savedId:'');
+ if(savedId&&!validId(savedId))localStorage.removeItem('omidGoogleClientId');
 
  function init(){
    if(!window.google?.accounts?.oauth2){
@@ -172,11 +175,9 @@ render();renderFinance();
 
    const id=input.value.trim();
    if(!id){
-     status('Google OAuth Client ID وب را وارد کن.');
+     status('تنظیمات ورود گوگل کامل نیست؛ لطفاً برنامه را به‌روز کن.');
      return false;
    }
-
-   localStorage.setItem('omidGoogleClientId',id);
 
    tokenClient=google.accounts.oauth2.initTokenClient({
      client_id:id,
@@ -373,7 +374,7 @@ render();renderFinance();
    }
 
    if(!input.value.trim()){
-     return status('Client ID وب را از Google Cloud وارد کن.');
+     return status('اتصال گوگل آماده نیست؛ برنامه را به‌روز کن و دوباره تلاش کن.');
    }
 
    if(!init())return;
