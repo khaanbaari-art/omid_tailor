@@ -150,7 +150,7 @@ jobs:
               new Thread(()->{try{OutputStream o=socket.getOutputStream();o.write(new byte[]{0x1B,0x40});o.write(render(text));o.write(new byte[]{10,10,10,0x1D,0x56,0});o.flush();call.resolve();}catch(Exception e){call.reject("چاپ ناموفق بود: "+e.getMessage());}}).start();
             }
             private byte[] render(String text){
-              int w=384;TextPaint p=new TextPaint(Paint.ANTI_ALIAS_FLAG);p.setColor(Color.BLACK);p.setTextSize(28);p.setTypeface(Typeface.create("sans-serif",Typeface.BOLD));
+              int w=384;TextPaint p=new TextPaint(Paint.ANTI_ALIAS_FLAG);p.setColor(Color.BLACK);p.setTextSize(34);p.setTypeface(Typeface.create("sans-serif-black",Typeface.BOLD));p.setFakeBoldText(true);
               StaticLayout l=StaticLayout.Builder.obtain(text,0,text.length(),p,w-16).setAlignment(Layout.Alignment.ALIGN_NORMAL).setTextDirection(TextDirectionHeuristics.RTL).setIncludePad(true).setLineSpacing(5,1f).build();
               int h=Math.max(40,l.getHeight()+20);Bitmap b=Bitmap.createBitmap(w,h,Bitmap.Config.ARGB_8888);Canvas c=new Canvas(b);c.drawColor(Color.WHITE);c.save();c.translate(8,10);l.draw(c);c.restore();
               int row=w/8;byte[] out=new byte[8+row*h];out[0]=0x1D;out[1]=0x76;out[2]=0x30;out[3]=0;out[4]=(byte)row;out[5]=(byte)(row>>8);out[6]=(byte)h;out[7]=(byte)(h>>8);int k=8;
