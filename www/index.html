@@ -303,17 +303,23 @@
 
 </div>
 
-<div class="panel">
-<h3>پرینتر حرارتی ۵۸ میلی‌متری</h3>
-<p>چاپ مستقیم بلوتوث کلاسیک (SPP) به نسخه اندرویدی با دسترسی بلوتوث نیاز دارد. نسخه وب فعلی نمی‌تواند اتصال مستقیم به همه پرینترهای حرارتی را تضمین کند.</p>
-<p id="printerStatus" class="muted">وضعیت: برای شروع، دستگاه‌های بلوتوث جفت‌شده را جستجو کن.</p>
+<div class="panel printer-panel">
+<h3>چاپگر حرارتی</h3>
+<div class="printer-specs">
+<div><span>مدل چاپگر</span><b>PT2103BE</b></div>
+<div><span>عرض کاغذ</span><b>۵۸ میلی‌متر</b></div>
+<div><span>نوع اتصال</span><b>Bluetooth Classic · SPP</b></div>
+<div><span>کاربرد</span><b>رسید مشتری و رسید داخلی</b></div>
+</div>
+<p id="printerStatus" class="muted">وضعیت: چاپگر را از بلوتوث گوشی جفت کن، سپس جستجو را بزن.</p>
 <div class="actions">
 <button type="button" class="gold" id="printerFind">جستجوی چاپگرهای جفت‌شده</button>
 <select id="printerDevices" aria-label="انتخاب چاپگر"><option value="">ابتدا جستجو کن</option></select>
-<button type="button" id="printerConnect">اتصال به چاپگر انتخاب‌شده</button>
+<button type="button" class="gold" id="printerConnect">اتصال به چاپگر انتخاب‌شده</button>
 <button type="button" id="printerDisconnect">قطع اتصال</button>
+<button type="button" id="printerTest" disabled>چاپ آزمایشی</button>
 </div>
-<p class="muted">چاپ مستقیم با بلوتوث کلاسیک SPP برای چاپگرهای حرارتی ۵۸ میلی‌متری.</p>
+<p class="muted">راهنما: ابتدا در تنظیمات بلوتوث اندروید، PT2103BE را Pair کن. سپس در همین صفحه جستجو، انتخاب و اتصال را انجام بده. برای چاپ رسید، سفارش را باز کن و گزینه چاپ را بزن.</p>
 </div>
 </section>
 
