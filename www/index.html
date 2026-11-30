@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<meta name="theme-color" content="#103d32">
+<meta name="theme-color" content="#ffffff">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg">
 <title>خیاطی و پارچه‌فروشی امید</title>
@@ -11,17 +11,22 @@
 </head>
 <body>
 
-<header>
+<header class="app-header">
+<div class="header-top">
 <div class="brand">
 <img src="images/omid-logo.png" alt="لوگوی رسمی OMID TAILOR">
-<div>
-<small>OMID TAILOR</small>
-<h1>خیاطی و پارچه‌فروشی امید</h1>
+<div><small>OMID TAILOR</small><h1>خیاطی و پارچه‌فروشی امید</h1><span class="tagline">ظرافت در دوخت، زیبایی در پوشش</span></div>
 </div>
+<div class="today"><span>تاریخ امروز</span><b id="today">----</b></div>
 </div>
-<div class="today">
-<span>تاریخ امروز</span>
-<b id="today">----</b>
+<div class="contact-strip">
+<a class="contact-address" href="https://maps.google.com/?q=Islam+Qala+Kabul+Bank+Afghanistan" target="_blank" rel="noopener"><span>⌖</span> اسلام‌قلعه، روبروی کابل‌بانک</a>
+<a class="contact-phone" href="tel:0791884210">☎ 0791884210</a>
+<div class="social-links" aria-label="راه‌های ارتباطی">
+<a class="social whatsapp" href="https://wa.me/93791884210" target="_blank" rel="noopener" aria-label="واتساپ">WA</a>
+<a class="social imo" href="https://imo.im/" target="_blank" rel="noopener" aria-label="ایمو">imo</a>
+<a class="social telegram" href="https://t.me/" target="_blank" rel="noopener" aria-label="تلگرام">➤</a>
+</div>
 </div>
 </header>
 
@@ -121,6 +126,8 @@
 <p class="muted">طلب سفارش‌های خیاطی و طلب‌های جداگانه در این صفحه با هم نمایش داده می‌شوند.</p>
 <div id="debtList" class="list"></div>
 </section>
+
+<dialog id="sampleLightbox" class="sample-lightbox" onclick="if(event.target===this)this.close()"><button type="button" class="lightbox-close" onclick="this.closest('dialog').close()">×</button><img id="sampleLightboxImage" alt="نمایش کامل نمونه‌کار"><p id="sampleLightboxCaption"></p></dialog>
 
 <dialog id="debtDialog">
 <form id="debtForm">
