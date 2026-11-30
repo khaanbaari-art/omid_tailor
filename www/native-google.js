@@ -8,7 +8,7 @@ async function initializeGoogle() {
 
   await SocialLogin.initialize({
     google: {
-      webClientId:
+      webClientId: window.OMID_GOOGLE_CLIENT_ID ||
         '266706780512-fqbk00trrqmv030nreafhn28fm10a8vg.apps.googleusercontent.com',
       mode: 'online'
     }
@@ -26,6 +26,7 @@ window.omidNativeGoogleLogin = async function () {
       scopes: [
         'https://www.googleapis.com/auth/drive.file'
       ],
+      filterByAuthorizedAccounts: false,
       forceRefreshToken: true
     }
   });
