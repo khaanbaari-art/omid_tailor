@@ -59,3 +59,55 @@ body{background:#f5f8fc;color:#243247}header{background:linear-gradient(115deg,#
 
 /* OMID TAILOR: clickable customer profiles, model settings and color accents */
 .customer-card{cursor:pointer;transition:transform .15s,border-color .15s}.customer-card:active{transform:scale(.99)}.customer-head{display:flex;align-items:center;gap:10px}.customer-no{display:inline-grid;place-items:center;min-width:36px;height:34px;padding:0 8px;border-radius:10px;background:#e8f3fb;color:#176f9a;font-weight:800;direction:ltr}.detail-number{background:#edf6ff;border-radius:12px;padding:12px;color:#176f9a}.detail-measures{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.detail-measures div,.detail-order{background:#f5f8fc;border:1px solid #e6edf5;border-radius:10px;padding:10px;display:flex;justify-content:space-between;gap:8px}.detail-measures b{color:#176f9a;direction:ltr}.model-setting{padding:10px 0;border-top:1px solid #edf1f5}.model-list{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}.model-chip{display:inline-flex;align-items:center;gap:6px;padding:6px 9px;background:#edf6fb;border-radius:9px;color:#24506b;font-size:12px}.model-chip button{padding:2px 7px;color:#b44;background:#fff;border:0}.model-setting .actions{align-items:center}.model-setting .actions input{margin:0}.customer-detail{line-height:1.9}
+
+
+/* 2026 light, compact OMID TAILOR identity */
+body{background:#f8f9fb;color:#263446}
+.app-header{display:block;background:#fff;color:#263446;padding:12px 14px 10px;border-radius:0 0 18px 18px;border:0;border-bottom:1px solid #e9edf2;box-shadow:0 4px 16px #1c30420b}
+.header-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.app-header .brand{gap:11px;min-width:0}
+.app-header .brand img{width:58px;height:58px;object-fit:contain;border-radius:50%;background:#fff;border:1px solid #e5e8ec;box-shadow:none;padding:3px}
+.app-header .brand small{color:#a77b2c;font-weight:800;letter-spacing:1.3px}
+.app-header .brand h1{color:#263446;font-size:15px;margin:3px 0}
+.app-header .tagline{font-size:10px;color:#8a929c}
+.app-header .today{flex-shrink:0;text-align:left}
+.app-header .today span{color:#8a929c}
+.app-header .today b{font-size:14px;color:#a77b2c}
+.contact-strip{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;padding:9px 10px;background:#fbfaf7;border:1px solid #eee8dc;border-radius:12px;font-size:11px}
+.contact-strip a{text-decoration:none;color:#3d4857}
+.contact-address{flex:1 1 170px}.contact-address span{color:#b58b42;font-size:16px}
+.contact-phone{font-weight:800;direction:ltr;white-space:nowrap}
+.social-links{display:flex;align-items:center;gap:6px}
+.social{width:27px;height:27px;border-radius:50%;display:grid;place-items:center;font-size:9px;font-weight:800;color:white!important;direction:ltr}
+.social.whatsapp{background:#20b86a}.social.imo{background:#2689d8}.social.telegram{background:#279bd5;font-size:14px}
+nav{display:flex;overflow-x:auto;gap:6px;padding:9px 10px;background:#fff;position:sticky;top:0;z-index:3;box-shadow:0 3px 12px #00000008}
+nav button{background:#f5f6f8;color:#526071;border:1px solid #edf0f3;padding:9px 11px;font-size:11px}
+nav button.active,.gold{background:#b58a43;color:#fff;border:0}
+main{max-width:860px;padding:14px 12px 34px}
+.hero-banner{min-height:0;background:#f2eee6;border:1px solid #eee7da;box-shadow:none}
+.hero-banner>img{height:190px;opacity:1;object-fit:cover}
+.hero-banner:after{background:linear-gradient(90deg,rgba(255,255,255,.12),rgba(255,255,255,.82))}
+.hero-copy{right:16px;width:55%;color:#263446}
+.hero-copy h2{color:#263446;font-size:clamp(16px,4vw,22px)}
+.hero-copy p{color:#5e6670}
+.hero-kicker{color:#a77b2c}
+.hero-logo{display:none}
+.hero-cta{background:#b58a43;color:#fff}
+.showcase-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.showcase-card{height:126px;background:#eee9df;box-shadow:none;border:1px solid #ece6dc}
+.showcase-card img{opacity:1}
+.showcase-card:after{background:linear-gradient(transparent,rgba(20,28,38,.72))}
+.showcase-card b{color:#fff}.showcase-card span{color:#fff}
+.brand img,.site-footer img{background:#fff!important;border-color:#e6e9ed!important;box-shadow:none!important}
+.site-footer{background:#fff;border:1px solid #e8edf2;box-shadow:none;color:#263446}
+.site-footer strong{color:#a77b2c}.site-footer span{color:#7a8490}
+.sample-card{padding:6px;background:#fff;border-color:#e8edf2}
+.sample-card img{height:150px;object-fit:cover;cursor:zoom-in}
+.sample-card .sample-caption{font-size:11px}
+.sample-card button{padding:7px}
+.sample-lightbox{width:min(96vw,900px);max-width:900px;max-height:94vh;padding:12px;background:#fff;border-radius:16px}
+.sample-lightbox img{display:block;max-width:100%;max-height:78vh;width:auto;height:auto;margin:auto;object-fit:contain}
+.sample-lightbox p{text-align:center;color:#4b5664;font-size:12px;margin:9px 0 0}
+.lightbox-close{position:sticky;top:0;float:left;border:0;background:#f2f3f5;color:#333;border-radius:50%;width:34px;height:34px;padding:0;font-size:23px}
+.sample-lightbox::backdrop{background:#111c}
+@media(max-width:430px){.app-header{padding:10px}.app-header .brand img{width:49px;height:49px}.app-header .brand h1{font-size:13px}.app-header .tagline{font-size:9px}.contact-strip{gap:8px;font-size:10px}.contact-address{flex-basis:145px}.hero-banner>img{height:165px}.hero-copy{width:64%}.showcase-card{height:112px}.sample-card img{height:125px}}
