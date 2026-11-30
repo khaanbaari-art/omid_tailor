@@ -19,12 +19,15 @@ async function connectPrinter(){
  }catch(e){connectedAddress='';status(e.message||String(e));}
 }
 async function disconnectPrinter(){try{await OmidPrinter.disconnect();}catch(e){}connectedAddress='';status('اتصال قطع شد.');}
-async function testPrint(){try{if(!connectedAddress)throw Error('ابتدا چاپگر را متصل کن.');status('در حال چاپ آزمایشی…');await OmidPrinter.print({text:['خیاطی و پارچه‌فروشی امید','OMID TAILOR','------------------------------','چاپ آزمایشی موفق','مدل: PT2103BE','کاغذ: ۵۸ میلی‌متر','اتصال: Bluetooth SPP','0791884210','اسلام‌قلعه، روبروی کابل‌بانک','------------------------------',''].join('\n')});status('چاپ آزمایشی ارسال شد؛ کاغذ چاپگر را بررسی کن.');}catch(e){status(e.message||String(e));}}
+async function testPrint(){try{if(!connectedAddress)throw Error('ابتدا چاپگر را متصل کن.');status('در حال چاپ آزمایشی…');await OmidPrinter.print({text:['خیاطی و پارچه‌فروشی امید','OMID TAILOR','================================','چاپ آزمایشی - متن درشت','PT2103BE | کاغذ ۵۸ میلی‌متر','0791884210','اسلام‌قلعه، روبروی کابل‌بانک','================================',''].join('\n')});status('چاپ آزمایشی ارسال شد؛ کاغذ چاپگر را بررسی کن.');}catch(e){status(e.message||String(e));}}
 function receiptText(o,type){
- const a=['خیاطی و پارچه‌فروشی امید','OMID TAILOR','اسلام‌قلعه، روبروی کابل‌بانک','تماس: 0791884210','------------------------------',type==='customer'?'رسید مشتری':'رسید داخلی خیاط','مشتری: '+(o.customerName||'—'),'شماره سفارش: '+(o.orderNo||o.id||'—')];
+ const a=['خیاطی و پارچه‌فروشی امید','OMID TAILOR','اسلام‌قلعه، روبروی کابل‌بانک','تماس: 0791884210','================================',type==='customer'?'رسید مشتری':'رسید خیاط','مشتری: '+(o.customerName||'—'),'شماره سفارش: '+(o.orderNo||o.id||'—')];
  if(type==='customer'){const b=Math.max(0,Number(o.price||0)-Number(o.paid||0));a.push('متراژ پارچه: '+(o.meters||'—'),'قیمت کل: '+Number(o.price||0).toLocaleString('en-US'),'پیش‌پرداخت: '+Number(o.paid||0).toLocaleString('en-US'),'باقی‌مانده: '+b.toLocaleString('en-US'),'تاریخ وصول: '+(o.received||'—'),'تاریخ تحویل: '+(o.delivery||'—'),'از اعتماد شما سپاسگزاریم');}
- else{['قد','شانه','آستین','بغل','شلوار','یخن','دم پاچه','دم آستین'].forEach((k,i)=>a.push(k+': '+(o.measures?.[i]||'—')));a.push('مدل یخن: '+(o.collar||'—'),'مدل آستین: '+(o.sleeve||'—'),'مدل کیسه: '+(o.bag||'—'),'تاریخ تحویل: '+(o.delivery||'—'),'رسید داخلی خیاطی امید');}
- return a.concat(['------------------------------','']).join('\n');
+ else{
+  const m=o.measures||{},v=i=>m[i]||'—';
+  a.push('--------------------------------','قد: '+v(0)+'       شانه: '+v(1),'آستین: '+v(2)+'       بغل: '+v(3),'شلوار: '+v(4)+'       یخن: '+v(5),'دم پاچه: '+v(6)+'       دم آستین: '+v(7),'--------------------------------','مدل یخن: '+(o.collar||'—'),'مدل آستین: '+(o.sleeve||'—'),'مدل کیسه: '+(o.bag||'—'),'جزئیات: '+(o.details||'—'),'تاریخ تحویل: '+(o.delivery||'—'),'رسید داخلی خیاطی امید');
+ }
+ return a.concat(['================================','']).join('\n');
 }
 async function nativePrint(type){
  const o=window.omidGetDB?.()?.orders?.find(x=>x.id===window.__omidPendingReceiptOrderId);
