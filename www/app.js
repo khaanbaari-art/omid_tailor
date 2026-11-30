@@ -1,3 +1,6 @@
+const englishDigits=s=>String(s).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
+function normalizeVisibleDigits(root){if(!root)return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){const v=englishDigits(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v;}root.querySelectorAll&&root.querySelectorAll('[placeholder],[title]').forEach(el=>{if(el.placeholder)el.placeholder=englishDigits(el.placeholder);if(el.title)el.title=englishDigits(el.title)});}
+if(document.body){normalizeVisibleDigits(document.body);new MutationObserver(ms=>ms.forEach(m=>{m.addedNodes&&m.addedNodes.forEach(n=>{if(n.nodeType===3){const v=englishDigits(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v;}else if(n.nodeType===1)normalizeVisibleDigits(n);});})).observe(document.body,{childList:true,subtree:true,characterData:true});}
 const $=id=>document.getElementById(id), keys=['قد','شانه','آستین','بغل','شلوار','یخن','دم پاچه','دم آستین'];
 const collars=['انتخاب کنید','واسکتی','شعبازی','چپه یخن','دیزاین','ملی','عربی','سرشانه','خامک'], sleeves=['انتخاب کنید','ساده','ساده کمبر','کفک','چاک دار','بلوتوث','محراب','چتکه دار'], bags=['انتخاب کنید','کیسه رو','کیسه ملایی','کیسه جاقلمی','کیسه پرک دار'];
 let db=JSON.parse(localStorage.omidDB||'{"customers":[],"orders":[],"expenses":[],"nextOrderNumber":1}');
