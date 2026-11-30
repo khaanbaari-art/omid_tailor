@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "build": "esbuild www/native-google.js --bundle --format=iife --outfile=www/native-google.bundle.js"
+    "build": "esbuild www/native-google.js --bundle --format=iife --outfile=www/native-google.bundle.js && esbuild www/printer.js --bundle --format=iife --outfile=www/printer.bundle.js"
   },
   "dependencies": {
     "@capacitor/core": "^7.4.3",
