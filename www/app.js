@@ -68,7 +68,7 @@ function renderDebts(){
  const customerCards=db.customers.map(c=>{
    const extra=db.debtEntries.filter(x=>x.customerId===c.id).reduce((s,x)=>s+Number(x.balance||0),0);
    const total=(orderBalances[c.id]||0)+extra;
-   return total>0?'<article class="item"><b>'+esc(c.name)+'</b><p>طلب سفارش‌های خیاطی: '+fmt(orderBalances[c.id]||0)+' افغانی</p><p>طلب‌های اضافی: '+fmt(extra)+' افغانی</p><strong>مجموع طلب: '+fmt(total)+' افغانی</strong></article>':'';
+   return total>0?'<article class="item"><b>'+esc(c.name)+'</b><p>طلب سفارش‌های خیاطی: '+fmt(orderBalances[c.id]||0)+' افغانی</p><p>طلب‌های اضافی: '+fmt(extra)+' افغانی</p><strong>مجموع طلب: '+fmt(total)+' افغانی</strong><div class="actions"><button class="gold" onclick="openDebtDialog(\''+c.id+'\')">＋ افزایش / کاهش طلب این مشتری</button></div></article>':'';
  }).join('');
  const extraCards=db.debtEntries.map(x=>{
    const tx=(x.transactions||[]).slice().reverse().map(t=>'<p class="muted">'+esc(t.date)+' · '+(t.type==='increase'?'افزایش':'کاهش')+' '+fmt(t.amount)+' افغانی · '+esc(t.note||'')+'</p>').join('');
