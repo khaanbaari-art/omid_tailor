@@ -287,8 +287,14 @@
 <div class="panel">
 <h3>پرینتر حرارتی ۵۸ میلی‌متری</h3>
 <p>چاپ مستقیم بلوتوث کلاسیک (SPP) به نسخه اندرویدی با دسترسی بلوتوث نیاز دارد. نسخه وب فعلی نمی‌تواند اتصال مستقیم به همه پرینترهای حرارتی را تضمین کند.</p>
-<p id="printerStatus" class="muted">وضعیت: هنوز به پرینتر متصل نشده است.</p>
-<button type="button" onclick="printerInfo()">راهنمای اتصال پرینتر</button>
+<p id="printerStatus" class="muted">وضعیت: برای شروع، دستگاه‌های بلوتوث جفت‌شده را جستجو کن.</p>
+<div class="actions">
+<button type="button" class="gold" id="printerFind">جستجوی چاپگرهای جفت‌شده</button>
+<select id="printerDevices" aria-label="انتخاب چاپگر"><option value="">ابتدا جستجو کن</option></select>
+<button type="button" id="printerConnect">اتصال به چاپگر انتخاب‌شده</button>
+<button type="button" id="printerDisconnect">قطع اتصال</button>
+</div>
+<p class="muted">چاپ مستقیم با بلوتوث کلاسیک SPP برای چاپگرهای حرارتی ۵۸ میلی‌متری.</p>
 </div>
 </section>
 
@@ -379,6 +385,7 @@
 <script src="config.js"></script>
 <script src="native-google.bundle.js"></script>
 <script src="app.js"></script>
+<script src="printer.bundle.js"></script>
 
 </body>
 </html>
