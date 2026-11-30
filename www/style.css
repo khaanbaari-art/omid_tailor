@@ -119,3 +119,37 @@ main{max-width:860px;padding:14px 12px 34px}
 .printer-panel .actions{align-items:center}
 #printerDevices{min-width:180px;max-width:100%;padding:10px;border:1px solid #dce2e8;border-radius:9px;background:#fff}
 @media(max-width:430px){.printer-specs{gap:7px}.printer-specs>div{padding:9px}.printer-specs b{font-size:12px}}
+
+
+/* Compact, mobile-safe settings layout */
+#settings{min-width:0;overflow-x:hidden}
+#settings .settings-panel{min-width:0;overflow:hidden;padding:15px}
+#settings .settings-heading{display:flex;align-items:flex-start;gap:11px;margin-bottom:12px;min-width:0}
+#settings .settings-heading>div{min-width:0;flex:1}
+#settings .settings-heading h3{margin:1px 0 4px;font-size:15px;color:#263b52}
+#settings .settings-heading p{margin:0}
+#settings .settings-icon{display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;border-radius:11px;background:#f5f1e8;color:#a77b2c;font-size:20px}
+#settings .settings-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;width:100%;min-width:0;margin-top:10px}
+#settings .settings-actions button,
+#settings .printer-controls>button{width:100%;min-width:0;min-height:44px;white-space:normal;overflow-wrap:anywhere;line-height:1.5;margin:0;padding:10px}
+#settings .settings-actions .file{min-width:0;width:100%;margin:0;text-align:center;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;min-height:44px;padding:10px}
+#settings .settings-actions .file input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;margin:0}
+#settings .settings-status{display:block;margin:12px 0 0;padding:10px 11px;border-radius:10px;background:#f6f8fa;border:1px solid #e8edf2;overflow-wrap:anywhere;word-break:break-word}
+#settings .printer-controls{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:9px;min-width:0}
+#settings .printer-select-label{min-width:0;margin:0;font-size:11px}
+#settings .printer-select-label select{width:100%;min-width:0;max-width:100%;margin:5px 0 0}
+#settings .printer-secondary-actions{grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr));margin:0}
+#settings .printer-specs{grid-template-columns:repeat(2,minmax(0,1fr))}
+#settings .printer-specs>div{min-width:0;overflow-wrap:anywhere}
+#settings .printer-specs b{font-size:12px;overflow-wrap:anywhere}
+@media(max-width:560px){
+  #settings .settings-panel{padding:13px}
+  #settings .settings-actions{grid-template-columns:minmax(0,1fr)}
+  #settings .printer-controls{grid-template-columns:minmax(0,1fr)}
+  #settings .printer-secondary-actions{grid-column:auto;grid-template-columns:repeat(2,minmax(0,1fr))}
+  #settings .printer-specs{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:350px){
+  #settings .printer-specs{grid-template-columns:minmax(0,1fr)}
+  #settings .printer-secondary-actions{grid-template-columns:minmax(0,1fr)}
+}
