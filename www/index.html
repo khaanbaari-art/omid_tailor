@@ -117,9 +117,23 @@
 </section>
 
 <section id="debts" class="tab">
-<h2>طلب مشتریان</h2>
+<div class="heading"><h2>طلب‌ها و حساب‌های مشتریان</h2><button class="gold" onclick="openDebtDialog()">＋ ثبت طلب جدید</button></div>
+<p class="muted">طلب سفارش‌های خیاطی و طلب‌های جداگانه در این صفحه با هم نمایش داده می‌شوند.</p>
 <div id="debtList" class="list"></div>
 </section>
+
+<dialog id="debtDialog">
+<form id="debtForm">
+<h3>ثبت طلب یا حساب جدید</h3>
+<label>مربوط به مشتری خیاطی (اختیاری)<select id="debtCustomer"></select></label>
+<label>نام شخص / مشتری دیگر<input id="debtParty" placeholder="برای طلب غیر از خیاطی"></label>
+<label>شرح حساب<input id="debtNote" required placeholder="مثلاً قرض نقدی، خرید پارچه یا طلب شخصی"></label>
+<label>نوع ثبت<select id="debtKind"><option value="increase">اضافه کردن به طلب</option><option value="decrease">کم کردن از طلب</option></select></label>
+<label>مبلغ (افغانی)<input id="debtAmount" type="number" min="1" required></label>
+<label>تاریخ<input id="debtDate" required></label>
+<div class="actions"><button class="gold" type="submit">ذخیره حساب</button><button type="button" onclick="closeDialog('debtDialog')">انصراف</button></div>
+</form>
+</dialog>
 
 <section id="daily" class="tab">
 <div class="heading">
@@ -325,6 +339,7 @@
 <label>دم پاچه<input id="m6" inputmode="decimal"></label>
 <label>دم آستین<input id="m7" inputmode="decimal"></label>
 </div>
+<details class="extra-details"><summary>جزئیات اضافی</summary><label>توضیحات تکمیلی اندازه‌ها و سفارش مشتری<textarea id="customerDetails" rows="3" placeholder="مثلاً اندازه خاص، مدل دلخواه یا نکته‌ای که باید هنگام دوخت رعایت شود"></textarea></label></details>
 <h4>مدل لباس</h4>
 <label>مدل یخن<select id="collar"></select></label>
 <label>مدل آستین<select id="sleeve"></select></label>
