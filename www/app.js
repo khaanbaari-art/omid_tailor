@@ -29,9 +29,11 @@ function renderOrders(){let q=$('orderSearch').value.toLowerCase();$('orderList'
 
 /* Customer and non-tailoring debt ledger */
 db.debtEntries ||= [];
-window.openDebtDialog=()=>{
+window.openDebtDialog=customerId=>{
  $('debtForm').reset();
  $('debtCustomer').innerHTML='<option value="">طلب خارج از خیاطی / شخص دیگر</option>'+db.customers.map(c=>'<option value="'+esc(c.id)+'">'+esc(c.name)+'</option>').join('');
+ $('debtCustomer').value=customerId||'';
+ $('debtParty').value=db.customers.find(c=>c.id===customerId)?.name||'';
  $('debtDate').value=faDate();
  $('debtDialog').showModal();
 };
