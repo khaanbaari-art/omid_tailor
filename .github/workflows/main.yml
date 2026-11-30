@@ -129,7 +129,7 @@ jobs:
             private BluetoothSocket socket;
             private static final UUID SPP=UUID.fromString("00001101-0000-1000-8000-00805F9B34FB");
             @PluginMethod public void getBondedDevices(PluginCall call){
-              if(Build.VERSION.SDK_INT>=31 && (getPermissionState("bluetooth")!=PermissionState.GRANTED || getPermissionState("bluetooth")!=PermissionState.GRANTED)){requestPermissionForAlias("bluetooth",call,"devicesPermission");return;}
+              if(Build.VERSION.SDK_INT>=31 && getPermissionState("bluetooth")!=PermissionState.GRANTED){requestPermissionForAlias("bluetooth",call,"devicesPermission");return;}
               listDevices(call);
             }
             @PermissionCallback private void devicesPermission(PluginCall call){if(getPermissionState("bluetooth")==PermissionState.GRANTED)listDevices(call);else call.reject("اجازه بلوتوث داده نشد.");}
