@@ -124,7 +124,7 @@ jobs:
           import java.io.OutputStream;
           import java.util.UUID;
           
-          @CapacitorPlugin(name="OmidPrinter", permissions={@Permission(alias="bluetooth", strings={Manifest.permission.BLUETOOTH_CONNECT, Manifest.permission.BLUETOOTH_SCAN})})
+          @CapacitorPlugin(name="OmidPrinter", permissions={@Permission(alias="bluetooth", strings={Manifest.permission.BLUETOOTH_CONNECT})})
           public class OmidPrinterPlugin extends Plugin {
             private BluetoothSocket socket;
             private static final UUID SPP=UUID.fromString("00001101-0000-1000-8000-00805F9B34FB");
@@ -143,7 +143,7 @@ jobs:
             }
             @PermissionCallback private void connectPermission(PluginCall call){if(getPermissionState("bluetooth")==PermissionState.GRANTED)connectNow(call);else call.reject("اجازه اتصال بلوتوث داده نشد.");}
             private void connectNow(PluginCall call){String address=call.getString("address");if(address==null){call.reject("چاپگر انتخاب نشده است.");return;}
-              new Thread(()->{try{BluetoothAdapter a=BluetoothAdapter.getDefaultAdapter();BluetoothSocket s=a.getRemoteDevice(address).createRfcommSocketToServiceRecord(SPP);a.cancelDiscovery();s.connect();if(socket!=null)try{socket.close();}catch(Exception ignored){}socket=s;JSObject r=new JSObject();r.put("connected",true);call.resolve(r);}catch(Exception e){call.reject("اتصال برقرار نشد: "+e.getMessage());}}).start();
+              new Thread(()->{try{BluetoothAdapter a=BluetoothAdapter.getDefaultAdapter();BluetoothSocket s=a.getRemoteDevice(address).createRfcommSocketToServiceRecord(SPP);s.connect();if(socket!=null)try{socket.close();}catch(Exception ignored){}socket=s;JSObject r=new JSObject();r.put("connected",true);call.resolve(r);}catch(Exception e){call.reject("اتصال برقرار نشد: "+e.getMessage());}}).start();
             }
             @PluginMethod public void disconnect(PluginCall call){try{if(socket!=null)socket.close();socket=null;call.resolve();}catch(Exception e){call.reject(e.getMessage());}}
             @PluginMethod public void print(PluginCall call){String text=call.getString("text","");if(socket==null||!socket.isConnected()){call.reject("چاپگر متصل نیست.");return;}
@@ -164,7 +164,6 @@ jobs:
           s=m.read_text()
           permissions='''  <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
           <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30" />
-          <uses-permission android:name="android.permission.BLUETOOTH_SCAN" android:usesPermissionFlags="neverForLocation" />
           <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
           '''
           s=s.replace("<application", permissions+"  <application", 1)
