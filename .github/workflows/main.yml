@@ -124,7 +124,7 @@ jobs:
           import java.io.OutputStream;
           import java.util.UUID;
           
-          @CapacitorPlugin(name="OmidPrinter", permissions={@Permission(alias="bluetooth", strings={Manifest.permission.BLUETOOTH_CONNECT})})
+          @CapacitorPlugin(name="OmidPrinter", permissions={@Permission(alias="bluetooth", strings={Manifest.permission.BLUETOOTH_CONNECT, Manifest.permission.BLUETOOTH_SCAN})})
           public class OmidPrinterPlugin extends Plugin {
             private BluetoothSocket socket;
             private static final UUID SPP=UUID.fromString("00001101-0000-1000-8000-00805F9B34FB");
@@ -164,6 +164,7 @@ jobs:
           s=m.read_text()
           permissions='''  <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
           <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30" />
+          <uses-permission android:name="android.permission.BLUETOOTH_SCAN" android:usesPermissionFlags="neverForLocation" />
           <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
           '''
           s=s.replace("<application", permissions+"  <application", 1)
