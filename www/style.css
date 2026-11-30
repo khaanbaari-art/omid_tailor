@@ -155,3 +155,28 @@ main{max-width:860px;padding:14px 12px 34px}
 }
 
 .customer-modern,.debt-card{display:flex;align-items:flex-start;gap:12px}.customer-number{flex:0 0 36px;height:36px;border-radius:12px;background:#e8f2ed;color:#176044;display:grid;place-items:center;font-weight:800;font-size:15px}.customer-main{min-width:0;flex:1}.customer-modern b,.debt-card b{font-size:15px;color:#183e32}.debt-card{cursor:pointer;align-items:center}.debt-card>div:last-child{display:grid;gap:5px;flex:1}.debt-total{font-size:18px;color:#a34c36}.ledger-row{padding:9px;background:#f6f8f6;border-radius:10px;font-size:12px}.ledger-row button{margin-inline-start:5px}#customerDebtDialog h2{color:#a34c36;font-size:20px}
+
+
+/* Theme selector and dark appearance */
+#settings .theme-panel select{width:100%;max-width:100%;margin:6px 0 2px}
+html[data-theme="dark"] body{background:#111820!important;color:#e5eaf0!important}
+html[data-theme="dark"] header,html[data-theme="dark"] nav{background:#18232e!important;color:#e5eaf0!important;border-color:#2b3946!important}
+html[data-theme="dark"] .app-header{background:#18232e!important;color:#e5eaf0!important;border-bottom-color:#2b3946!important}
+html[data-theme="dark"] .app-header .brand h1,html[data-theme="dark"] .hero-copy h2{color:#edf2f7!important}
+html[data-theme="dark"] .contact-strip,html[data-theme="dark"] .panel,html[data-theme="dark"] .item,html[data-theme="dark"] .stats article,html[data-theme="dark"] .site-footer{background:#1b2733!important;color:#e5eaf0!important;border-color:#344352!important;box-shadow:none!important}
+html[data-theme="dark"] nav button{background:#263544!important;color:#d9e2eb!important;border-color:#344352!important}
+html[data-theme="dark"] nav button.active,html[data-theme="dark"] .gold{background:#b58a43!important;color:#151c24!important}
+html[data-theme="dark"] .item b,html[data-theme="dark"] .customer-modern b,html[data-theme="dark"] .debt-card b,html[data-theme="dark"] .settings-heading h3,html[data-theme="dark"] .site-footer strong{color:#e8c987!important}
+html[data-theme="dark"] .muted,html[data-theme="dark"] .item small,html[data-theme="dark"] .contact-strip a,html[data-theme="dark"] .site-footer span{color:#aeb9c5!important}
+html[data-theme="dark"] input,html[data-theme="dark"] select,html[data-theme="dark"] textarea,html[data-theme="dark"] #printerDevices{background:#111a23!important;color:#edf2f7!important;border-color:#3a4a59!important}
+html[data-theme="dark"] dialog{background:#1b2733!important;color:#e5eaf0!important}
+html[data-theme="dark"] dialog h3,html[data-theme="dark"] dialog h4{color:#e8c987!important}
+html[data-theme="dark"] .settings-icon,html[data-theme="dark"] .settings-status,html[data-theme="dark"] .printer-specs>div,html[data-theme="dark"] .ledger-row,html[data-theme="dark"] .ledger-entry,html[data-theme="dark"] .ledger-history-row{background:#243240!important;color:#dce5ee!important;border-color:#3a4a59!important}
+html[data-theme="dark"] .customer-number{background:#29463d!important;color:#c8eadb!important}
+html[data-theme="dark"] .debt-total{color:#ffad9a!important}
+html[data-theme="dark"] .measureSummary{background:#263644!important;color:#d6e1eb!important}
+html[data-theme="dark"] .hero-banner{background:#1b2733!important;border-color:#344352!important}
+.ledger-entry{display:grid;gap:6px;padding:10px;margin:8px 0;background:#f6f8fa;border:1px solid #e8edf2;border-radius:10px;font-size:12px}
+.ledger-entry>strong{color:#a34c36}
+.ledger-entry>button{justify-self:start}
+.ledger-history-row{margin:5px 0;padding:8px 10px;background:#f6f8fa;border-radius:8px;font-size:11px;line-height:1.7}
