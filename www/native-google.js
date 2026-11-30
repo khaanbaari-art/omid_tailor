@@ -35,11 +35,10 @@ window.omidNativeGoogleLogin = async function () {
     }
   });
 
-  const token = response?.result?.accessToken?.token ||\n    response?.result?.accessToken ||\n    response?.accessToken?.token ||\n    response?.accessToken;
+  const token = response?.result?.accessToken?.token || response?.result?.accessToken || response?.accessToken?.token || response?.accessToken;
 
-  if (!token) {
-    throw new Error('توکن دسترسی Google Drive دریافت نشد. دوباره حساب گوگل را انتخاب کن.');
-  }
-
-  return token;
+  if (typeof token !== 'string' || !token.trim()) {
+    console.error('Google login response did not contain an access token:', response);
+    throw new Error('توکن دسترسی Google Drive دریافت نشد. دسترسی Google Drive را تأیید کن و دوباره وصل شو.');
+  }  return token.trim();
 };
