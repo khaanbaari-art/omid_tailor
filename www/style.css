@@ -111,3 +111,11 @@ main{max-width:860px;padding:14px 12px 34px}
 .lightbox-close{position:sticky;top:0;float:left;border:0;background:#f2f3f5;color:#333;border-radius:50%;width:34px;height:34px;padding:0;font-size:23px}
 .sample-lightbox::backdrop{background:#111c}
 @media(max-width:430px){.app-header{padding:10px}.app-header .brand img{width:49px;height:49px}.app-header .brand h1{font-size:13px}.app-header .tagline{font-size:9px}.contact-strip{gap:8px;font-size:10px}.contact-address{flex-basis:145px}.hero-banner>img{height:165px}.hero-copy{width:64%}.showcase-card{height:112px}.sample-card img{height:125px}}
+
+.printer-specs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:12px 0}
+.printer-specs>div{display:flex;flex-direction:column;gap:5px;padding:11px;border:1px solid #e8edf2;border-radius:10px;background:#fafbfc}
+.printer-specs span{font-size:11px;color:#788392}
+.printer-specs b{font-size:13px;color:#263446}
+.printer-panel .actions{align-items:center}
+#printerDevices{min-width:180px;max-width:100%;padding:10px;border:1px solid #dce2e8;border-radius:9px;background:#fff}
+@media(max-width:430px){.printer-specs{gap:7px}.printer-specs>div{padding:9px}.printer-specs b{font-size:12px}}
