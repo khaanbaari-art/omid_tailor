@@ -64,7 +64,7 @@
 </article>
 <article class="showcase-card">
 <img src="images/menswear.jpg" alt="لباس مردانه">
-<div><b>خیاطی مردانه</b><span>دوخت لباس مردانه و افغانی</span></div>
+<div><b>خیاطی مردانه</b><span>دوخت لباس مردانه و ؋</span></div>
 </article>
 <article class="showcase-card">
 <img src="images/sewing-detail.jpg" alt="جزئیات دوخت">
@@ -127,6 +127,7 @@
 <div id="debtList" class="list"></div>
 </section>
 
+<dialog id="customerDebtDialog"><div id="customerDebtBody"></div><div class="actions"><button type="button" onclick="closeDialog('customerDebtDialog')">بستن</button></div></dialog>
 <dialog id="sampleLightbox" class="sample-lightbox" onclick="if(event.target===this)this.close()"><button type="button" class="lightbox-close" onclick="this.closest('dialog').close()">×</button><img id="sampleLightboxImage" alt="نمایش کامل نمونه‌کار"><p id="sampleLightboxCaption"></p></dialog>
 
 <dialog id="debtDialog">
@@ -136,7 +137,7 @@
 <label>نام شخص / مشتری دیگر<input id="debtParty" placeholder="برای طلب غیر از خیاطی"></label>
 <label>شرح حساب<input id="debtNote" required placeholder="مثلاً قرض نقدی، خرید پارچه یا طلب شخصی"></label>
 <label>نوع ثبت<select id="debtKind"><option value="increase">اضافه کردن به طلب</option><option value="decrease">کم کردن از طلب</option></select></label>
-<label>مبلغ (افغانی)<input id="debtAmount" type="number" min="1" required></label>
+<label>مبلغ (؋)<input id="debtAmount" type="number" min="1" required></label>
 <label>تاریخ<input id="debtDate" required></label>
 <div class="actions"><button class="gold" type="submit">ذخیره حساب</button><button type="button" onclick="closeDialog('debtDialog')">انصراف</button></div>
 </form>
@@ -161,7 +162,7 @@
 <label>عنوان هزینه
 <input id="expenseTitle" required placeholder="مثلاً خرید تکه، کرایه، برق">
 </label>
-<label>مبلغ (افغانی)
+<label>مبلغ (؋)
 <input id="expenseAmount" type="number" min="1" step="1" required inputmode="numeric" placeholder="مبلغ هزینه">
 </label>
 <label>تاریخ هزینه (شمسی)
@@ -236,7 +237,7 @@
 <label>نوع پارچه<select id="saleFabric" required></select></label>
 <label>نام مشتری<input id="saleCustomer" placeholder="اختیاری"></label>
 <label>مقدار (متر)<input id="saleMeters" type="number" min="0.01" step="0.01" required></label>
-<label>قیمت فروش هر متر (افغانی)<input id="salePrice" type="number" min="1" required></label>
+<label>قیمت فروش هر متر (؋)<input id="salePrice" type="number" min="1" required></label>
 <label>مبلغ دریافتی<input id="salePaid" type="number" min="0" value="0"></label>
 <label>تاریخ فروش (شمسی)<input id="saleDate" required></label>
 <button class="gold" type="submit">ثبت فروش پارچه</button>
@@ -283,7 +284,8 @@
 <h2>تنظیمات و پشتیبان‌گیری</h2>
 
 <div class="panel settings-panel">
-  <div class="settings-heading"><span class="settings-icon">↗</span><div><h3>پشتیبان‌گیری در گوشی</h3><p class="muted">نسخه پشتیبان را روی گوشی ذخیره یا از فایل قبلی بازیابی کن.</p></div></div>
+  <div class="settings-heading"><span class="settings-icon">☁</span><div><h3>پشتیبان‌گیری و بک‌آپ</h3><p class="muted">پشتیبان‌گیری روی گوشی و Google Drive در یک بخش.</p></div></div>
+  <h4>پشتیبان‌گیری گوشی</h4>
   <div class="settings-actions local-backup-actions">
     <button class="gold" onclick="backup()">دریافت نسخه پشتیبان</button>
     <label class="file">بازیابی نسخه پشتیبان از فایل
@@ -292,8 +294,7 @@
   </div>
 </div>
 
-<div class="panel settings-panel">
-  <div class="settings-heading"><span class="settings-icon">☁</span><div><h3>پشتیبان‌گیری Google Drive</h3><p class="muted">به حساب گوگل وصل شو و اطلاعات را در فضای ابری ذخیره یا بازیابی کن.</p></div></div>
+<h4>پشتیبان‌گیری Google Drive</h4>
   <input id="driveClientId" type="hidden" aria-hidden="true">
   <div class="settings-actions drive-actions">
     <button type="button" class="gold" id="driveConnect">انتخاب حساب گوگل و اتصال</button>
@@ -402,7 +403,7 @@
 <label>نام یا نوع پارچه<input id="fabricName" required placeholder="مثلاً تترون یا فاستونی"></label>
 <label>کد یا رنگ (اختیاری)<input id="fabricCode"></label>
 <label>مقدار خرید (متر)<input id="fabricQty" type="number" min="0.01" step="0.01" required></label>
-<label>قیمت خرید هر متر (افغانی)<input id="fabricCost" type="number" min="0" required></label>
+<label>قیمت خرید هر متر (؋)<input id="fabricCost" type="number" min="0" required></label>
 <label>تاریخ خرید<input id="fabricDate" required></label>
 <div class="actions">
 <button class="gold" type="submit">ذخیره خرید</button>
