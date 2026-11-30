@@ -2,7 +2,7 @@ import { registerPlugin } from '@capacitor/core';
 const OmidPrinter=registerPlugin('OmidPrinter');
 let connectedAddress='';
 const el=id=>document.getElementById(id);
-const status=m=>{const n=el('printerStatus');if(n)n.textContent='وضعیت: '+m;};
+const status=m=>{const n=el('printerStatus');if(n)n.textContent='وضعیت: '+m;const t=el('printerTest');if(t)t.disabled=!connectedAddress;};
 async function findPrinters(){
  try{
   if(!window.Capacitor?.isNativePlatform?.())throw Error('این قابلیت فقط در نسخه APK اندروید فعال است.');
@@ -19,6 +19,7 @@ async function connectPrinter(){
  }catch(e){connectedAddress='';status(e.message||String(e));}
 }
 async function disconnectPrinter(){try{await OmidPrinter.disconnect();}catch(e){}connectedAddress='';status('اتصال قطع شد.');}
+async function testPrint(){try{if(!connectedAddress)throw Error('ابتدا چاپگر را متصل کن.');status('در حال چاپ آزمایشی…');await OmidPrinter.print({text:['خیاطی و پارچه‌فروشی امید','OMID TAILOR','------------------------------','چاپ آزمایشی موفق','مدل: PT2103BE','کاغذ: ۵۸ میلی‌متر','اتصال: Bluetooth SPP','0791884210','اسلام‌قلعه، روبروی کابل‌بانک','------------------------------',''].join('\\n')});status('چاپ آزمایشی ارسال شد؛ کاغذ چاپگر را بررسی کن.');}catch(e){status(e.message||String(e));}}
 function receiptText(o,type){
  const a=['خیاطی و پارچه‌فروشی امید','OMID TAILOR','------------------------------',type==='customer'?'رسید مشتری':'رسید داخلی خیاط','مشتری: '+(o.customerName||'—'),'شماره سفارش: '+(o.orderNo||o.id||'—')];
  if(type==='customer'){const b=Math.max(0,Number(o.price||0)-Number(o.paid||0));a.push('متراژ پارچه: '+(o.meters||'—'),'قیمت کل: '+Number(o.price||0).toLocaleString('en-US'),'پیش‌پرداخت: '+Number(o.paid||0).toLocaleString('en-US'),'باقی‌مانده: '+b.toLocaleString('en-US'),'تاریخ وصول: '+(o.received||'—'),'تاریخ تحویل: '+(o.delivery||'—'),'از اعتماد شما سپاسگزاریم');}
@@ -34,6 +35,7 @@ async function nativePrint(type){
 el('printerFind')?.addEventListener('click',findPrinters);
 el('printerConnect')?.addEventListener('click',connectPrinter);
 el('printerDisconnect')?.addEventListener('click',disconnectPrinter);
+el('printerTest')?.addEventListener('click',testPrint);
 const original=window.printChosenReceipt;
 window.printChosenReceipt=async type=>{
  el('receiptChoiceDialog')?.close();
