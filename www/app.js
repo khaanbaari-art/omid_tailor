@@ -447,3 +447,38 @@ window.viewCustomerDebt=function(cid){
   $('customerDebtBody').innerHTML='<h3>'+esc(c.name)+'</h3><h2>مانده کل: '+fmt(customerDebtTotal(cid))+'</h2><div class="actions"><button class="gold" onclick="openDebtDialog(\''+cid+'\')">افزایش حساب</button><button onclick="adjustCustomerDebt(\''+cid+'\',\'decrease\')">ثبت پرداخت / کاهش</button></div><h4>سفارش‌ها و تصفیه حساب</h4>'+(orderRows||'<p>سفارشی ثبت نشده است.</p>')+'<h4>گردش حساب با تاریخ و شرح</h4>'+(history+otherEntries||'<p>تراکنشی ثبت نشده است.</p>');
   $('customerDebtDialog').showModal();
 };
+
+
+/* Normalize digits typed into editable fields as well as displayed text. */
+document.addEventListener('input',event=>{
+  const el=event.target;
+  if(!el||!['INPUT','TEXTAREA'].includes(el.tagName)||el.type==='file'||el.type==='checkbox'||el.type==='radio')return;
+  const next=englishDigits(el.value);
+  if(next!==el.value){const start=el.selectionStart,end=el.selectionEnd;el.value=next;if(typeof start==='number'&&typeof end==='number')try{el.setSelectionRange(start,end)}catch(_){}}
+});
+
+/* Prevent accidental over-payment or reducing a ledger below zero. */
+const originalAdjustDebt=window.adjustDebt;
+window.adjustDebt=(id,type)=>{
+  const entry=db.debtEntries.find(x=>x.id===id);if(!entry)return;
+  if(type==='decrease'&&Number(entry.balance||0)<=0)return alert('این حساب مانده قابل کاهش ندارد.');
+  const amount=Number(prompt(type==='increase'?'مبلغی که به طلب اضافه می‌شود:':'مبلغی که از طلب کم می‌شود:', ''));
+  if(!Number.isFinite(amount)||amount<=0)return alert('مبلغ معتبر نیست.');
+  if(type==='decrease'&&amount>Number(entry.balance||0))return alert('مبلغ از مانده این حساب بیشتر است.');
+  const note=prompt('شرح این تغییر حساب را بنویس:','')||'بدون شرح';
+  const signed=type==='increase'?amount:-amount;
+  entry.balance=Number(entry.balance||0)+signed;
+  entry.transactions||=[];
+  entry.transactions.push({type,amount,date:faDate(),note});
+  save();
+};
+window.adjustCustomerDebt=(cid,type)=>{
+  const available=customerDebtTotal(cid);
+  if(available<=0)return alert('این مشتری مانده حساب ندارد.');
+  const amount=Number(prompt('مبلغ پرداخت یا کاهش حساب را وارد کن:',''));
+  if(!Number.isFinite(amount)||amount<=0)return alert('مبلغ معتبر نیست.');
+  if(amount>available)return alert('مبلغ از مانده کل حساب بیشتر است.');
+  const note=prompt('عنوان / شرح پرداخت را وارد کن:','پرداخت مشتری')||'پرداخت مشتری';
+  const x={id:String(Date.now()),customerId:cid,party:(db.customers.find(c=>c.id===cid)||{}).name||'',description:note,balance:-amount,created:faDate(),transactions:[{type:'decrease',amount,date:faDate(),note}]};
+  db.debtEntries.unshift(x);save();viewCustomerDebt(cid);
+};
