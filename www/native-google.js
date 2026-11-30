@@ -40,5 +40,7 @@ window.omidNativeGoogleLogin = async function () {
   if (typeof token !== 'string' || !token.trim()) {
     console.error('Google login response did not contain an access token:', response);
     throw new Error('توکن دسترسی Google Drive دریافت نشد. دسترسی Google Drive را تأیید کن و دوباره وصل شو.');
-  }  return token.trim();
+  }
+
+  return token.trim();
 };
