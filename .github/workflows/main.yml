@@ -25,6 +25,9 @@ jobs:
       - name: Install dependencies
         run: npm install
 
+      - name: Validate application JavaScript
+        run: node --check www/app.js && node --check www/printer.js
+
       - name: Build Google Login Bundle
         run: npm run build
 
