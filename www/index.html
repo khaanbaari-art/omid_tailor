@@ -280,46 +280,50 @@
 </section>
 
 <section id="settings" class="tab">
-<h2>پشتیبان و تنظیمات</h2>
+<h2>تنظیمات و پشتیبان‌گیری</h2>
 
-<div class="panel">
-<p>از اطلاعات مشتریان و سفارش‌ها نسخه پشتیبان بگیر یا آن را بازیابی کن.</p>
-<button class="gold" onclick="backup()">دریافت نسخه پشتیبان</button>
-<label class="file">بازیابی نسخه پشتیبان
-<input type="file" accept="application/json" onchange="restore(event)">
-</label>
-</div>
-
-<div class="panel">
-<h3>پشتیبان‌گیری Google Drive</h3>
-<p class="muted">با حساب گوگل خودت وصل شو؛ فایل پشتیبان در Drive همان حساب ذخیره می‌شود.</p>
-<input id="driveClientId" type="hidden" aria-hidden="true">
-<div class="actions">
-<button type="button" class="gold" id="driveConnect">انتخاب حساب گوگل و اتصال</button>
-<button type="button" id="driveBackup" disabled>ذخیره پشتیبان در Drive</button>
-<button type="button" id="driveRestore" disabled>بازیابی آخرین پشتیبان</button>
-</div>
-<p id="driveStatus" class="muted">وضعیت: هنوز حساب گوگل وصل نشده است.</p>
-
+<div class="panel settings-panel">
+  <div class="settings-heading"><span class="settings-icon">↗</span><div><h3>پشتیبان‌گیری در گوشی</h3><p class="muted">نسخه پشتیبان را روی گوشی ذخیره یا از فایل قبلی بازیابی کن.</p></div></div>
+  <div class="settings-actions local-backup-actions">
+    <button class="gold" onclick="backup()">دریافت نسخه پشتیبان</button>
+    <label class="file">بازیابی نسخه پشتیبان از فایل
+      <input type="file" accept="application/json" onchange="restore(event)">
+    </label>
+  </div>
 </div>
 
-<div class="panel printer-panel">
-<h3>چاپگر حرارتی</h3>
-<div class="printer-specs">
-<div><span>مدل چاپگر</span><b>PT2103BE</b></div>
-<div><span>عرض کاغذ</span><b>۵۸ میلی‌متر</b></div>
-<div><span>نوع اتصال</span><b>Bluetooth Classic · SPP</b></div>
-<div><span>کاربرد</span><b>رسید مشتری و رسید داخلی</b></div>
+<div class="panel settings-panel">
+  <div class="settings-heading"><span class="settings-icon">☁</span><div><h3>پشتیبان‌گیری Google Drive</h3><p class="muted">به حساب گوگل وصل شو و اطلاعات را در فضای ابری ذخیره یا بازیابی کن.</p></div></div>
+  <input id="driveClientId" type="hidden" aria-hidden="true">
+  <div class="settings-actions drive-actions">
+    <button type="button" class="gold" id="driveConnect">انتخاب حساب گوگل و اتصال</button>
+    <button type="button" id="driveBackup" disabled>ذخیره پشتیبان در Google Drive</button>
+    <button type="button" id="driveRestore" disabled>بازیابی آخرین پشتیبان</button>
+  </div>
+  <p id="driveStatus" class="settings-status muted" role="status" aria-live="polite">وضعیت: هنوز حساب گوگل وصل نشده است.</p>
 </div>
-<p id="printerStatus" class="muted">وضعیت: چاپگر را از بلوتوث گوشی جفت کن، سپس جستجو را بزن.</p>
-<div class="actions">
-<button type="button" class="gold" id="printerFind">جستجوی چاپگرهای جفت‌شده</button>
-<select id="printerDevices" aria-label="انتخاب چاپگر"><option value="">ابتدا جستجو کن</option></select>
-<button type="button" class="gold" id="printerConnect">اتصال به چاپگر انتخاب‌شده</button>
-<button type="button" id="printerDisconnect">قطع اتصال</button>
-<button type="button" id="printerTest" disabled>چاپ آزمایشی</button>
-</div>
-<p class="muted">راهنما: ابتدا در تنظیمات بلوتوث اندروید، PT2103BE را Pair کن. سپس در همین صفحه جستجو، انتخاب و اتصال را انجام بده. برای چاپ رسید، سفارش را باز کن و گزینه چاپ را بزن.</p>
+
+<div class="panel settings-panel printer-panel">
+  <div class="settings-heading"><span class="settings-icon">▤</span><div><h3>چاپگر حرارتی</h3><p class="muted">اتصال مستقیم بلوتوث به چاپگر رسید ۵۸ میلی‌متری.</p></div></div>
+  <div class="printer-specs">
+    <div><span>مدل چاپگر</span><b>PT2103BE</b></div>
+    <div><span>عرض کاغذ</span><b>۵۸ میلی‌متر</b></div>
+    <div><span>نوع اتصال</span><b>Bluetooth Classic · SPP</b></div>
+    <div><span>کاربرد</span><b>رسید مشتری و خیاط</b></div>
+  </div>
+  <p id="printerStatus" class="settings-status muted" role="status" aria-live="polite">وضعیت: چاپگر را از بلوتوث گوشی جفت کن، سپس جستجو را بزن.</p>
+  <div class="printer-controls">
+    <button type="button" class="gold" id="printerFind">جستجوی چاپگرهای جفت‌شده</button>
+    <label class="printer-select-label">انتخاب چاپگر
+      <select id="printerDevices" aria-label="انتخاب چاپگر"><option value="">ابتدا جستجو کن</option></select>
+    </label>
+    <button type="button" class="gold" id="printerConnect">اتصال به چاپگر انتخاب‌شده</button>
+    <div class="settings-actions printer-secondary-actions">
+      <button type="button" id="printerDisconnect">قطع اتصال</button>
+      <button type="button" id="printerTest" disabled>چاپ آزمایشی</button>
+    </div>
+  </div>
+  <p class="muted">راهنما: ابتدا در تنظیمات بلوتوث اندروید، PT2103BE را Pair کن. سپس جستجو، انتخاب و اتصال را انجام بده.</p>
 </div>
 </section>
 
