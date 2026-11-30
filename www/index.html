@@ -293,16 +293,14 @@
 <div class="panel">
 <h3>پشتیبان‌گیری Google Drive</h3>
 <p class="muted">با حساب گوگل خودت وصل شو؛ فایل پشتیبان در Drive همان حساب ذخیره می‌شود.</p>
-<label>Google OAuth Client ID
-<input id="driveClientId" type="text" dir="ltr" placeholder="xxxxx.apps.googleusercontent.com" autocomplete="off">
-</label>
+<input id="driveClientId" type="hidden" aria-hidden="true">
 <div class="actions">
-<button type="button" class="gold" id="driveConnect">اتصال حساب گوگل</button>
+<button type="button" class="gold" id="driveConnect">انتخاب حساب گوگل و اتصال</button>
 <button type="button" id="driveBackup" disabled>ذخیره پشتیبان در Drive</button>
 <button type="button" id="driveRestore" disabled>بازیابی آخرین پشتیبان</button>
 </div>
 <p id="driveStatus" class="muted">وضعیت: هنوز حساب گوگل وصل نشده است.</p>
-<p class="muted">Client Secret را در سایت وارد نکن؛ اتصال امن مرورگر فقط به Client ID نیاز دارد.</p>
+
 </div>
 
 <div class="panel">
