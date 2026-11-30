@@ -401,3 +401,49 @@ render();renderFinance();
  });
 
 })();
+
+
+/* Persistent appearance settings: light, dark, or follow the device */
+(function initOmidTheme(){
+  const selector=document.getElementById('themeMode');
+  const media=window.matchMedia?window.matchMedia('(prefers-color-scheme: dark)'):null;
+  function apply(){
+    const mode=localStorage.getItem('omidThemeMode')||'light';
+    const dark=mode==='dark'||(mode==='system'&&!!media&&media.matches);
+    document.documentElement.dataset.theme=dark?'dark':'light';
+    document.documentElement.dataset.themeMode=mode;
+    if(selector&&selector.value!==mode)selector.value=mode;
+  }
+  if(selector){
+    selector.value=localStorage.getItem('omidThemeMode')||'light';
+    selector.addEventListener('change',()=>{
+      const mode=['light','dark','system'].includes(selector.value)?selector.value:'light';
+      localStorage.setItem('omidThemeMode',mode);
+      apply();
+    });
+  }
+  if(media){
+    const changed=()=>{if((localStorage.getItem('omidThemeMode')||'light')==='system')apply()};
+    if(media.addEventListener)media.addEventListener('change',changed);
+    else if(media.addListener)media.addListener(changed);
+  }
+  apply();
+})();
+
+/* Detailed customer ledger: show every dated transaction and keep completed-order settlement available. */
+window.viewCustomerDebt=function(cid){
+  const c=db.customers.find(x=>x.id===cid);if(!c)return;
+  const fmt=n=>Number(n||0).toLocaleString('en-US',{maximumFractionDigits:2})+' ؋';
+  const entries=db.debtEntries.filter(x=>x.customerId===cid);
+  const transactions=entries.flatMap(x=>(x.transactions||[]).map(t=>({date:t.date||x.created||'',note:t.note||x.description||'تغییر حساب',type:t.type||'increase',amount:Number(t.amount||0),id:x.id})));
+  const orders=db.orders.filter(o=>o.customerId===cid);
+  const orderRows=orders.map(o=>{
+    const balance=Math.max(0,Number(o.price||0)-Number(o.paid||0));
+    const payments=(o.payments||[]).map(p=>'<p class="ledger-history-row">'+esc(p.date||'')+' · پرداخت سفارش · '+fmt(p.amount)+'</p>').join('');
+    return '<article class="ledger-entry"><b>سفارش '+esc(o.orderNo||o.id)+'</b><small>مبلغ کل: '+fmt(o.price)+' · پرداخت‌شده: '+fmt(o.paid)+'</small><strong>باقی‌مانده: '+fmt(balance)+'</strong>'+(balance>0?'<button type="button" onclick="addPayment(\''+o.id+'\')">ثبت پرداخت / تصفیه</button>':'<small>تسویه شده</small>')+(payments||'')+'</article>';
+  }).join('');
+  const history=transactions.sort((a,b)=>String(dateKey(b.date)||0)-String(dateKey(a.date)||0)).map(t=>'<p class="ledger-history-row">'+esc(t.date)+' · '+(t.type==='increase'?'افزایش حساب':'پرداخت / کاهش حساب')+' · '+fmt(t.amount)+' · '+esc(t.note)+'</p>').join('');
+  const otherEntries=entries.filter(x=>!(x.transactions||[]).length).map(x=>'<p class="ledger-history-row">'+esc(x.created||'')+' · '+esc(x.description||'تغییر حساب')+' · '+fmt(x.balance)+'</p>').join('');
+  $('customerDebtBody').innerHTML='<h3>'+esc(c.name)+'</h3><h2>مانده کل: '+fmt(customerDebtTotal(cid))+'</h2><div class="actions"><button class="gold" onclick="openDebtDialog(\''+cid+'\')">افزایش حساب</button><button onclick="adjustCustomerDebt(\''+cid+'\',\'decrease\')">ثبت پرداخت / کاهش</button></div><h4>سفارش‌ها و تصفیه حساب</h4>'+(orderRows||'<p>سفارشی ثبت نشده است.</p>')+'<h4>گردش حساب با تاریخ و شرح</h4>'+(history+otherEntries||'<p>تراکنشی ثبت نشده است.</p>');
+  $('customerDebtDialog').showModal();
+};
