@@ -34,7 +34,7 @@ function receiptText(o,type){
    line('مدل یخن',o.collar||'—'),line('مدل آستین',o.sleeve||'—'),line('مدل کیسه',o.bag||'—'),line('شرح دوخت',o.details||'—'),line('تاریخ تحویل',o.delivery||'—'));
  }
  a.push('','با تشکر از اعتماد شما','0791884210','اسلام‌قلعه، روبروی کابل‌بانک');
- return a.join('\\n');
+ return a.join('\n');
 }
 async function nativePrint(type){
  const o=window.omidGetDB?.()?.orders?.find(x=>x.id===window.__omidPendingReceiptOrderId);
