@@ -124,12 +124,12 @@ jobs:
           import java.io.OutputStream;
           import java.util.UUID;
           
-          @CapacitorPlugin(name="OmidPrinter", permissions={@Permission(alias="bluetooth", strings={Manifest.permission.BLUETOOTH_CONNECT})})
+          @CapacitorPlugin(name="OmidPrinter", permissions={@Permission(alias="bluetooth", strings={Manifest.permission.BLUETOOTH_CONNECT, Manifest.permission.BLUETOOTH_SCAN})})
           public class OmidPrinterPlugin extends Plugin {
             private BluetoothSocket socket;
             private static final UUID SPP=UUID.fromString("00001101-0000-1000-8000-00805F9B34FB");
             @PluginMethod public void getBondedDevices(PluginCall call){
-              if(Build.VERSION.SDK_INT>=31 && getPermissionState("bluetooth")!=PermissionState.GRANTED){requestPermissionForAlias("bluetooth",call,"devicesPermission");return;}
+              if(Build.VERSION.SDK_INT>=31 && (getPermissionState("bluetooth")!=PermissionState.GRANTED || getPermissionState("bluetooth")!=PermissionState.GRANTED)){requestPermissionForAlias("bluetooth",call,"devicesPermission");return;}
               listDevices(call);
             }
             @PermissionCallback private void devicesPermission(PluginCall call){if(getPermissionState("bluetooth")==PermissionState.GRANTED)listDevices(call);else call.reject("اجازه بلوتوث داده نشد.");}
@@ -165,6 +165,7 @@ jobs:
           permissions='''  <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
           <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30" />
           <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+          <uses-permission android:name="android.permission.BLUETOOTH_SCAN" android:usesPermissionFlags="neverForLocation" />
           '''
           s=s.replace("<application", permissions+"  <application", 1)
           m.write_text(s)
