@@ -35,7 +35,7 @@ window.omidNativeGoogleLogin = async function () {
     }
   });
 
-  const token = response?.result?.accessToken?.token;
+  const token = response?.result?.accessToken?.token ||\n    response?.result?.accessToken ||\n    response?.accessToken?.token ||\n    response?.accessToken;
 
   if (!token) {
     throw new Error('توکن دسترسی Google Drive دریافت نشد. دوباره حساب گوگل را انتخاب کن.');
