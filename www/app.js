@@ -34,12 +34,12 @@ function printReceipt(o,type){
  const logoUrl=new URL('images/omid-logo.png',window.location.href).href;
  let w=window.open('','_blank');if(!w){alert('برای چاپ، اجازه بازشدن پنجره چاپ را بده.');return}
  w.document.write(`<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><title>رسید ${isCustomer?'مشتری':'خیاط'} - خیاطی امید</title><style>
- @page{size:58mm auto;margin:2mm}*{box-sizing:border-box}body{font:900 17px Tahoma,Arial,sans-serif;width:54mm;margin:auto;color:#000;line-height:1.65}
+ @page{size:58mm auto;margin:2mm}*{box-sizing:border-box}body{font:600 15px Tahoma,Arial,sans-serif;width:54mm;margin:auto;color:#000;line-height:1.55}
  .receipt{text-align:center;padding:2px}.logo{display:block;width:33mm;height:auto;max-height:22mm;object-fit:contain;margin:0 auto 4px}
- h3{text-align:center;font-size:20px;font-weight:900;margin:2px 0}.tag{font-size:18px;font-weight:900;margin:6px auto;padding:3px;border-top:2px solid #000;border-bottom:2px solid #000}
- .small{font-size:14px;text-align:center;font-weight:900;margin:3px 0}.receipt-row{display:flex;justify-content:space-between;align-items:baseline;gap:5px;text-align:right;margin:7px 0;font-size:16px;font-weight:900}.receipt-row b{flex:0 0 43%}.receipt-row strong{flex:1;text-align:left;overflow-wrap:anywhere}
- .measure-pair{display:flex;justify-content:space-between;gap:4px;white-space:nowrap;font-size:16px;font-weight:900;margin:10px 0;padding:2px 0}.measure-pair b{flex:1;text-align:center}
- .footer{border-top:2px solid #000;margin-top:8px;padding-top:6px;font-size:15px;font-weight:900;line-height:1.7}
+ h3{text-align:center;font-size:18px;font-weight:700;margin:2px 0}.tag{font-size:16px;font-weight:700;color:#fff;background:#111;border-radius:5px;margin:6px auto;padding:4px}
+ .small{font-size:13px;text-align:center;font-weight:600;margin:3px 0}.receipt-row{display:flex;justify-content:space-between;align-items:baseline;gap:5px;text-align:right;margin:6px 0;font-size:14px;font-weight:600}.receipt-row b{flex:0 0 43%}.receipt-row strong{flex:1;text-align:left;overflow-wrap:anywhere;font-weight:700}
+ .measure-pair{display:flex;justify-content:space-between;gap:4px;white-space:nowrap;font-size:14px;font-weight:600;margin:7px 0;padding:1px 0}.measure-pair b{flex:1;text-align:center;font-weight:700}
+ .footer{margin-top:7px;padding-top:3px;font-size:13px;font-weight:600;line-height:1.6}
  </style></head><body><section class="receipt"><img class="logo" src="${logoUrl}" alt="لوگوی خیاطی امید"><h3>خیاطی و پارچه‌فروشی امید</h3><p class="small">ظرافت در دوخت زیبایی در پوشش</p><div class="tag">رسید ${isCustomer?'مشتری':'خیاط'}</div>${rows}<div class="footer">با تشکر از اعتماد شما<br>0791884210<br>اسلام‌قلعه، روبروی کابل‌بانک</div></section><script>window.onload=()=>setTimeout(()=>window.print(),450)<\/script></body></html>`);w.document.close()
 }
 window.omidGetDB=()=>db;
