@@ -1,16 +1,16 @@
 const $=id=>document.getElementById(id), keys=['قد','شانه','آستین','بغل','شلوار','یخن','دم پاچه','دم آستین'];
 const collars=['انتخاب کنید','واسکتی','شعبازی','چپه یخن','دیزاین','ملی','عربی','سرشانه','خامک'], sleeves=['انتخاب کنید','ساده','ساده کمبر','کفک','چاک دار','بلوتوث','محراب','چتکه دار'], bags=['انتخاب کنید','کیسه رو','کیسه ملایی','کیسه جاقلمی','کیسه پرک دار'];
 let db=JSON.parse(localStorage.omidDB||'{"customers":[],"orders":[],"expenses":[],"nextOrderNumber":1}');
-db.customers ||= [];db.orders ||= [];db.expenses ||= [];db.nextOrderNumber ||= Math.max(1,...db.orders.map(o=>Number(o.orderNo)||0))+1;db.orders.forEach(o=>{if(!o.orderNo){o.orderNo=String(db.nextOrderNumber++).padStart(3,'0')}o.status ||= 'current';o.payments ||= []});const save=()=>{localStorage.omidDB=JSON.stringify(db);render();window.omidCloud?.queueSave(db)};
+db.customers ||= [];db.orders ||= [];db.expenses ||= [];db.debtEntries ||= [];db.nextOrderNumber ||= Math.max(1,...db.orders.map(o=>Number(o.orderNo)||0))+1;db.orders.forEach(o=>{if(!o.orderNo){o.orderNo=String(db.nextOrderNumber++).padStart(3,'0')}o.status ||= 'current';o.payments ||= []});const save=()=>{localStorage.omidDB=JSON.stringify(db);render();window.omidCloud?.queueSave(db)};
 function faDate(d=new Date()){let p=new Intl.DateTimeFormat('en-u-ca-persian-nu-latn',{year:'numeric',month:'numeric',day:'numeric'}).formatToParts(d),v={};p.forEach(x=>v[x.type]=x.value);return `${v.year}/${Number(v.month)}/${Number(v.day)}`}
 $('today').textContent=faDate();setInterval(()=>$('today').textContent=faDate(),60000);
 function tab(id){document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.tab===id))}window.tab=tab;document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
 function fillSelect(id,arr){$(id).innerHTML=arr.map((x,i)=>`<option value="${i?x:''}">${x}</option>`).join('')}fillSelect('collar',collars);fillSelect('sleeve',sleeves);fillSelect('bag',bags);
 function newCustomer(){ $('customerForm').reset();$('customerId').value='';$('customerTitle').textContent='ثبت مشتری و اندازه‌ها';$('customerDialog').showModal()}window.newCustomer=newCustomer;
-function editCustomer(id){let c=db.customers.find(x=>x.id===id);if(!c)return;$('customerForm').reset();$('customerId').value=id;$('cName').value=c.name;$('cPhone').value=c.phone||'';c.measures.forEach((v,i)=>$('m'+i).value=v||'');$('collar').value=c.collar||'';$('sleeve').value=c.sleeve||'';$('bag').value=c.bag||'';$('customerTitle').textContent='ویرایش پرونده مشتری';$('customerDialog').showModal()}window.editCustomer=editCustomer;
-$('customerForm').onsubmit=e=>{e.preventDefault();let id=$('customerId').value||String(Date.now()),old=db.customers.find(x=>x.id===id),c={id,name:$('cName').value.trim(),phone:$('cPhone').value,measures:keys.map((_,i)=>$('m'+i).value),collar:$('collar').value,sleeve:$('sleeve').value,bag:$('bag').value};if(old)Object.assign(old,c);else db.customers.unshift(c);save();closeDialog('customerDialog')};
+function editCustomer(id){let c=db.customers.find(x=>x.id===id);if(!c)return;$('customerForm').reset();$('customerId').value=id;$('cName').value=c.name;$('cPhone').value=c.phone||'';c.measures.forEach((v,i)=>$('m'+i).value=v||'');$('collar').value=c.collar||'';$('sleeve').value=c.sleeve||'';$('bag').value=c.bag||'';$('customerDetails').value=c.details||'';$('customerTitle').textContent='ویرایش پرونده مشتری';$('customerDialog').showModal()}window.editCustomer=editCustomer;
+$('customerForm').onsubmit=e=>{e.preventDefault();let id=$('customerId').value||String(Date.now()),old=db.customers.find(x=>x.id===id),c={id,name:$('cName').value.trim(),phone:$('cPhone').value,measures:keys.map((_,i)=>$('m'+i).value),collar:$('collar').value,sleeve:$('sleeve').value,bag:$('bag').value,details:$('customerDetails').value.trim()};if(old)Object.assign(old,c);else db.customers.unshift(c);save();closeDialog('customerDialog')};
 function newOrder(id){let c=db.customers.find(x=>x.id===id);if(!c)return;$('orderForm').reset();$('orderCustomer').value=id;$('orderCustomerName').textContent='مشتری: '+c.name;$('measureSummary').textContent='اندازه‌ها: '+keys.map((k,i)=>k+' '+(c.measures[i]||'—')).join('، ')+' | یخن: '+(c.collar||'—')+' | آستین: '+(c.sleeve||'—')+' | کیسه: '+(c.bag||'—');$('orderDialog').showModal()}window.newOrder=newOrder;
-$('orderForm').onsubmit=e=>{e.preventDefault();let c=db.customers.find(x=>x.id===$('orderCustomer').value);if(!c)return;let o={id:String(Date.now()),orderNo:String(db.nextOrderNumber++).padStart(3,'0'),status:'current',customerId:c.id,customerName:c.name,phone:c.phone,measures:[...c.measures],collar:c.collar,sleeve:c.sleeve,bag:c.bag,meters:$('meters').value,price:Number($('price').value),paid:Number($('paid').value||0),payments:[],received:faDate(),delivery:$('delivery').value.trim()};db.orders.unshift(o);save();closeDialog('orderDialog');chooseReceipt(o)};
+$('orderForm').onsubmit=e=>{e.preventDefault();let c=db.customers.find(x=>x.id===$('orderCustomer').value);if(!c)return;let o={id:String(Date.now()),orderNo:String(db.nextOrderNumber++).padStart(3,'0'),status:'current',customerId:c.id,customerName:c.name,phone:c.phone,measures:[...c.measures],collar:c.collar,sleeve:c.sleeve,bag:c.bag,details:c.details||'',meters:$('meters').value,price:Number($('price').value),paid:Number($('paid').value||0),payments:[],received:faDate(),delivery:$('delivery').value.trim()};db.orders.unshift(o);save();closeDialog('orderDialog');chooseReceipt(o)};
 let pendingReceiptOrderId=null;
 function chooseReceipt(o){pendingReceiptOrderId=o.id;window.__omidPendingReceiptOrderId=o.id;$('receiptChoiceOrder').textContent='سفارش شماره '+(o.orderNo||o.id)+' برای '+o.customerName+' ثبت شد.';$('receiptChoiceDialog').showModal()}
 window.printChosenReceipt=type=>{let o=db.orders.find(x=>x.id===pendingReceiptOrderId);if(!o)return;closeDialog('receiptChoiceDialog');printReceipt(o,type)};
@@ -23,9 +23,57 @@ else{rows=[receiptRow('مشتری',o.customerName),receiptRow('شماره سفا
 let w=window.open('','_blank');if(!w){alert('برای چاپ، اجازه بازشدن پنجره چاپ را بده.');return}
 w.document.write(`<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><title>رسید ${isCustomer?'مشتری':'خیاط'} - خیاطی امید</title><style>@page{size:58mm auto;margin:2mm}*{box-sizing:border-box}body{font:12px Tahoma,sans-serif;width:54mm;margin:auto;color:#000;line-height:1.8}h3{text-align:center;margin:5px 0}.logo{text-align:center;font-size:20px}.small{font-size:10px;text-align:center}.receipt{padding:2px}.receipt-row{display:flex;align-items:baseline;justify-content:flex-start;gap:5px;margin:5px 0}.receipt-value{display:inline-block;margin-inline-start:4px;padding-inline-start:2px;unicode-bidi:isolate;overflow-wrap:anywhere}.receipt-value.num{direction:ltr;text-align:left;font-family:Arial,Tahoma,sans-serif;white-space:nowrap}hr{border:0;border-top:1px dashed #000;margin:8px 0}</style></head><body><section class="receipt"><div class="logo">✂ 🧵</div><h3>خیاطی و پارچه‌فروشی امید</h3><p class="small">${isCustomer?'رسید مخصوص مشتری':'رسید مخصوص خیاط - اندازه و مدل'}</p><hr>${rows}<hr>${isCustomer?'<p class="small">از اعتماد شما سپاسگزاریم</p>':'<p class="small">رسید داخلی خیاطی امید</p>'}</section><script>window.onload=()=>setTimeout(()=>window.print(),350)<\/script></body></html>`);w.document.close()}
 window.omidGetDB=()=>db;
-function renderCustomers(){let q=$('customerSearch').value.toLowerCase();$('customerList').innerHTML=db.customers.filter(c=>(c.name+c.phone).toLowerCase().includes(q)).map(c=>`<article class="item"><b>${esc(c.name)}</b><small>${esc(c.phone||'بدون شماره')} · ${db.orders.filter(o=>o.customerId===c.id).length} سفارش</small><p>اندازه‌ها: ${c.measures.map((v,i)=>keys[i]+': '+(v||'—')).join('، ')}</p><p>یخن: ${esc(c.collar||'—')} | آستین: ${esc(c.sleeve||'—')} | کیسه: ${esc(c.bag||'—')}</p><div class="actions"><button class="gold" onclick="newOrder('${c.id}')">＋ ثبت سفارش جدید</button><button onclick="editCustomer('${c.id}')">ویرایش اندازه‌ها</button></div></article>`).join('')||'<p class="muted">هنوز مشتری ثبت نشده است.</p>'}
+function renderCustomers(){let q=$('customerSearch').value.toLowerCase();$('customerList').innerHTML=db.customers.filter(c=>(c.name+c.phone).toLowerCase().includes(q)).map(c=>`<article class="item"><b>${esc(c.name)}</b><small>${esc(c.phone||'بدون شماره')} · ${db.orders.filter(o=>o.customerId===c.id).length} سفارش</small><p>اندازه‌ها: ${c.measures.map((v,i)=>keys[i]+': '+(v||'—')).join('، ')}</p>${c.details?`<p>جزئیات اضافی: ${esc(c.details)}</p>`:''}<p>یخن: ${esc(c.collar||'—')} | آستین: ${esc(c.sleeve||'—')} | کیسه: ${esc(c.bag||'—')}</p><div class="actions"><button class="gold" onclick="newOrder('${c.id}')">＋ ثبت سفارش جدید</button><button onclick="editCustomer('${c.id}')">ویرایش اندازه‌ها</button></div></article>`).join('')||'<p class="muted">هنوز مشتری ثبت نشده است.</p>'}
 function orderCard(o,done=false){let balance=Math.max(0,Number(o.price||0)-Number(o.paid||0));return `<article class="item"><b>${esc(o.customerName)}</b><small>سفارش ${o.orderNo||o.id} · وصول ${o.received}</small><p>متراژ: ${esc(o.meters)} | کل: ${Number(o.price).toLocaleString('fa-IR')} | پرداخت: ${Number(o.paid||0).toLocaleString('fa-IR')} | باقی: ${balance.toLocaleString('fa-IR')}</p><p>تحویل: ${esc(o.delivery||'تعیین نشده')} · وضعیت: ${done?'تکمیل‌شده':'در حال انجام'}</p><div class="actions"><button onclick="openReceiptChoices('${o.id}')">انتخاب نوع رسید</button>${!done?`<button onclick="addPayment('${o.id}')">ثبت پرداخت</button><button class="gold" onclick="completeOrder('${o.id}')">تکمیل شد</button>`:''}</div></article>`}
-function renderOrders(){let q=$('orderSearch').value.toLowerCase();$('orderList').innerHTML=db.orders.filter(o=>o.status!=='completed'&&(o.customerName+(o.orderNo||o.id)).toLowerCase().includes(q)).map(o=>orderCard(o)).join('')||'<p class="muted">سفارش جاری وجود ندارد.</p>'; $('completedList').innerHTML=db.orders.filter(o=>o.status==='completed').map(o=>orderCard(o,true)).join('')||'<p class="muted">هنوز سفارشی تکمیل نشده است.</p>';let balances={};db.orders.forEach(o=>{balances[o.customerId]=(balances[o.customerId]||0)+Math.max(0,Number(o.price)-Number(o.paid||0))});$('debtList').innerHTML=db.customers.map(c=>({c,b:balances[c.id]||0})).filter(x=>x.b>0).map(x=>`<article class="item"><b>${esc(x.c.name)}</b><p>طلب باقی‌مانده: <strong>${x.b.toLocaleString('fa-IR')}</strong></p></article>`).join('')||'<p class="muted">هیچ طلب باقی‌مانده‌ای ثبت نشده است.</p>'}
+function renderOrders(){let q=$('orderSearch').value.toLowerCase();$('orderList').innerHTML=db.orders.filter(o=>o.status!=='completed'&&(o.customerName+(o.orderNo||o.id)).toLowerCase().includes(q)).map(o=>orderCard(o)).join('')||'<p class="muted">سفارش جاری وجود ندارد.</p>'; $('completedList').innerHTML=db.orders.filter(o=>o.status==='completed').map(o=>orderCard(o,true)).join('')||'<p class="muted">هنوز سفارشی تکمیل نشده است.</p>';let balances={};db.orders.forEach(o=>{balances[o.customerId]=(balances[o.customerId]||0)+Math.max(0,Number(o.price)-Number(o.paid||0))});renderDebts();}
+
+/* Customer and non-tailoring debt ledger */
+db.debtEntries ||= [];
+window.openDebtDialog=()=>{
+ $('debtForm').reset();
+ $('debtCustomer').innerHTML='<option value="">طلب خارج از خیاطی / شخص دیگر</option>'+db.customers.map(c=>'<option value="'+esc(c.id)+'">'+esc(c.name)+'</option>').join('');
+ $('debtDate').value=faDate();
+ $('debtDialog').showModal();
+};
+$('debtForm').addEventListener('submit',e=>{
+ e.preventDefault();
+ const customerId=$('debtCustomer').value,customer=db.customers.find(c=>c.id===customerId);
+ const party=customer?customer.name:$('debtParty').value.trim();
+ const amount=Number($('debtAmount').value),kind=$('debtKind').value,date=$('debtDate').value.trim()||faDate(),note=$('debtNote').value.trim();
+ if(!party||amount<=0||dateKey(date)===null)return alert('نام، مبلغ و تاریخ را درست وارد کن.');
+ const signed=kind==='increase'?amount:-amount;
+ const entry={id:String(Date.now()),customerId:customerId||null,party,description:note||'طلب ثبت‌شده',balance:signed,created:date,transactions:[{type:kind,amount,date,note:note||'ثبت اولیه'}]};
+ db.debtEntries.unshift(entry);save();$('debtDialog').close();
+});
+window.adjustDebt=(id,type)=>{
+ const x=db.debtEntries.find(v=>v.id===id);if(!x)return;
+ const amount=Number(prompt(type==='increase'?'مبلغی که به طلب اضافه می‌شود:':'مبلغی که از طلب کم می‌شود:', ''));
+ if(!Number.isFinite(amount)||amount<=0)return alert('مبلغ معتبر نیست.');
+ const note=prompt('شرح این تغییر حساب را بنویس:','')||'بدون شرح';
+ const signed=type==='increase'?amount:-amount;
+ x.balance=Number(x.balance||0)+signed;
+ x.transactions||=[];x.transactions.push({type,amount,date:faDate(),note});
+ save();
+};
+window.deleteDebtEntry=id=>{
+ const x=db.debtEntries.find(v=>v.id===id);if(!x)return;
+ if(confirm('این حساب طلب حذف شود؟ سابقه این حساب نیز حذف می‌شود.')){db.debtEntries=db.debtEntries.filter(v=>v.id!==id);save()}
+};
+function renderDebts(){
+ const host=$('debtList');if(!host)return;
+ const orderBalances={};db.orders.forEach(o=>{orderBalances[o.customerId]=(orderBalances[o.customerId]||0)+Math.max(0,Number(o.price||0)-Number(o.paid||0))});
+ const customerCards=db.customers.map(c=>{
+   const extra=db.debtEntries.filter(x=>x.customerId===c.id).reduce((s,x)=>s+Number(x.balance||0),0);
+   const total=(orderBalances[c.id]||0)+extra;
+   return total>0?'<article class="item"><b>'+esc(c.name)+'</b><p>طلب سفارش‌های خیاطی: '+money(orderBalances[c.id]||0)+' افغانی</p><p>طلب‌های اضافی: '+money(extra)+' افغانی</p><strong>مجموع طلب: '+money(total)+' افغانی</strong></article>':'';
+ }).join('');
+ const extraCards=db.debtEntries.map(x=>{
+   const tx=(x.transactions||[]).slice().reverse().map(t=>'<p class="muted">'+esc(t.date)+' · '+(t.type==='increase'?'افزایش':'کاهش')+' '+money(t.amount)+' افغانی · '+esc(t.note||'')+'</p>').join('');
+   return '<article class="item"><b>'+esc(x.party)+'</b><small>'+esc(x.description)+' · '+esc(x.created||'')+'</small><p>مانده حساب: <strong>'+money(x.balance)+' افغانی</strong></p><div class="actions"><button class="gold" onclick="adjustDebt(\''+x.id+'\',\'increase\')">＋ اضافه کردن طلب</button><button onclick="adjustDebt(\''+x.id+'\',\'decrease\')">− کم کردن طلب</button><button onclick="deleteDebtEntry(\''+x.id+'\')">حذف حساب</button></div><details><summary>تاریخچه تغییرات حساب</summary>'+tx+'</details></article>';
+ }).join('');
+ host.innerHTML=(customerCards+extraCards)||'<p class="muted">هیچ طلبی ثبت نشده است.</p>';
+}
+
 window.printById=id=>window.openReceiptChoices(id);window.completeOrder=id=>{let o=db.orders.find(x=>x.id===id);if(o&&confirm('این سفارش تکمیل شد و به فهرست تکمیل‌شده منتقل شود؟')){o.status='completed';o.completedDate=faDate();save()}};window.addPayment=id=>{let o=db.orders.find(x=>x.id===id);if(!o)return;let amount=Number(prompt('مبلغ پرداخت جدید را وارد کن:',''));if(!Number.isFinite(amount)||amount<=0)return alert('مبلغ معتبر نیست');if(amount>Number(o.price)-Number(o.paid||0))return alert('مبلغ از باقی‌مانده بیشتر است');o.paid=Number(o.paid||0)+amount;o.payments ||= [];o.payments.push({amount,date:faDate()});save()};window.printerInfo=()=>alert('برای چاپ مستقیم مانند برنامه نمونه، باید نسخه APK اندروید با پشتیبانی بلوتوث کلاسیک SPP و فرمان‌های ESC/POS ساخته شود. نسخه وب/Netlify به‌تنهایی نمی‌تواند این اتصال را روی همه پرینترها برقرار کند.');
 function dateKey(s){let m=String(s||'').trim().replace(/[۰-۹]/g,c=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(c)).match(/^(\d{3,4})\/(\d{1,2})\/(\d{1,2})$/);return m?Number(m[1])*10000+Number(m[2])*100+Number(m[3]):null}
 function reportRows(from,to){let a=dateKey(from),b=dateKey(to);if(a===null)a=dateKey(faDate());if(b===null)b=a;if(a>b)[a,b]=[b,a];const inside=d=>{let k=dateKey(d);return k!==null&&k>=a&&k<=b};let payments=[];db.orders.forEach(o=>{(o.payments||[]).forEach(x=>{if(inside(x.date))payments.push({name:o.customerName,orderNo:o.orderNo,amount:Number(x.amount)||0,date:x.date})});if(inside(o.received)&&Number(o.paid||0)>0&&!(o.payments||[]).some(x=>x.date===o.received))payments.push({name:o.customerName,orderNo:o.orderNo,amount:Number(o.paid)||0,date:o.received})});return {orders:db.orders.filter(o=>inside(o.received)),expenses:db.expenses.filter(x=>inside(x.date)),payments}}
@@ -33,7 +81,7 @@ function drawReport(from,to){let r=reportRows(from,to),expenseSum=r.expenses.red
 function searchDailyReport(){let f=$('reportFrom').value.trim()||faDate(),t=$('reportTo').value.trim()||f;if(dateKey(f)===null||dateKey(t)===null)return alert('تاریخ را به شکل سال/ماه/روز وارد کن؛ مانند ۱۴۰۵/۸/۳۰');drawReport(f,t)}window.searchDailyReport=searchDailyReport;function showTodayReport(){let t=faDate();$('reportFrom').value=t;$('reportTo').value=t;drawReport(t,t)}window.showTodayReport=showTodayReport;
 $('expenseForm').onsubmit=e=>{e.preventDefault();let date=$('expenseDate').value.trim()||faDate();if(dateKey(date)===null)return alert('تاریخ را به شکل سال/ماه/روز وارد کن');db.expenses.unshift({id:String(Date.now()),title:$('expenseTitle').value.trim(),amount:Number($('expenseAmount').value),date,note:$('expenseNote').value.trim()});e.target.reset();$('expenseDate').value=faDate();save();$('reportFrom').value=date;$('reportTo').value=date;drawReport(date,date);alert('هزینه ثبت شد')};window.deleteExpense=id=>{if(confirm('این هزینه حذف شود؟')){db.expenses=db.expenses.filter(x=>x.id!==id);save();searchDailyReport()}};
 function renderDaily(){if(!$('dailyExpenses'))return;$('expenseDate').value ||= faDate();$('reportFrom').value ||= faDate();$('reportTo').value ||= faDate();drawReport(faDate(),faDate())}window.renderDaily=renderDaily;
-function render(){renderCustomers();renderOrders();renderDaily();$('customerCount').textContent=db.customers.length;$('orderCount').textContent=db.orders.filter(o=>o.status!=='completed').length;$('completedCount').textContent=db.orders.filter(o=>o.status==='completed').length;$('debtTotal').textContent=db.orders.reduce((s,o)=>s+Math.max(0,Number(o.price)-Number(o.paid||0)),0).toLocaleString('fa-IR')}
+function render(){renderCustomers();renderOrders();renderDebts();renderDaily();$('customerCount').textContent=db.customers.length;$('orderCount').textContent=db.orders.filter(o=>o.status!=='completed').length;$('completedCount').textContent=db.orders.filter(o=>o.status==='completed').length;$('debtTotal').textContent=(db.orders.reduce((s,o)=>s+Math.max(0,Number(o.price)-Number(o.paid||0)),0)+db.debtEntries.reduce((s,x)=>s+Math.max(0,Number(x.balance)||0),0)).toLocaleString('fa-IR')}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function closeDialog(id){$(id).close()}window.closeDialog=closeDialog;
 function backup(){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([JSON.stringify(db,null,2)],{type:'application/json'}));a.href=u;a.download='omid-backup.json';a.click();URL.revokeObjectURL(u)}window.backup=backup;
@@ -131,6 +179,7 @@ render();renderFinance();
      scope:'https://www.googleapis.com/auth/drive.file',
      callback:r=>{
        if(r.error){
+         pending=null;ready(false);
          status('اتصال گوگل ناموفق بود: '+r.error);
          return;
        }
@@ -164,7 +213,7 @@ render();renderFinance();
            throw Error('توکن Google Drive دریافت نشد.');
          }
 
-         expiresAt=Date.now()+50*60*1000;
+         expiresAt=Date.now()+40*60*1000;
          ready(true);
          status('حساب گوگل وصل شد.');
        }
@@ -222,10 +271,9 @@ render();renderFinance();
    try{
      status('در حال ذخیره پشتیبان در Google Drive…');
 
-     const data=JSON.stringify(
-       JSON.parse(localStorage.getItem('omidDB')||'{}'),
-       null,2
-     );
+     const liveDb=window.omidGetDB?.()||JSON.parse(localStorage.getItem('omidDB')||'{}');
+     localStorage.setItem('omidDB',JSON.stringify(liveDb));
+     const data=JSON.stringify(liveDb,null,2);
 
      const f=await latest();
 
