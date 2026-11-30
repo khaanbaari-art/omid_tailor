@@ -88,7 +88,7 @@ function render(){renderCustomers();renderOrders();renderDebts();renderDaily();$
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function closeDialog(id){$(id).close()}window.closeDialog=closeDialog;
 function backup(){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([JSON.stringify(db,null,2)],{type:'application/json'}));a.href=u;a.download='omid-backup.json';a.click();URL.revokeObjectURL(u)}window.backup=backup;
-function restore(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!Array.isArray(d.customers)||!Array.isArray(d.orders))throw 0;db=d;db.customers ||= [];db.orders ||= [];db.expenses ||= [];db.fabricItems ||= [];db.fabricPurchases ||= [];db.fabricSales ||= [];db.orders.forEach(o=>{o.status ||= 'current';o.payments ||= [];o.businessType ||= 'tailoring'});db.expenses.forEach(x=>x.category ||= 'general');save();alert('پشتیبان بازیابی شد')}catch{alert('فایل پشتیبان معتبر نیست')}};r.readAsText(f)}window.restore=restore;
+function restore(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!Array.isArray(d.customers)||!Array.isArray(d.orders))throw 0;db=d;db.customers ||= [];db.orders ||= [];db.expenses ||= [];db.debtEntries ||= [];db.fabricItems ||= [];db.fabricPurchases ||= [];db.fabricSales ||= [];db.orders.forEach(o=>{o.status ||= 'current';o.payments ||= [];o.businessType ||= 'tailoring'});db.expenses.forEach(x=>x.category ||= 'general');save();alert('پشتیبان بازیابی شد')}catch{alert('فایل پشتیبان معتبر نیست')}};r.readAsText(f)}window.restore=restore;
 function setPin(){let p=$('newPin').value;if(!/^\d{4,8}$/.test(p))return alert('رمز باید ۴ تا ۸ رقم باشد');localStorage.omidPin=p;$('newPin').value='';alert('رمز ذخیره شد؛ قفل ورود در این نسخه به‌صورت ساده محلی است')}window.setPin=setPin;
 render();if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js');
 
@@ -347,6 +347,7 @@ render();renderFinance();
      }
 
      d.expenses||=[];
+     d.debtEntries||=[];
      d.fabricItems||=[];
      d.fabricPurchases||=[];
      d.fabricSales||=[];
