@@ -65,7 +65,7 @@ grant select on public.omid_profiles, public.omid_licenses to authenticated;
 grant select, insert, update on public.omid_backups to authenticated;
 
 create or replace function public.omid_on_signup()
-returns trigger language plpgsql security definer set search_path = public
+returns trigger language plpgsql security definer set search_path = pg_catalog, public, extensions
 as $$
 begin
   insert into public.omid_profiles(user_id,email)
@@ -83,7 +83,7 @@ create trigger omid_auth_user_created after insert on auth.users
 for each row execute procedure public.omid_on_signup();
 
 create or replace function public.omid_my_license()
-returns jsonb language plpgsql security definer set search_path = public
+returns jsonb language plpgsql security definer set search_path = pg_catalog, public, extensions
 as $function$
 declare l public.omid_licenses;
 begin
@@ -113,7 +113,7 @@ end;
 $function$;
 
 create or replace function public.omid_redeem_code(p_code text)
-returns jsonb language plpgsql security definer set search_path = public, extensions
+returns jsonb language plpgsql security definer set search_path = pg_catalog, public, extensions
 as $$
 declare c public.omid_activation_codes; l public.omid_licenses; h text;
 begin
@@ -143,7 +143,7 @@ end;
 $$;
 
 create or replace function public.omid_admin_create_code(p_days integer)
-returns text language plpgsql security definer set search_path = public, extensions
+returns text language plpgsql security definer set search_path = pg_catalog, public, extensions
 as $$
 declare raw_code text;
 begin
@@ -160,7 +160,7 @@ $$;
 
 create or replace function public.omid_admin_list_licenses()
 returns table(email text,plan text,expires_at timestamptz,active boolean)
-language plpgsql security definer set search_path = public
+language plpgsql security definer set search_path = pg_catalog, public, extensions
 as $$
 begin
   if auth.uid() is null or not exists(
