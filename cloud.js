@@ -17,7 +17,7 @@
         <div class="settings-actions"><button id="omidSignIn" class="gold" type="button">ورود</button><button id="omidSignUp" type="button">ساخت حساب و شروع ۳۰ روز رایگان</button></div>
       </div>
       <div id="omidAccount" hidden>
-        <p id="omidAccountEmail" class="muted"></p><p id="omidLicenseInfo" class="muted"></p>
+        <p id="omidAccountEmail" class="muted"></p><p id="omidLicenseInfo" class="muted"></p><p><a id="omidAdminLink" href="./admin.html" hidden>ورود به پنل مدیریت اشتراک</a></p>
         <div class="settings-actions"><button id="omidBackup" class="gold" type="button">ذخیره پشتیبان روی سرور</button><button id="omidRestore" type="button">بازیابی از سرور</button></div>
         <label>کد فعال‌سازی<input id="omidActivationCode" dir="ltr" autocomplete="off" placeholder="کد دریافتی از خیاطی امید"></label>
         <button id="omidRedeem" class="gold" type="button">فعال‌سازی / تمدید اشتراک</button>
@@ -48,7 +48,7 @@
   function human(e){const s=String(e?.message||e);if(s.includes('INVALID_CODE'))return 'کد فعال‌سازی معتبر نیست.';if(s.includes('CODE_ALREADY_USED'))return 'این کد قبلاً استفاده شده است.';if(s.includes('ADMIN_REQUIRED'))return 'این حساب دسترسی مدیر ندارد.';if(s.includes('Invalid login'))return 'ایمیل یا رمز عبور درست نیست.';return s;}
   async function license(){
     const {data,error}=await state.client.rpc('omid_my_license');if(error)throw error;
-    state.license=data;const active=!!data?.active;
+    state.license=data;const active=!!data?.active;const adminLink=$('omidAdminLink');if(adminLink)adminLink.hidden=data?.plan!=='admin';
     if($('omidLicenseInfo'))$('omidLicenseInfo').textContent=data?.plan==='admin'?'مدیر اصلی — دسترسی دائمی و بدون انقضا':active?'فعال تا: '+new Date(data.expires_at).toLocaleString('fa-IR'):'اشتراک منقضی شده؛ کد تمدید وارد کن.';
     if(active)unlock();else lock('دوره آزمایشی یا اشتراک به پایان رسیده است. برای ادامه کد فعال‌سازی وارد کن.');
     return active;
