@@ -292,17 +292,6 @@
   </div>
 </div>
 
-<div class="panel settings-panel">
-  <div class="settings-heading"><span class="settings-icon">☁</span><div><h3>پشتیبان‌گیری Google Drive</h3><p class="muted">به حساب گوگل وصل شو و اطلاعات را در فضای ابری ذخیره یا بازیابی کن.</p></div></div>
-  <input id="driveClientId" type="hidden" aria-hidden="true">
-  <div class="settings-actions drive-actions">
-    <button type="button" class="gold" id="driveConnect">انتخاب حساب گوگل و اتصال</button>
-    <button type="button" id="driveBackup" disabled>ذخیره پشتیبان در Google Drive</button>
-    <button type="button" id="driveRestore" disabled>بازیابی آخرین پشتیبان</button>
-  </div>
-  <p id="driveStatus" class="settings-status muted" role="status" aria-live="polite">وضعیت: هنوز حساب گوگل وصل نشده است.</p>
-</div>
-
 <div class="panel settings-panel printer-panel">
   <div class="settings-heading"><span class="settings-icon">▤</span><div><h3>چاپگر حرارتی</h3><p class="muted">اتصال مستقیم بلوتوث به چاپگر رسید ۵۸ میلی‌متری.</p></div></div>
   <div class="printer-specs">
@@ -411,9 +400,9 @@
 </form>
 </dialog>
 
-<script src="https://accounts.google.com/gsi/client" async defer></script>
 <script src="config.js"></script>
-<script src="native-google.bundle.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="cloud.js"></script>
 <script src="app.js"></script>
 <script src="printer.bundle.js"></script>
 
