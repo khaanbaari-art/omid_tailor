@@ -1,7 +1,5 @@
-/* Supabase public project settings.
-   Replace both values with Project URL and anon/publishable key from Supabase.
-   Never put the service_role key or database password in this file. */
+/* Supabase public project settings. Publishable key is safe for client use with RLS enabled. */
 window.OMID_CLOUD_CONFIG = {
-  url: "PASTE_SUPABASE_PROJECT_URL_HERE",
-  anonKey: "PASTE_SUPABASE_ANON_OR_PUBLISHABLE_KEY_HERE"
+  url: "https://eidhxcjyrvtzccbopfco.supabase.co",
+  anonKey: "sb_publishable_XBfKf7h3XOCv6ohNwhkeFg_s5AUlhFE"
 };
