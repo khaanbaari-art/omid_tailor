@@ -84,7 +84,7 @@ for each row execute procedure public.omid_on_signup();
 
 create or replace function public.omid_my_license()
 returns jsonb language plpgsql security definer set search_path = public
-as $
+as $function$
 declare l public.omid_licenses;
 begin
   if auth.uid() is null then raise exception 'AUTH_REQUIRED'; end if;
@@ -110,7 +110,7 @@ begin
     'active',(l.expires_at > now())
   );
 end;
-$;
+$function$;
 
 create or replace function public.omid_redeem_code(p_code text)
 returns jsonb language plpgsql security definer set search_path = public, extensions
