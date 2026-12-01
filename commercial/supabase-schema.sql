@@ -84,10 +84,21 @@ for each row execute procedure public.omid_on_signup();
 
 create or replace function public.omid_my_license()
 returns jsonb language plpgsql security definer set search_path = public
-as $$
+as $
 declare l public.omid_licenses;
 begin
   if auth.uid() is null then raise exception 'AUTH_REQUIRED'; end if;
+
+  -- The shop owner/admin has permanent access and is never blocked by trial expiry.
+  if exists(select 1 from public.omid_admins where user_id=auth.uid()) then
+    return jsonb_build_object(
+      'trial_started_at',null,
+      'expires_at',null,
+      'plan','admin',
+      'active',true
+    );
+  end if;
+
   insert into public.omid_licenses(user_id,trial_started_at,expires_at,plan)
   values(auth.uid(),now(),now()+interval '30 days','trial')
   on conflict(user_id) do nothing;
@@ -99,7 +110,7 @@ begin
     'active',(l.expires_at > now())
   );
 end;
-$$;
+$;
 
 create or replace function public.omid_redeem_code(p_code text)
 returns jsonb language plpgsql security definer set search_path = public, extensions
