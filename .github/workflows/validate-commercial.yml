@@ -23,6 +23,10 @@ jobs:
           node --check cloud.js
           node --check config.js
           node --check sw.js
+          node --check www/app.js
+          node --check www/cloud.js
+          node --check www/config.js
+          node --check www/sw.js
       - name: Check required release files
         run: |
           test -s index.html
@@ -36,3 +40,10 @@ jobs:
           test -s menswear.jpg
           test -s sewing-detail.jpg
           test -s omid-logo.png
+          test -s www/index.html
+          test -s www/app.js
+          test -s www/cloud.js
+          test -s www/config.js
+          test -s www/admin.html
+          test -s www/printer.js
+          test -s www/printer.bundle.js || true
