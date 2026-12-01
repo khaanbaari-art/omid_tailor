@@ -49,7 +49,7 @@
   async function license(){
     const {data,error}=await state.client.rpc('omid_my_license');if(error)throw error;
     state.license=data;const active=!!data?.active;
-    if($('omidLicenseInfo'))$('omidLicenseInfo').textContent=active?'فعال تا: '+new Date(data.expires_at).toLocaleString('fa-IR'):'اشتراک منقضی شده؛ کد تمدید وارد کن.';
+    if($('omidLicenseInfo'))$('omidLicenseInfo').textContent=data?.plan==='admin'?'مدیر اصلی — دسترسی دائمی و بدون انقضا':active?'فعال تا: '+new Date(data.expires_at).toLocaleString('fa-IR'):'اشتراک منقضی شده؛ کد تمدید وارد کن.';
     if(active)unlock();else lock('دوره آزمایشی یا اشتراک به پایان رسیده است. برای ادامه کد فعال‌سازی وارد کن.');
     return active;
   }
