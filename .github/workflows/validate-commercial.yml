@@ -46,4 +46,3 @@ jobs:
           test -s www/config.js
           test -s www/admin.html
           test -s www/printer.js
-          test -s www/printer.bundle.js || true
