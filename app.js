@@ -105,7 +105,7 @@ window.renderFinance=renderFinance;window.financeToday=()=>{let d=faDate();$('fi
 function drawFinanceChart(orders,fabric,expenses){const c=$('financeChart');if(!c)return;const ctx=c.getContext('2d'),w=c.clientWidth||600,h=220,dpr=window.devicePixelRatio||1;c.width=w*dpr;c.height=h*dpr;ctx.scale(dpr,dpr);ctx.clearRect(0,0,w,h);const vals=[orders.reduce((s,x)=>s+Number(x.price||0),0),fabric.reduce((s,x)=>s+Number(x.total||0),0),expenses.reduce((s,x)=>s+Number(x.amount||0),0)];const labels=['فروش خیاطی','فروش پارچه','هزینه‌ها'],max=Math.max(1,...vals),barW=Math.min(70,(w-70)/3);ctx.font='12px Tahoma';ctx.textAlign='center';vals.forEach((v,i)=>{const x=35+i*(w-50)/3+10,bh=(h-65)*v/max;ctx.fillStyle=['#277b78','#d3a94e','#d87868'][i];ctx.fillRect(x, h-42-bh,barW,bh);ctx.fillStyle='#334155';ctx.fillText(money(v),x+barW/2,h-48-bh);ctx.fillText(labels[i],x+barW/2,h-18)});}
 // Expense entries keep the original fields and gain an accounting category.
 const oldExpenseSubmit=$('expenseForm').onsubmit;
-$('expenseForm').onsubmit=function(e){const cat=$('expenseCategory').value;oldExpenseSubmit.call(this,e);if(db.expenses[0]){db.expenses[0].category=cat;localStorage.omidDB=JSON.stringify(db)}};
+$('expenseForm').onsubmit=function(e){const cat=$('expenseCategory').value;oldExpenseSubmit.call(this,e);if(db.expenses[0]){db.expenses[0].category=cat;localStorage.omidDB=JSON.stringify(db);window.omidCloud?.queueSave(db)}};
 // Keep every previous screen renderer and extend it; no existing customer/order/report screen is removed.
 const oldRender=render;render=function(){oldRender();renderFabric();renderFabricSales();};
 // Migration and date defaults for older backups/data.
