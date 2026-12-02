@@ -141,7 +141,7 @@
       });
     }
     const update={user_id:user.id,shop_name:shop,logo_data:logo};
-    const {error}=await client.from('omid_profiles').update({shop_name:shop,logo_data:logo}).eq('user_id',user.id);
+    const {error}=await client.from('omid_profiles').upsert({user_id:user.id,email:user.email||null,login_id:user.phone||user.email||null,shop_name:shop,logo_data:logo},{onConflict:'user_id'});
     if(error)throw error;
     profile={...profile,...update};localStorage.setItem('khayyaryShopName',shop);if(logo)localStorage.setItem('khayyaryLogoData',logo);else localStorage.removeItem('khayyaryLogoData');
     if($('shopHeading'))$('shopHeading').textContent=shop;
