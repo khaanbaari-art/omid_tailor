@@ -183,11 +183,24 @@ jobs:
       - name: Sync Android
         run: npx cap sync android
 
+      - name: Configure reliable Maven Central mirror
+        run: |
+          cat > android/ci-maven-mirror.init.gradle <<'GRADLE'
+          allprojects {
+            buildscript.repositories {
+              maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2/") }
+            }
+            repositories {
+              maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2/") }
+            }
+          }
+          GRADLE
+
       - name: Build APK
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew --init-script ci-maven-mirror.init.gradle --no-daemon --max-workers=2 assembleDebug
 
       - name: Get Android SHA-1
         run: |
