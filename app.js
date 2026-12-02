@@ -25,13 +25,13 @@ function printReceipt(o,type){
   ? [receiptRow('مشتری',o.customerName),receiptRow('شماره سفارش',o.orderNo||o.id,true),receiptRow('متراژ پارچه',o.meters,true),receiptRow('قیمت کل',Number(o.price||0).toLocaleString('en-US'),true),receiptRow('پیش‌پرداخت',Number(o.paid||0).toLocaleString('en-US'),true),receiptRow('باقی‌مانده',left.toLocaleString('en-US'),true),receiptRow('تاریخ ثبت',o.received),receiptRow('تاریخ تحویل',o.delivery||'—')].join('')
   : [receiptRow('مشتری',o.customerName),receiptRow('شماره سفارش',o.orderNo||o.id,true),...keys.map((k,i)=>receiptRow(k,o.measures?.[i]||'—',true)),receiptRow('مدل یخن',o.collar||'—'),receiptRow('مدل آستین',o.sleeve||'—'),receiptRow('مدل کیسه',o.bag||'—'),receiptRow('تحویل',o.delivery||'—')].join('');
  const w=window.open('','_blank');if(!w){alert('برای چاپ، اجازه بازشدن پنجره چاپ را بده.');return}
- const logoUrl=new URL('images/omid-logo.png',window.location.href).href;
+ const logoUrl=localStorage.getItem('khayyaryLogoData')||new URL('icon.svg',window.location.href).href;
  w.document.write(`<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><title>رسید ${isCustomer?'مشتری':'خیاط'}</title><style>
  @page{size:58mm auto;margin:1.5mm}*{box-sizing:border-box}body{font:10.5px Tahoma,sans-serif;width:54mm;margin:auto;color:#111;line-height:1.55}
  .receipt{padding:1px}.brand{text-align:center;margin:0 0 5px}.brand img{width:45px;height:45px;object-fit:contain;display:block;margin:0 auto 2px}.brand h3{font-size:12px;margin:1px 0;font-weight:700}
  .contact{text-align:center;font-size:9px;line-height:1.6;margin:3px 0 5px}.receipt-row{display:flex;align-items:baseline;justify-content:space-between;gap:4px;margin:3px 0;font-size:10px}.receipt-value{display:inline-block;margin-inline-start:3px;unicode-bidi:isolate;overflow-wrap:anywhere;text-align:left}.receipt-value.num{direction:ltr;font-family:Arial,Tahoma,sans-serif;white-space:nowrap}hr{border:0;border-top:1px dashed #777;margin:5px 0}
- </style></head><body><section class="receipt"><header class="brand"><img src="${logoUrl}" alt="لوگو"><h3>خیاطی و پارچه‌فروشی امید</h3></header>
- ${isCustomer?'<div class="contact">اسلام قلعه، روبروی کابلبانک<br>تلفن: 0791884210</div>':''}<hr>${rows}<hr>${isCustomer?'<div class="contact">از اعتماد شما سپاسگزاریم</div>':''}</section>
+ </style></head><body><section class="receipt"><header class="brand"><img src="${logoUrl}" alt="لوگو"><h3>${esc(localStorage.getItem('khayyaryShopName')||'خیاط‌یار')}</h3></header>
+ ${isCustomer?'<div class="contact"><br></div>':''}<hr>${rows}<hr>${isCustomer?'<div class="contact">از اعتماد شما سپاسگزاریم</div>':''}</section>
  <script>window.onload=()=>setTimeout(()=>window.print(),300)<\/script></body></html>`);
  w.document.close()
 }
