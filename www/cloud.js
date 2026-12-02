@@ -83,7 +83,9 @@
   }
   async function backup(){
     if(!state.session)throw Error('ابتدا وارد حساب شو.');
-    const raw=localStorage.getItem('omidDB')||'{}';const payload=JSON.parse(raw);
+    if(localStorage.getItem('omidDBOwner')!==state.session.user.id)throw Error('برای جلوگیری از جابه‌جایی اطلاعات، مالک دیتابیس محلی با حساب فعلی مطابقت ندارد.');
+    const raw=localStorage.getItem('omidDB')||JSON.stringify(EMPTY_DB);const payload=normalizeDb(JSON.parse(raw));
+    if(!hasRecords(payload)){const old=await state.client.from('omid_backups').select('payload').eq('user_id',state.session.user.id).maybeSingle();if(old.error)throw old.error;if(hasRecords(old.data?.payload))throw Error('پشتیبان سرور دارای اطلاعات است؛ ابتدا بازیابی را انجام بده تا اطلاعات پاک نشود.');}
     const {error}=await state.client.from('omid_backups').upsert({user_id:state.session.user.id,payload,updated_at:new Date().toISOString()},{onConflict:'user_id'});
     if(error)throw error;msg('پشتیبان سروری ذخیره شد.');
   }
@@ -91,11 +93,77 @@
     const {data,error}=await state.client.from('omid_backups').select('updated_at').eq('user_id',state.session.user.id).maybeSingle();
     if(error)throw error;return data;
   }
+  const EMPTY_DB={customers:[],orders:[],expenses:[],debtEntries:[],fabricItems:[],fabricPurchases:[],fabricSales:[],nextOrderNumber:1};
+  const DB_KEYS=['customers','orders','expenses','debtEntries','fabricItems','fabricPurchases','fabricSales'];
+  function parsedLocal(){try{return JSON.parse(localStorage.getItem('omidDB')||'{}')}catch{return {}}}
+  function hasRecords(value){return !!value&&DB_KEYS.some(k=>Array.isArray(value[k])&&value[k].length>0)}
+  function normalizeDb(value){const d={...EMPTY_DB,...(value&&typeof value==='object'?value:{})};DB_KEYS.forEach(k=>{if(!Array.isArray(d[k]))d[k]=[]});d.nextOrderNumber=Math.max(1,Number(d.nextOrderNumber)||1);return d}
+  function mergeDb(local,remote){
+    const a=normalizeDb(local),b=normalizeDb(remote),out={...b,...a};
+    for(const key of DB_KEYS){
+      const map=new Map();
+      for(const item of b[key])map.set(item?.id!=null?String(item.id):JSON.stringify(item),item);
+      for(const item of a[key])map.set(item?.id!=null?String(item.id):JSON.stringify(item),item);
+      out[key]=Array.from(map.values());
+    }
+    out.nextOrderNumber=Math.max(Number(a.nextOrderNumber)||1,Number(b.nextOrderNumber)||1,...out.orders.map(x=>(Number(x.orderNo)||0)+1));
+    return out;
+  }
+  function bindLocalDbToUser(userId){
+    const owner=localStorage.getItem('omidDBOwner');
+    const current=localStorage.getItem('omidDB')||JSON.stringify(EMPTY_DB);
+    if(!owner){
+      localStorage.setItem('omidDBOwner',userId);
+      localStorage.setItem('omidDB_user_'+userId,current);
+      return true;
+    }
+    if(owner!==userId){
+      localStorage.setItem('omidDB_user_'+owner,current);
+      const next=localStorage.getItem('omidDB_user_'+userId)||JSON.stringify(EMPTY_DB);
+      localStorage.setItem('omidDB',next);
+      localStorage.setItem('omidDBOwner',userId);
+      msg('حساب عوض شد؛ اطلاعات مخصوص همین حساب بارگذاری می‌شود…');
+      location.reload();
+      return false;
+    }
+    localStorage.setItem('omidDB_user_'+userId,current);
+    return true;
+  }
+  async function syncBackupOnLogin(){
+    const uid=state.session.user.id;
+    const {data,error}=await state.client.from('omid_backups').select('payload,updated_at').eq('user_id',uid).maybeSingle();
+    if(error)throw error;
+    const local=normalizeDb(parsedLocal());
+    if(!data){
+      if(hasRecords(local))await backup();
+      return;
+    }
+    const remote=normalizeDb(data.payload);
+    if(!hasRecords(local)&&hasRecords(remote)){
+      const restored=JSON.stringify(remote);
+      localStorage.setItem('omidDB',restored);
+      localStorage.setItem('omidDB_user_'+uid,restored);
+      msg('اطلاعات پشتیبان سرور پیدا شد؛ در حال بازیابی امن…');
+      location.reload();
+      return;
+    }
+    const merged=mergeDb(local,remote);
+    if(JSON.stringify(merged)!==JSON.stringify(local)){
+      const value=JSON.stringify(merged);
+      localStorage.setItem('omidDB',value);
+      localStorage.setItem('omidDB_user_'+uid,value);
+      await backup();
+      msg('اطلاعات گوشی و پشتیبان سرور با هم ادغام شدند؛ هیچ رکوردی حذف نشد.');
+      location.reload();
+      return;
+    }
+    msg('اطلاعات این حساب با پشتیبان سرور هماهنگ است. آخرین پشتیبان: '+new Date(data.updated_at).toLocaleString('fa-IR'));
+  }
   async function restore(){
     const {data,error}=await state.client.from('omid_backups').select('payload,updated_at').eq('user_id',state.session.user.id).maybeSingle();
     if(error)throw error;if(!data)throw Error('برای این حساب هنوز پشتیبان سروری وجود ندارد.');
     if(!confirm('اطلاعات فعلی گوشی با پشتیبان سرور جایگزین شود؟ ابتدا از اطلاعات فعلی نسخه محلی بگیر.'))return;
-    localStorage.setItem('omidDB',JSON.stringify(data.payload));msg('بازیابی انجام شد؛ برنامه دوباره بارگذاری می‌شود.');location.reload();
+    const restored=JSON.stringify(normalizeDb(data.payload));localStorage.setItem('omidDB',restored);localStorage.setItem('omidDB_user_'+state.session.user.id,restored);localStorage.setItem('omidDBOwner',state.session.user.id);msg('بازیابی انجام شد؛ برنامه دوباره بارگذاری می‌شود.');location.reload();
   }
   async function redeem(code){
     const v=String(code||'').trim();if(!v)throw Error('کد فعال‌سازی را وارد کن.');
@@ -106,13 +174,12 @@
   async function onSession(session){
     state.session=session;showAccount(!!session);
     if(!session){lock('برای شروع دوره رایگان ۳۰ روزه، با ایمیل خود حساب بساز یا وارد شو.');return;}
+    if(!bindLocalDbToUser(session.user.id))return;
     if($('omidAccountEmail'))$('omidAccountEmail').textContent='شناسه حساب: '+(session.user.user_metadata?.login_id||session.user.email);
     try{
       const active=await license();
       if(active){
-        const existing=await inspectBackup();
-        if(!existing)msg('حساب فعال است. برای نخستین انتقال اطلاعات این گوشی، «ذخیره پشتیبان روی سرور» را بزن.');
-        else msg('حساب و پشتیبان سروری آماده است. آخرین نسخه: '+new Date(existing.updated_at).toLocaleString('fa-IR'));
+        await syncBackupOnLogin();
       }
     }catch(e){msg('بررسی اشتراک ناموفق: '+human(e));lock('ارتباط با سرور برقرار نشد. اینترنت را بررسی و دوباره تلاش کن.');}
   }
@@ -189,7 +256,7 @@
   }
   window.omidCloud={
     queueSave(){
-      if(!state.session||!state.license?.active)return;
+      if(!state.session||!state.license?.active||localStorage.getItem('omidDBOwner')!==state.session.user.id)return;
       clearTimeout(state.timer);
       state.timer=setTimeout(()=>backup().catch(e=>msg('پشتیبان خودکار انجام نشد: '+human(e))),2500);
     }
