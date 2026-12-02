@@ -27,7 +27,7 @@
     if($('shopHeading'))$('shopHeading').textContent=profile.shop_name||'خیاط‌یار';
     if($('heroShopName'))$('heroShopName').textContent=profile.shop_name||'مدیریت هوشمند خیاطی';
     if($('shopLogoPreview'))$('shopLogoPreview').hidden=!logo;
-    if($('measureSettingsList') && Array.isArray(profile.measurement_fields)) window.applyCloudMeasurements?.(profile.measurement_fields,profile.model_options||{});
+    if(Array.isArray(profile.measurement_fields)) window.applyCloudMeasurements?.(profile.measurement_fields,profile.model_options||{});
   }
   async function checkLicense(){
     const {data,error}=await client.rpc('omid_my_license');
