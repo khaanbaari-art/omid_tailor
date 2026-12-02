@@ -120,7 +120,8 @@
       return;
     }
     const merged=mergeDb(local,remote);
-    if(JSON.stringify(merged)!==JSON.stringify(local)){
+    const needsMerge=DB_KEYS.some(k=>merged[k].length!==local[k].length)||Number(merged.nextOrderNumber)!==Number(local.nextOrderNumber);
+    if(needsMerge){
       const value=JSON.stringify(merged);
       localStorage.setItem('omidDB',value);
       localStorage.setItem('omidDB_user_'+uid,value);
