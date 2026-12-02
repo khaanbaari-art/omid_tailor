@@ -1,0 +1,169 @@
+/* Khayyary cloud identity, per-account data isolation, 30-day trial and server backup. */
+(() => {
+  const URL = 'https://eidhxcjyrvtzccbopfco.supabase.co';
+  const KEY = 'sb_publishable_XBfKf7h3XOCv6ohNwhkeFg_s5AUlhFE';
+  const $ = id => document.getElementById(id);
+  const client = window.supabase?.createClient(URL, KEY, {
+    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+  });
+  let user = null, profile = null, timer = null, busy = false, authMode = 'login';
+  const say = (msg, bad=false) => { const n=$('authStatus'); if(n){n.textContent=msg;n.dataset.error=bad?'1':'0';} };
+  const cloudSay = msg => { const n=$('cloudBackupStatus'); if(n)n.textContent=msg; };
+  const gate = (show, license=false) => {
+    document.body.classList.toggle('authenticated',!show);
+    if($('authGate')) $('authGate').hidden=!show;
+    if($('licenseGate')) $('licenseGate').hidden=!license;
+    if($('authForm')) $('authForm').hidden=license;
+    if($('authModeToggle')) $('authModeToggle').hidden=license;
+  };
+  const localData = () => { try{return JSON.parse(localStorage.getItem('omidDB')||'{}')}catch{return {}} };
+  const hasLocalData = d => (d.customers||[]).length+(d.orders||[]).length+(d.expenses||[]).length>0;
+  async function getProfile(){
+    const {data,error}=await client.from('omid_profiles').select('*').eq('user_id',user.id).maybeSingle();
+    if(error) throw error; profile=data||{};
+    const shop=$('shopNameInput'); if(shop)shop.value=profile.shop_name||'';
+    const logo=profile.logo_data||'';
+    if(logo){if($('shopLogoPreview'))$('shopLogoPreview').src=logo;if($('shopLogoSettingPreview'))$('shopLogoSettingPreview').src=logo}
+    if($('shopHeading'))$('shopHeading').textContent=profile.shop_name||'خیاط‌یار';
+    if($('heroShopName'))$('heroShopName').textContent=profile.shop_name||'مدیریت هوشمند خیاطی';
+    if($('shopLogoPreview'))$('shopLogoPreview').hidden=!logo;
+    if($('measureSettingsList') && Array.isArray(profile.measurement_fields)) window.applyCloudMeasurements?.(profile.measurement_fields,profile.model_options||{});
+  }
+  async function checkLicense(){
+    const {data,error}=await client.rpc('omid_my_license');
+    if(error) throw error;
+    if(data?.active) return true;
+    gate(true,true); say('دوره آزمایشی پایان یافته است. برای ادامه کد فعال‌سازی وارد کن.',true); return false;
+  }
+  async function syncBackup(){
+    if(!user||busy)return; busy=true;
+    try{
+      const payload=localData();
+      const {error}=await client.from('omid_backups').upsert({user_id:user.id,payload,updated_at:new Date().toISOString()},{onConflict:'user_id'});
+      if(error)throw error;
+      cloudSay('پشتیبان سرور با موفقیت به‌روز شد · '+new Date().toLocaleString('fa-IR'));
+    }catch(e){cloudSay('ذخیره در سرور ناموفق بود: '+(e.message||'خطای اتصال'))}
+    finally{busy=false}
+  }
+  async function loadAccount(){
+    if(!user)return;
+    if(!await checkLicense())return;
+    await getProfile();
+    const bound=localStorage.getItem('omidBoundUser');
+    if(bound && bound!==user.id){
+      localStorage.setItem('omidDB',JSON.stringify({customers:[],orders:[],expenses:[],nextOrderNumber:1,settings:{}}));
+    }
+    const {data,error}=await client.from('omid_backups').select('payload,updated_at').eq('user_id',user.id).maybeSingle();
+    if(error)throw error;
+    if(data?.payload){
+      const local=localData();
+      if(!hasLocalData(local)){
+        localStorage.setItem('omidDB',JSON.stringify(data.payload));
+        localStorage.setItem('omidBoundUser',user.id);
+        location.reload(); return;
+      }
+      if(bound===user.id && data.updated_at && confirm('یک پشتیبان روی سرور موجود است. آیا اطلاعات سرور جایگزین اطلاعات همین دستگاه شود؟')){
+        localStorage.setItem('omidDB',JSON.stringify(data.payload));
+        localStorage.setItem('omidBoundUser',user.id);
+        location.reload(); return;
+      }
+      localStorage.setItem('omidBoundUser',user.id);
+      if(!bound) await syncBackup();
+    } else {
+      localStorage.setItem('omidBoundUser',user.id);
+      await syncBackup();
+    }
+    gate(false);
+    if(window.render) window.render();
+  }
+  async function onSession(session){
+    user=session?.user||null;
+    if(!user){gate(true);return}
+    try{await loadAccount()}catch(e){gate(true);say('خطا در اتصال حساب: '+(e.message||'دوباره تلاش کن'),true)}
+  }
+  async function submitAuth(e){
+    e.preventDefault(); if(!client){say('اتصال سرویس حساب کاربری برقرار نیست.',true);return}
+    const email=$('authEmail').value.trim(),password=$('authPassword').value;
+    const button=$('authSubmit');button.disabled=true;
+    try{
+      if(authMode==='signup'){
+        const shop=$('authShopName').value.trim();
+        if(!shop)throw new Error('نام خیاطی را وارد کن.');
+        const {data,error}=await client.auth.signUp({email,password,options:{data:{shop_name:shop}}});
+        if(error)throw error;
+        if(data.session){say('حساب ساخته شد. در حال ورود...');await onSession(data.session)}
+        else say('حساب ساخته شد. ایمیل خود را برای تأیید باز کن، سپس وارد شو.');
+      }else{
+        const {data,error}=await client.auth.signInWithPassword({email,password});
+        if(error)throw error; await onSession(data.session);
+      }
+    }catch(err){say(err.message||'ورود انجام نشد.',true)}
+    finally{button.disabled=false}
+  }
+  async function saveProfile(){
+    if(!user)throw new Error('ابتدا وارد حساب شو.');
+    const shop=($('shopNameInput')?.value||'').trim();
+    if(!shop)throw new Error('نام خیاطی را وارد کن.');
+    let logo=profile?.logo_data||null;
+    const file=$('shopLogoInput')?.files?.[0];
+    if(file){
+      if(!file.type.startsWith('image/'))throw new Error('فایل لوگو باید تصویر باشد.');
+      if(file.size>8*1024*1024)throw new Error('حجم تصویر باید کمتر از ۸ مگابایت باشد.');
+      logo=await new Promise((resolve,reject)=>{
+        const reader=new FileReader();reader.onerror=()=>reject(new Error('خواندن لوگو ناموفق بود.'));
+        reader.onload=()=>{const img=new Image();img.onerror=()=>reject(new Error('تصویر معتبر نیست.'));
+          img.onload=()=>{const c=document.createElement('canvas'),max=500,scale=Math.min(1,max/Math.max(img.width,img.height));c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);c.getContext('2d').drawImage(img,0,0,c.width,c.height);resolve(c.toDataURL('image/jpeg',.78))};img.src=reader.result};
+        reader.readAsDataURL(file);
+      });
+    }
+    const update={user_id:user.id,shop_name:shop,logo_data:logo};
+    const {error}=await client.from('omid_profiles').upsert(update,{onConflict:'user_id'});
+    if(error)throw error;
+    profile={...profile,...update};
+    if($('shopHeading'))$('shopHeading').textContent=shop;
+    if($('heroShopName'))$('heroShopName').textContent=shop;
+    if(logo){$('shopLogoPreview').src=logo;$('shopLogoPreview').hidden=false;$('shopLogoSettingPreview').src=logo}
+    $('profileStatus').textContent='نام و لوگوی خیاطی ذخیره شد.';
+  }
+  async function redeemCode(){
+    const code=$('activationCode')?.value.trim();if(!code){say('کد فعال‌سازی را وارد کن.',true);return}
+    const {data,error}=await client.rpc('omid_redeem_code',{p_code:code});
+    if(error){say('کد فعال‌سازی معتبر نیست یا قبلاً استفاده شده است.',true);return}
+    say('اشتراک فعال شد.');await loadAccount();
+  }
+  async function restoreNow(){
+    if(!user)return;
+    if(!confirm('اطلاعات فعلی این دستگاه با پشتیبان سرور جایگزین شود؟'))return;
+    const {data,error}=await client.from('omid_backups').select('payload').eq('user_id',user.id).maybeSingle();
+    if(error||!data?.payload){cloudSay('پشتیبان قابل بازیابی پیدا نشد.');return}
+    localStorage.setItem('omidDB',JSON.stringify(data.payload));localStorage.setItem('omidBoundUser',user.id);location.reload();
+  }
+  async function signOut(){
+    if(user)await syncBackup();
+    await client.auth.signOut();localStorage.removeItem('omidBoundUser');
+    localStorage.setItem('omidDB',JSON.stringify({customers:[],orders:[],expenses:[],nextOrderNumber:1,settings:{}}));
+    gate(true);location.reload();
+  }
+  window.omidCloud={
+    queueSave(){if(!user)return;localStorage.setItem('omidBoundUser',user.id);clearTimeout(timer);timer=setTimeout(syncBackup,1300)},
+    backupNow:syncBackup,restoreNow,redeemCode,signOut,
+    getProfile:()=>profile,saveProfile
+  };
+  window.saveShopProfile=async()=>{try{await saveProfile()}catch(e){if($('profileStatus'))$('profileStatus').textContent=e.message}};
+  window.sendSupportMessage=()=>{
+    const subject=encodeURIComponent($('supportSubject')?.value||'درخواست پشتیبانی خیاط‌یار');
+    const body=encodeURIComponent(($('supportMessage')?.value||'')+'\n\nنسخه برنامه: خیاط‌یار');
+    if(navigator.share)navigator.share({title:'پشتیبانی خیاط‌یار',text:decodeURIComponent(body)}).catch(()=>{});
+    else if(navigator.clipboard)navigator.clipboard.writeText(decodeURIComponent(subject+'\n'+body)).then(()=>alert('متن پیام کپی شد؛ آن را برای پشتیبانی ارسال کن.'));
+    else alert('متن پیام را انتخاب و کپی کن.');
+  };
+  if($('authForm'))$('authForm').addEventListener('submit',submitAuth);
+  if($('authModeToggle'))$('authModeToggle').onclick=()=>{
+    authMode=authMode==='login'?'signup':'login';
+    $('authModeToggle').textContent=authMode==='login'?'ساخت حساب رایگان':'بازگشت به ورود';
+    $('authSubmit').textContent=authMode==='login'?'ورود به حساب':'ساخت حساب';
+    $('loginNameWrap').hidden=authMode!=='signup';
+  };
+  if(client) client.auth.onAuthStateChange((event,session)=>{if(event==='INITIAL_SESSION'||event==='SIGNED_IN'||event==='SIGNED_OUT')setTimeout(()=>onSession(session),0)});
+  else {gate(true);say('کتابخانه ورود بارگذاری نشد. اتصال اینترنت را بررسی کن.',true)}
+})();
