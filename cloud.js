@@ -144,7 +144,14 @@
     localStorage.setItem('omidDB',JSON.stringify({customers:[],orders:[],expenses:[],nextOrderNumber:1,settings:{}}));
     gate(true);location.reload();
   }
+  async function savePreferences(fields,models){
+    if(!user)throw new Error('ابتدا وارد حساب شو.');
+    const {error}=await client.from('omid_profiles').update({measurement_fields:fields,model_options:models}).eq('user_id',user.id);
+    if(error)throw error;
+    profile={...profile,measurement_fields:fields,model_options:models};
+  }
   window.omidCloud={
+    savePreferences,
     queueSave(){if(!user)return;localStorage.setItem('omidBoundUser',user.id);clearTimeout(timer);timer=setTimeout(syncBackup,1300)},
     backupNow:syncBackup,restoreNow,redeemCode,signOut,
     getProfile:()=>profile,saveProfile
