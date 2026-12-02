@@ -32,7 +32,7 @@
   async function checkLicense(){
     const {data,error}=await client.rpc('omid_my_license');
     if(error) throw error;
-    if(data?.active) return true;
+    window.KHAYYARY_ADMIN=data?.plan==='admin';\n    if(data?.active) return true;
     gate(true,true); say('دوره آزمایشی پایان یافته است. برای ادامه کد فعال‌سازی وارد کن.',true); return false;
   }
   async function syncBackup(){
@@ -160,12 +160,25 @@
     getProfile:()=>profile,saveProfile
   };
   window.saveShopProfile=async()=>{try{await saveProfile()}catch(e){if($('profileStatus'))$('profileStatus').textContent=e.message}};
-  window.sendSupportMessage=()=>{
-    const subject=encodeURIComponent($('supportSubject')?.value||'درخواست پشتیبانی خیاط‌یار');
-    const body=encodeURIComponent(($('supportMessage')?.value||'')+'\n\nنسخه برنامه: خیاط‌یار');
-    if(navigator.share)navigator.share({title:'پشتیبانی خیاط‌یار',text:decodeURIComponent(body)}).catch(()=>{});
-    else if(navigator.clipboard)navigator.clipboard.writeText(decodeURIComponent(subject+'\n'+body)).then(()=>alert('متن پیام کپی شد؛ آن را برای پشتیبانی ارسال کن.'));
-    else alert('متن پیام را انتخاب و کپی کن.');
+  window.sendSupportMessage=async()=>{
+    const subject=($('supportSubject')?.value||'درخواست پشتیبانی خیاط‌یار').trim();
+    const message=($('supportMessage')?.value||'').trim();
+    if(!subject||!message){if($('supportStatus'))$('supportStatus').textContent='موضوع و متن پیام را وارد کن.';return}
+    if(!user){if($('supportStatus'))$('supportStatus').textContent='ابتدا وارد حساب شو.';return}
+    const {error}=await client.from('omid_support_messages').insert({user_id:user.id,shop_name:profile?.shop_name||'',subject,message});
+    if(error){if($('supportStatus'))$('supportStatus').textContent='ارسال پیام انجام نشد: '+error.message;return}
+    $('supportSubject').value='';$('supportMessage').value='';
+    if($('supportStatus'))$('supportStatus').textContent='پیام تو با موفقیت برای سازنده ارسال شد.';
+  };
+  window.loadSupportMessages=async()=>{
+    if(!user||!window.KHAYYARY_ADMIN)return [];
+    const {data,error}=await client.from('omid_support_messages').select('id,user_id,shop_name,subject,message,status,created_at').order('created_at',{ascending:false}).limit(100);
+    if(error)throw error;return data||[];
+  };
+  window.updateSupportMessage=async(id,status)=>{
+    if(!user||!window.KHAYYARY_ADMIN)return;
+    const {error}=await client.from('omid_support_messages').update({status}).eq('id',id);
+    if(error)throw error;return true;
   };
   if($('authForm'))$('authForm').addEventListener('submit',submitAuth);
   if($('authModeToggle'))$('authModeToggle').onclick=()=>{
