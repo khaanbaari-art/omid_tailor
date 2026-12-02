@@ -182,7 +182,7 @@
     profile={...profile,measurement_fields:fields,model_options:models};
   }
   window.omidCloud={
-    savePreferences,
+    savePreferences,loadLicenses,createActivationCode,
     queueSave(){if(!user)return;localStorage.setItem('omidBoundUser',user.id);clearTimeout(timer);timer=setTimeout(syncBackup,1300)},
     backupNow:syncBackup,restoreNow,redeemCode,signOut,
     getProfile:()=>profile,saveProfile
