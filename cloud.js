@@ -22,7 +22,8 @@
     const {data,error}=await client.from('omid_profiles').select('*').eq('user_id',user.id).maybeSingle();
     if(error) throw error; profile=data||{};
     const shop=$('shopNameInput'); if(shop)shop.value=profile.shop_name||'';
-    const logo=profile.logo_data||'';\n    localStorage.setItem('khayyaryShopName',profile.shop_name||'');if(logo)localStorage.setItem('khayyaryLogoData',logo);else localStorage.removeItem('khayyaryLogoData');
+    const logo=profile.logo_data||'';
+    localStorage.setItem('khayyaryShopName',profile.shop_name||'');if(logo)localStorage.setItem('khayyaryLogoData',logo);else localStorage.removeItem('khayyaryLogoData');
     if(logo){if($('shopLogoPreview'))$('shopLogoPreview').src=logo;if($('shopLogoSettingPreview'))$('shopLogoSettingPreview').src=logo}
     if($('shopHeading'))$('shopHeading').textContent=profile.shop_name||'خیاط‌یار';
     if($('heroShopName'))$('heroShopName').textContent=profile.shop_name||'مدیریت هوشمند خیاطی';
@@ -162,9 +163,12 @@
   window.saveShopProfile=async()=>{try{await saveProfile()}catch(e){if($('profileStatus'))$('profileStatus').textContent=e.message}};
   window.sendSupportMessage=()=>{
     const subject=encodeURIComponent($('supportSubject')?.value||'درخواست پشتیبانی خیاط‌یار');
-    const body=encodeURIComponent(($('supportMessage')?.value||'')+'\n\nنسخه برنامه: خیاط‌یار');
+    const body=encodeURIComponent(($('supportMessage')?.value||'')+'
+
+نسخه برنامه: خیاط‌یار');
     if(navigator.share)navigator.share({title:'پشتیبانی خیاط‌یار',text:decodeURIComponent(body)}).catch(()=>{});
-    else if(navigator.clipboard)navigator.clipboard.writeText(decodeURIComponent(subject+'\n'+body)).then(()=>alert('متن پیام کپی شد؛ آن را برای پشتیبانی ارسال کن.'));
+    else if(navigator.clipboard)navigator.clipboard.writeText(decodeURIComponent(subject+'
+'+body)).then(()=>alert('متن پیام کپی شد؛ آن را برای پشتیبانی ارسال کن.'));
     else alert('متن پیام را انتخاب و کپی کن.');
   };
   if($('authForm'))$('authForm').addEventListener('submit',submitAuth);
