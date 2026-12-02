@@ -70,7 +70,7 @@
   const names={profile:'نام و لوگوی خیاطی',measure:'مدیریت اندازه‌ها و مدل‌ها',appearance:'نمایش برنامه',backup:'پشتیبان‌گیری سروری',printer:'چاپ و پرینتر',support:'ارتباط با سازنده و پشتیبانی'};
   $('settingDetailTitle').textContent=names[name]||'تنظیمات';
   ['profile','measure','appearance','backup','printer','support'].forEach(k=>{const el=$(k+'Settings');if(el)el.hidden=k!==name});
-  if(name==='measure')renderSettings();
+  if(name==='measure')renderSettings();\n  if($('supportInbox'))$('supportInbox').hidden=!(name==='support'&&window.KHAYYARY_ADMIN);if(name==='support'&&window.KHAYYARY_ADMIN)window.renderSupportInbox?.();
   if(name==='profile'){
    const p=window.omidCloud?.getProfile?.()||{};
    if($('shopNameInput'))$('shopNameInput').value=p.shop_name||'';
@@ -98,5 +98,16 @@
  const priorRender=window.render;
  if(typeof priorRender==='function')window.render=function(){priorRender();renderToday()};
  refreshModels();renderSettings();renderToday();
+ window.renderSupportInbox=async function(){
+  const host=$('supportInboxList');if(!host)return;
+  if(!window.KHAYYARY_ADMIN){host.innerHTML='<p class="muted">صندوق پیام‌ها فقط برای مدیر برنامه فعال است.</p>';return}
+  host.innerHTML='<p class="muted">در حال دریافت پیام‌ها...</p>';
+  try{
+   const rows=await window.omidCloud?.loadSupportMessages?.()||[];
+   host.innerHTML=rows.map(x=>'<article class="item"><b>'+escValue(x.subject)+'</b><small>'+escValue(x.shop_name||'خیاطی بدون نام')+' · '+new Date(x.created_at).toLocaleString('fa-IR')+'</small><p>'+escValue(x.message)+'</p><small>وضعیت: '+escValue(x.status)+'</small><button type="button" onclick="markSupportRead(\''+escValue(x.id)+'\')">علامت‌گذاری به‌عنوان خوانده‌شده</button></article>').join('')||'<p class="muted">هنوز پیامی دریافت نشده است.</p>';
+  }catch(e){host.innerHTML='<p class="muted">دریافت پیام‌ها ناموفق بود.</p>'}
+ };
+ window.markSupportRead=async function(id){try{await window.omidCloud?.updateSupportMessage?.(id,'read');window.renderSupportInbox()}catch(e){alert('به‌روزرسانی پیام انجام نشد.')}};
+
  const loadedProfile=window.omidCloud?.getProfile?.();if(loadedProfile&&Array.isArray(loadedProfile.measurement_fields))window.applyCloudMeasurements(loadedProfile.measurement_fields,loadedProfile.model_options||{});
 })();
