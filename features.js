@@ -61,7 +61,7 @@
   if(keys.includes(v))return alert('این اندازه از قبل وجود دارد.');
   keys.push(v);if(el)el.value='';saveSettings();
  };
- window.renameMeasure=function(i){const v=prompt('نام جدید اندازه:',keys[i]);if(v&&v.trim()){keys[i]=v.trim();saveSettings()}};
+ window.renameMeasure=function(i){const oldName=keys[i],v=prompt('نام جدید اندازه:',oldName);if(v&&v.trim()){const newName=v.trim();db.customers.forEach(c=>{const labels=c.measureLabels||keys.slice();const data=c.measureData||Object.fromEntries(labels.map((k,j)=>[k,(c.measures||[])[j]||'']));if(Object.prototype.hasOwnProperty.call(data,oldName)){data[newName]=data[oldName];delete data[oldName]}c.measureData=data;c.measureLabels=labels.map(k=>k===oldName?newName:k)});keys[i]=newName;saveSettings()}};
  window.deleteMeasure=function(i){if(keys.length<2)return alert('حداقل یک اندازه باید باقی بماند.');if(!confirm('این اندازه از فرم‌های جدید حذف شود؟ اندازه‌های ثبت‌شده قبلی حفظ می‌شوند.'))return;keys.splice(i,1);saveSettings()};
  window.addModel=function(ti){
   const type=Object.keys(modelOptions)[ti],el=$('newModel'+ti),v=(el?.value||'').trim();if(!v)return alert('نام مدل را وارد کن.');
