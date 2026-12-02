@@ -31,16 +31,16 @@ function printReceipt(o,type){
    '<div class="measure-pair"><b>دم پاچه: '+esc(englishDigits(v(6)))+'</b><b>دم آستین: '+esc(englishDigits(v(7)))+'</b></div>'+
    row('مدل یخن',o.collar||'—')+row('مدل آستین',o.sleeve||'—')+row('مدل کیسه',o.bag||'—')+row('شرح دوخت',o.details||'—')+row('تاریخ تحویل',o.delivery||'—');
  }
- const logoUrl=new URL('images/omid-logo.png',window.location.href).href;
+ const logoUrl=localStorage.getItem('khayyaryLogoData')||new URL('icon.svg',window.location.href).href;
  let w=window.open('','_blank');if(!w){alert('برای چاپ، اجازه بازشدن پنجره چاپ را بده.');return}
- w.document.write(`<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><title>رسید ${isCustomer?'مشتری':'خیاط'} - خیاطی امید</title><style>
+ w.document.write(`<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><title>رسید ${isCustomer?'مشتری':'خیاط'} - خیاط‌یار</title><style>
  @page{size:58mm auto;margin:2mm}*{box-sizing:border-box}body{font:600 15px Tahoma,Arial,sans-serif;width:54mm;margin:auto;color:#000;line-height:1.55}
  .receipt{text-align:center;padding:2px}.logo{display:block;width:33mm;height:auto;max-height:22mm;object-fit:contain;margin:0 auto 4px}
  h3{text-align:center;font-size:18px;font-weight:700;margin:2px 0}.tag{font-size:16px;font-weight:700;color:#fff;background:#111;border-radius:5px;margin:6px auto;padding:4px}
  .small{font-size:13px;text-align:center;font-weight:600;margin:3px 0}.receipt-row{display:flex;justify-content:space-between;align-items:baseline;gap:5px;text-align:right;margin:6px 0;font-size:14px;font-weight:600}.receipt-row b{flex:0 0 43%}.receipt-row strong{flex:1;text-align:left;overflow-wrap:anywhere;font-weight:700}
  .measure-pair{display:flex;justify-content:space-between;gap:4px;white-space:nowrap;font-size:14px;font-weight:600;margin:7px 0;padding:1px 0}.measure-pair b{flex:1;text-align:center;font-weight:700}
  .footer{margin-top:7px;padding-top:3px;font-size:13px;font-weight:600;line-height:1.6}
- </style></head><body><section class="receipt"><img class="logo" src="${logoUrl}" alt="لوگوی خیاطی امید"><h3>خیاطی و پارچه‌فروشی امید</h3><p class="small">ظرافت در دوخت زیبایی در پوشش</p><div class="tag">رسید ${isCustomer?'مشتری':'خیاط'}</div>${rows}<div class="footer">با تشکر از اعتماد شما<br>0791884210<br>اسلام‌قلعه، روبروی کابل‌بانک</div></section><script>window.onload=()=>setTimeout(()=>window.print(),450)<\/script></body></html>`);w.document.close()
+ </style></head><body><section class="receipt"><img class="logo" src="${logoUrl}" alt="لوگوی خیاطی امید"><h3>${esc(localStorage.getItem('khayyaryShopName')||'خیاط‌یار')}</h3><p class="small">ظرافت در دوخت زیبایی در پوشش</p><div class="tag">رسید ${isCustomer?'مشتری':'خیاط'}</div>${rows}<div class="footer">با تشکر از اعتماد شما<br></div></section><script>window.onload=()=>setTimeout(()=>window.print(),450)<\/script></body></html>`);w.document.close()
 }
 window.omidGetDB=()=>db;
 function renderCustomers(){let q=$('customerSearch').value.toLowerCase();$('customerList').innerHTML=db.customers.filter(c=>(c.name+c.phone).toLowerCase().includes(q)).map(c=>`<article class="item"><b>${esc(c.name)}</b><small>${esc(c.phone||'بدون شماره')} · ${db.orders.filter(o=>o.customerId===c.id).length} سفارش</small><p>اندازه‌ها: ${c.measures.map((v,i)=>keys[i]+': '+(v||'—')).join('، ')}</p>${c.details?`<p>جزئیات اضافی: ${esc(c.details)}</p>`:''}<p>یخن: ${esc(c.collar||'—')} | آستین: ${esc(c.sleeve||'—')} | کیسه: ${esc(c.bag||'—')}</p><div class="actions"><button class="gold" onclick="newOrder('${c.id}')">＋ ثبت سفارش جدید</button><button onclick="editCustomer('${c.id}')">ویرایش اندازه‌ها</button></div></article>`).join('')||'<p class="muted">هنوز مشتری ثبت نشده است.</p>'}
