@@ -58,7 +58,8 @@
   async function syncBackup(){
     if(!user||busy)return; busy=true;
     try{
-      const payload=localData();
+      cloudSay('آماده‌سازی و فشرده‌سازی اطلاعات...');const payload=await packBackup(localData());
+      cloudSay('در حال ارسال پشتیبان به سرور...');
       const {error}=await client.from('omid_backups').upsert({user_id:user.id,payload,updated_at:new Date().toISOString()},{onConflict:'user_id'});
       if(error)throw error;
       cloudSay('پشتیبان سرور با موفقیت به‌روز شد · '+new Date().toLocaleString('fa-IR'));
@@ -159,7 +160,7 @@
     if(!confirm('اطلاعات فعلی این دستگاه با پشتیبان سرور جایگزین شود؟'))return;
     const {data,error}=await client.from('omid_backups').select('payload').eq('user_id',user.id).maybeSingle();
     if(error||!data?.payload){cloudSay('پشتیبان قابل بازیابی پیدا نشد.');return}
-    localStorage.setItem('omidDB',JSON.stringify(data.payload));localStorage.setItem('omidBoundUser',user.id);location.reload();
+    localStorage.setItem('omidDB',JSON.stringify(await unpackBackup(data.payload)));localStorage.setItem('omidBoundUser',user.id);location.reload();
   }
   async function signOut(){
     if(user)await syncBackup();
