@@ -70,7 +70,8 @@
   const names={profile:'نام و لوگوی خیاطی',measure:'مدیریت اندازه‌ها و مدل‌ها',appearance:'نمایش برنامه',backup:'پشتیبان‌گیری سروری',printer:'چاپ و پرینتر',support:'ارتباط با سازنده و پشتیبانی'};
   $('settingDetailTitle').textContent=names[name]||'تنظیمات';
   ['profile','measure','appearance','backup','printer','support'].forEach(k=>{const el=$(k+'Settings');if(el)el.hidden=k!==name});
-  if(name==='measure')renderSettings();\n  if($('supportInbox'))$('supportInbox').hidden=!(name==='support'&&window.KHAYYARY_ADMIN);if(name==='support'&&window.KHAYYARY_ADMIN)window.renderSupportInbox?.();
+  if(name==='measure')renderSettings();
+  if($('supportInbox'))$('supportInbox').hidden=!(name==='support'&&window.KHAYYARY_ADMIN);if(name==='support'&&window.KHAYYARY_ADMIN)window.renderSupportInbox?.();
   if(name==='profile'){
    const p=window.omidCloud?.getProfile?.()||{};
    if($('shopNameInput'))$('shopNameInput').value=p.shop_name||'';
