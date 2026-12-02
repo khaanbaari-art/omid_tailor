@@ -117,11 +117,11 @@ const sampleDBPromise=new Promise((resolve,reject)=>{const req=indexedDB.open('O
 async function sampleStore(mode,action,value){const d=await sampleDBPromise;return new Promise((resolve,reject)=>{const tx=d.transaction('samples',mode),store=tx.objectStore('samples'),r=action==='all'?store.getAll():action==='add'?store.add(value):store.delete(value);r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}
 window.addSamples=async function(e){const files=[...e.target.files].filter(f=>f.type.startsWith('image/'));if(!files.length)return;for(const file of files){if(file.size>12*1024*1024){alert('هر عکس باید کمتر از ۱۲ مگابایت باشد: '+file.name);continue}await sampleStore('readwrite','add',{name:file.name,blob:file,created:Date.now()})}e.target.value='';renderSamples()};
 window.deleteSample=async function(id){if(!confirm('این عکس نمونه‌کار حذف شود؟'))return;await sampleStore('readwrite','delete',Number(id));renderSamples()};
-window.openSample=async function(id){try{const rows=await sampleStore('readonly','all');const item=rows.find(x=>String(x.id)===String(id));if(!item)return;const dlg=$('sampleLightbox');$('sampleLightboxImage').src=URL.createObjectURL(item.blob);$('sampleLightboxCaption').textContent=item.name||'نمونه‌کار خیاطی امید';dlg.showModal()}catch{alert('بازکردن عکس ممکن نشد')}};
+window.openSample=async function(id){try{const rows=await sampleStore('readonly','all');const item=rows.find(x=>String(x.id)===String(id));if(!item)return;const dlg=$('sampleLightbox');$('sampleLightboxImage').src=URL.createObjectURL(item.blob);$('sampleLightboxCaption').textContent=item.name||'نمونه‌کار خیاطی';dlg.showModal()}catch{alert('بازکردن عکس ممکن نشد')}};
 window.renderSamples=async function(){const host=$('sampleGallery');if(!host)return;try{const rows=await sampleStore('readonly','all');if(!rows.length){host.innerHTML='<p class="muted">هنوز نمونه‌کاری اضافه نشده است.</p>';return}host.innerHTML=rows.sort((a,b)=>b.created-a.created).map(x=>{const url=URL.createObjectURL(x.blob);return `<article class="sample-card"><img src="${url}" alt="${esc(x.name)}" onclick="openSample('${x.id}')" title="برای نمایش کامل لمس کن"><div class="sample-caption">${esc(x.name)}</div><button type="button" onclick="deleteSample('${x.id}')">حذف عکس</button></article>`}).join('')}catch{host.innerHTML='<p class="muted">ذخیره عکس‌ها در این مرورگر پشتیبانی نشد.</p>'}};
 renderSamples();
 
-/* OMID TAILOR V2: inventory, fabric sales, separated accounts and net-profit reports */
+/* Khayyary: tailoring management, account isolation and daily reports */
 db.fabricItems ||= []; db.fabricPurchases ||= []; db.fabricSales ||= [];
 db.expenses.forEach(x=>{x.category ||= 'general'});
 db.orders.forEach(o=>{o.businessType ||= 'tailoring'; o.payments ||= []});
