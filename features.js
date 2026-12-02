@@ -40,7 +40,7 @@
   const c=db.customers.find(x=>x.id===id);if(!c)return;
   $('customerForm').reset();$('customerId').value=id;$('cName').value=c.name||'';$('cPhone').value=c.phone||'';if($('customerDetails'))$('customerDetails').value=c.details||'';
   renderFields(window.measureValuesFor(c));window.measureValuesFor(c).forEach((v,i)=>{if($('m'+i))$('m'+i).value=v||''});
-  $('collar').value=c.collar||'';$('sleeve').value=c.sleeve||'';$('bag').value=c.bag||'';
+  [['collar',c.collar],['sleeve',c.sleeve],['bag',c.bag]].forEach(([id,value])=>{const el=$(id);if(value&&el&&!Array.from(el.options).some(o=>o.value===value))el.add(new Option(value+' (مدل قبلی)',value));if(el)el.value=value||''});
   $('customerTitle').textContent='ویرایش پرونده مشتری';$('customerDialog').showModal();
  };
  function renderSettings(){
