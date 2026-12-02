@@ -67,11 +67,11 @@
  };
  window.openSetting=function(name){
   const box=$('settingDetail');if(!box)return;box.hidden=false;
-  const names={profile:'نام و لوگوی خیاطی',measure:'مدیریت اندازه‌ها و مدل‌ها',appearance:'نمایش برنامه',backup:'پشتیبان‌گیری سروری',printer:'چاپ و پرینتر',support:'ارتباط با سازنده و پشتیبانی'};
+  const names={profile:'نام و لوگوی خیاطی',measure:'مدیریت اندازه‌ها و مدل‌ها',appearance:'نمایش برنامه',backup:'پشتیبان‌گیری سروری',printer:'چاپ و پرینتر',support:'ارتباط با سازنده و پشتیبانی',admin:'مدیریت اشتراک‌ها'};
   $('settingDetailTitle').textContent=names[name]||'تنظیمات';
-  ['profile','measure','appearance','backup','printer','support'].forEach(k=>{const el=$(k+'Settings');if(el)el.hidden=k!==name});
+  ['profile','measure','appearance','backup','printer','support','admin'].forEach(k=>{const el=$(k+'Settings');if(el)el.hidden=k!==name});
   if(name==='measure')renderSettings();
-  if($('supportInbox'))$('supportInbox').hidden=!(name==='support'&&window.KHAYYARY_ADMIN);if(name==='support'&&window.KHAYYARY_ADMIN)window.renderSupportInbox?.();
+  if($('supportInbox'))$('supportInbox').hidden=!(name==='support'&&window.KHAYYARY_ADMIN);if(name==='support'&&window.KHAYYARY_ADMIN)window.renderSupportInbox?.();\n  if(name==='admin'&&window.KHAYYARY_ADMIN)window.loadAdminLicenses?.();
   if(name==='profile'){
    const p=window.omidCloud?.getProfile?.()||{};
    if($('shopNameInput'))$('shopNameInput').value=p.shop_name||'';
@@ -100,7 +100,20 @@
  const priorRender=window.render;
  if(typeof priorRender==='function')window.render=function(){priorRender();renderToday()};
  refreshModels();renderSettings();renderToday();setInterval(renderToday,60000);
- window.renderSupportInbox=async function(){
+ 
+ window.createAdminCode=async function(){
+  const out=$('newActivationCode');if(!window.KHAYYARY_ADMIN)return alert('فقط مدیر برنامه دسترسی دارد.');
+  try{const code=await window.omidCloud?.createActivationCode?.($('codeDays').value);out.innerHTML='<b>'+escValue(code)+'</b> <button type="button" onclick="copyActivationCode()">کپی کد</button>';}
+  catch(e){out.textContent='ساخت کد ناموفق بود: '+(e.message||'خطا')}
+ };
+ window.copyActivationCode=function(){const code=$('newActivationCode')?.querySelector('b')?.textContent;if(code&&navigator.clipboard)navigator.clipboard.writeText(code).then(()=>alert('کد کپی شد.'))};
+ window.loadAdminLicenses=async function(){
+  const host=$('adminLicenseList');if(!host)return;if(!window.KHAYYARY_ADMIN){host.textContent='دسترسی مدیر لازم است.';return}
+  host.innerHTML='<p class="muted">در حال دریافت کاربران...</p>';
+  try{const rows=await window.omidCloud?.loadLicenses?.()||[];host.innerHTML=rows.map(x=>'<article class="item"><b>'+escValue(x.login_id||x.email||'کاربر')+'</b><small>'+escValue(x.email||'')+'</small><p>طرح: '+escValue(x.plan)+' · پایان: '+(x.expires_at?new Date(x.expires_at).toLocaleDateString('fa-IR'):'بدون انقضا')+' · وضعیت: '+(x.active?'فعال':'منقضی')+'</p></article>').join('')||'<p class="muted">کاربری ثبت نشده است.</p>'}
+  catch(e){host.innerHTML='<p class="muted">دریافت فهرست ناموفق بود.</p>'}
+ };
+\n window.renderSupportInbox=async function(){
   const host=$('supportInboxList');if(!host)return;
   if(!window.KHAYYARY_ADMIN){host.innerHTML='<p class="muted">صندوق پیام‌ها فقط برای مدیر برنامه فعال است.</p>';return}
   host.innerHTML='<p class="muted">در حال دریافت پیام‌ها...</p>';
