@@ -28,9 +28,8 @@ function receiptText(o,type){
   const description=o.details||[o.collar&&('یخن '+o.collar),o.sleeve&&('آستین '+o.sleeve),o.bag&&('کیسه '+o.bag)].filter(Boolean).join('، ')||'—';
   a.push(line('شماره سفارش',o.orderNo||o.id),line('نام مشتری',o.customerName),line('شماره مشتری',o.phone||'—'),line('شرح سفارش',description),line('متراژ پارچه',o.meters||'—'),line('مبلغ کل',Number(o.price||0).toLocaleString('en-US')+' افغانی'),line('پیش‌پرداخت',Number(o.paid||0).toLocaleString('en-US')+' افغانی'),line('باقی‌مانده',balance.toLocaleString('en-US')+' افغانی'),line('تاریخ ثبت',o.received||'—'),line('تاریخ تحویل',o.delivery||'—'));
  }else{
-  const m=o.measures||{},v=i=>m[i]||'—';
-  a.push(line('شماره سفارش',o.orderNo||o.id),line('نام مشتری',o.customerName),line('شماره مشتری',o.phone||'—'),
-   'قد: '+v(0)+'       شانه: '+v(1),'آستین: '+v(2)+'       بغل: '+v(3),'شلوار: '+v(4)+'       یخن: '+v(5),'دم پاچه: '+v(6)+'       دم آستین: '+v(7),
+  const m=o.measures||{},labels=o.measureLabels||['قد','شانه','آستین','بغل','شلوار','یخن','دم پاچه','دم آستین'];
+  a.push(line('شماره سفارش',o.orderNo||o.id),line('نام مشتری',o.customerName),line('شماره مشتری',o.phone||'—'),...labels.map((label,i)=>line(label,m[i])),
    line('مدل یخن',o.collar||'—'),line('مدل آستین',o.sleeve||'—'),line('مدل کیسه',o.bag||'—'),line('شرح دوخت',o.details||'—'),line('تاریخ تحویل',o.delivery||'—'));
  }
  a.push('','با تشکر از اعتماد شما');
