@@ -70,7 +70,7 @@ window.deleteSample=async function(id){if(!confirm('این عکس نمونه‌�
 window.renderSamples=async function(){const host=$('sampleGallery');if(!host)return;try{const rows=await sampleStore('readonly','all');if(!rows.length){host.innerHTML='<p class="muted">هنوز نمونه‌کاری اضافه نشده است.</p>';return}host.innerHTML=rows.sort((a,b)=>b.created-a.created).map(x=>`<article class="sample-card"><img src="${URL.createObjectURL(x.blob)}" alt="${esc(x.name)}"><div class="sample-caption">${esc(x.name)}</div><button type="button" onclick="deleteSample('${x.id}')">حذف عکس</button></article>`).join('')}catch{host.innerHTML='<p class="muted">ذخیره عکس‌ها در این مرورگر پشتیبانی نشد.</p>'}};
 renderSamples();
 
-/* OMID TAILOR V2: inventory, fabric sales, separated accounts and net-profit reports */
+/* Khayyary: tailoring management, account isolation and daily reports */
 db.fabricItems ||= []; db.fabricPurchases ||= []; db.fabricSales ||= [];
 db.expenses.forEach(x=>{x.category ||= 'general'});
 db.orders.forEach(o=>{o.businessType ||= 'tailoring'; o.payments ||= []});
