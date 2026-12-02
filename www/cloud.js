@@ -59,7 +59,7 @@
       $('omidLockOut').onclick=()=>act(async()=>{await state.client.auth.signOut();await onSession(null);});
     }else{
       $('omidLockIn').onclick=()=>act(async()=>{const {data,error}=await state.client.auth.signInWithPassword({email:await authEmail($('omidLockEmail').value),password:$('omidLockPassword').value});if(error)throw error;await onSession(data.session);});
-      $('omidLockUp').onclick=()=>act(async()=>{const {data,error}=await state.client.auth.signUp({email:await authEmail($('omidLockEmail').value),password:$('omidLockPassword').value,options:{data:{login_id:$('omidLockEmail').value.trim()}}});if(error)throw error;if(data.session)await onSession(data.session);else msg('حساب ساخته شد؛ ایمیل تأیید را باز کن و سپس وارد شو.');});
+      $('omidLockUp').onclick=()=>act(async()=>{const {data,error}=await state.client.auth.signUp({email:await authEmail($('omidLockEmail').value),password:$('omidLockPassword').value,options:{data:{login_id:$('omidLockEmail').value.trim()}}});if(error)throw error;if(data.session)await onSession(data.session);else msg('حساب ثبت شد، اما ورود هنوز فعال نشده است. برای ورود با شماره یا نام کاربری، مدیر باید تأیید ایمیل را در تنظیمات Supabase خاموش کند؛ در غیر این صورت فقط حساب ایمیلیِ تأییدشده قابل ورود است.');});
     }
   }
   function unlock(){$('omidSubscriptionLock')?.remove();}
