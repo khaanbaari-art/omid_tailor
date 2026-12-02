@@ -91,14 +91,14 @@
   const today=new Date(isoToday()+'T12:00:00'),selected=new Date(chosen+'T12:00:00'),days=Math.floor((today-selected)/86400000);
   if(!Number.isFinite(days)||days<0||days>29)return alert('فقط تاریخ امروز و ۳۰ روز گذشته قابل مشاهده است.');
   const customers=db.customers.filter(c=>customerDate(c)===chosen);
-  const orders=db.orders.filter(o=>String(o.createdAt||'').slice(0,10)===chosen);
+  const jalali=(()=>{const parts=new Intl.DateTimeFormat('en-u-ca-persian-nu-latn',{year:'numeric',month:'numeric',day:'numeric'}).formatToParts(selected),v={};parts.forEach(p=>v[p.type]=p.value);return v.year+'/'+Number(v.month)+'/'+Number(v.day)})();\n  const orders=db.orders.filter(o=>o.createdAt?String(o.createdAt).slice(0,10)===chosen:o.received===jalali);
   $('historyCustomers').innerHTML=customers.map(c=>'<article class="item"><b>'+escValue(c.name)+'</b><small>'+escValue(c.phone||'بدون شماره تماس')+'</small></article>').join('')||'<p class="muted">در این روز مشتری ثبت نشده است.</p>';
   $('historyOrders').innerHTML=orders.map(o=>'<article class="item"><b>'+escValue(o.customerName)+'</b><small>سفارش '+escValue(o.orderNo)+' · '+Number(o.price||0).toLocaleString('fa-IR')+' افغانی</small></article>').join('')||'<p class="muted">در این روز سفارشی ثبت نشده است.</p>';
  };
  if($('historyDate'))$('historyDate').value=isoToday();
  const priorRender=window.render;
  if(typeof priorRender==='function')window.render=function(){priorRender();renderToday()};
- refreshModels();renderSettings();renderToday();
+ refreshModels();renderSettings();renderToday();setInterval(renderToday,60000);
  window.renderSupportInbox=async function(){
   const host=$('supportInboxList');if(!host)return;
   if(!window.KHAYYARY_ADMIN){host.innerHTML='<p class="muted">صندوق پیام‌ها فقط برای مدیر برنامه فعال است.</p>';return}
