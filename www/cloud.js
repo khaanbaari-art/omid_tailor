@@ -32,7 +32,8 @@
   async function checkLicense(){
     const {data,error}=await client.rpc('omid_my_license');
     if(error) throw error;
-    window.KHAYYARY_ADMIN=data?.plan==='admin';\n    if(data?.active) return true;
+    window.KHAYYARY_ADMIN=data?.plan==='admin';
+    if(data?.active) return true;
     gate(true,true); say('دوره آزمایشی پایان یافته است. برای ادامه کد فعال‌سازی وارد کن.',true); return false;
   }
   async function syncBackup(){
