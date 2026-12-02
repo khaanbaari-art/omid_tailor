@@ -91,7 +91,8 @@
   const today=new Date(isoToday()+'T12:00:00'),selected=new Date(chosen+'T12:00:00'),days=Math.floor((today-selected)/86400000);
   if(!Number.isFinite(days)||days<0||days>29)return alert('فقط تاریخ امروز و ۳۰ روز گذشته قابل مشاهده است.');
   const customers=db.customers.filter(c=>customerDate(c)===chosen);
-  const jalali=(()=>{const parts=new Intl.DateTimeFormat('en-u-ca-persian-nu-latn',{year:'numeric',month:'numeric',day:'numeric'}).formatToParts(selected),v={};parts.forEach(p=>v[p.type]=p.value);return v.year+'/'+Number(v.month)+'/'+Number(v.day)})();\n  const orders=db.orders.filter(o=>o.createdAt?String(o.createdAt).slice(0,10)===chosen:o.received===jalali);
+  const jalali=(()=>{const parts=new Intl.DateTimeFormat('en-u-ca-persian-nu-latn',{year:'numeric',month:'numeric',day:'numeric'}).formatToParts(selected),v={};parts.forEach(p=>v[p.type]=p.value);return v.year+'/'+Number(v.month)+'/'+Number(v.day)})();
+  const orders=db.orders.filter(o=>o.createdAt?String(o.createdAt).slice(0,10)===chosen:o.received===jalali);
   $('historyCustomers').innerHTML=customers.map(c=>'<article class="item"><b>'+escValue(c.name)+'</b><small>'+escValue(c.phone||'بدون شماره تماس')+'</small></article>').join('')||'<p class="muted">در این روز مشتری ثبت نشده است.</p>';
   $('historyOrders').innerHTML=orders.map(o=>'<article class="item"><b>'+escValue(o.customerName)+'</b><small>سفارش '+escValue(o.orderNo)+' · '+Number(o.price||0).toLocaleString('fa-IR')+' افغانی</small></article>').join('')||'<p class="muted">در این روز سفارشی ثبت نشده است.</p>';
  };
