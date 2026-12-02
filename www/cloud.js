@@ -67,7 +67,7 @@
     const id=String(identifier||'').trim();
     if(!id)throw Error('شماره تلفن یا نام کاربری را وارد کن.');
     if(id.includes('@'))return id.toLowerCase();
-    const normalized=id.replace(/[\\s()-]/g,'').toLowerCase();
+    const normalized=id.replace(/[\s()-]/g,'').toLowerCase();
     const bytes=new TextEncoder().encode(normalized);
     const digest=await crypto.subtle.digest('SHA-256',bytes);
     const hex=Array.from(new Uint8Array(digest)).map(x=>x.toString(16).padStart(2,'0')).join('');
