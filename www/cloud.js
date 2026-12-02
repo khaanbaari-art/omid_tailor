@@ -96,15 +96,49 @@
     $('omidRestore').onclick=async()=>{try{await restore();}catch(e){msg('بازیابی ناموفق: '+human(e));}};
     $('omidRedeem').onclick=async()=>{try{await redeem($('omidActivationCode').value);}catch(e){msg('فعال‌سازی ناموفق: '+human(e));}};
   }
-  function init(){
-    panel();
-    if(!cfg.url||!cfg.anonKey||!window.supabase?.createClient){
-      msg('تنظیمات اتصال Supabase هنوز تکمیل نشده است.');lock('برای فعال‌سازی نسخه تجاری، اتصال امن سرور باید تکمیل شود.');return;
+  async function loadSupabaseSdk(){
+    if(window.supabase?.createClient)return true;
+    const urls=[
+      'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2',
+      'https://unpkg.com/@supabase/supabase-js@2'
+    ];
+    for(const src of urls){
+      try{
+        await new Promise((resolve,reject)=>{
+          const s=document.createElement('script');s.src=src;s.async=true;
+          s.onload=()=>window.supabase?.createClient?resolve():reject(new Error('کتابخانه سرور بارگذاری نشد.'));
+          s.onerror=()=>reject(new Error('بارگذاری کتابخانه سرور ناموفق بود.'));
+          document.head.appendChild(s);
+        });
+        if(window.supabase?.createClient)return true;
+      }catch(e){}
     }
-    state.client=window.supabase.createClient(cfg.url,cfg.anonKey);
-    bind();state.ready=true;
-    state.client.auth.getSession().then(({data,error})=>{if(error)msg(error.message);onSession(data.session);});
-    state.client.auth.onAuthStateChange((_event,session)=>setTimeout(()=>onSession(session),0));
+    return false;
+  }
+  async function init(){
+    panel();
+    if(!cfg.url||!cfg.anonKey){
+      msg('تنظیمات اتصال سرور در این نسخه موجود نیست.');
+      lock('تنظیمات اتصال سرور کامل نیست؛ لطفاً نسخه به‌روز برنامه را نصب کن.');
+      return;
+    }
+    if(!await loadSupabaseSdk()){
+      msg('کتابخانه اتصال سرور بارگذاری نشد. اینترنت گوشی را بررسی کن و دوباره برنامه را باز کن.');
+      lock('اتصال سرور آماده نیست. اینترنت گوشی را بررسی کن و دوباره تلاش کن.');
+      return;
+    }
+    try{
+      state.client=window.supabase.createClient(cfg.url,cfg.anonKey);
+      bind();state.ready=true;
+      const {data,error}=await state.client.auth.getSession();
+      if(error)msg(human(error));
+      await onSession(data?.session||null);
+      state.client.auth.onAuthStateChange((_event,session)=>setTimeout(()=>onSession(session),0));
+    }catch(e){
+      state.client=null;
+      msg('آماده‌سازی اتصال سرور ناموفق بود: '+human(e));
+      lock('اتصال امن سرور برقرار نشد. اینترنت را بررسی و دوباره تلاش کن.');
+    }
   }
   window.omidCloud={
     queueSave(){
