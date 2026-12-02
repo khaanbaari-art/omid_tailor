@@ -12,7 +12,7 @@
       <div class="settings-heading"><span class="settings-icon">☁</span><div><h3>حساب، اشتراک و پشتیبان سروری</h3><p class="muted">۳۰ روز آزمایشی؛ اطلاعات هر حساب جدا و امن نگهداری می‌شود.</p></div></div>
       <p id="omidCloudStatus" class="muted">در حال آماده‌سازی…</p>
       <div id="omidAuthForm">
-        <label>ایمیل<input id="omidEmail" type="email" autocomplete="email" placeholder="name@example.com"></label>
+        <label>شماره تلفن یا نام کاربری<input id="omidEmail" type="text" autocomplete="username" placeholder="شماره تلفن یا شناسه دلخواه"></label>
         <label>رمز عبور<input id="omidPassword" type="password" minlength="8" autocomplete="current-password" placeholder="حداقل ۸ نویسه"></label>
         <div class="settings-actions"><button id="omidSignIn" class="gold" type="button">ورود</button><button id="omidSignUp" type="button">ساخت حساب و شروع ۳۰ روز رایگان</button></div>
       </div>
@@ -41,7 +41,7 @@
     </div>` : `<div style="max-width:430px;width:100%;background:white;border:1px solid #e2e9e4;border-radius:20px;padding:22px;box-shadow:0 12px 40px #1233;text-align:center">
       <img src="images/omid-logo.png" alt="OMID TAILOR" style="width:78px;height:78px;object-fit:contain">
       <h2>OMID TAILOR</h2><p>${esc(text)}</p>
-      <label style="text-align:right">ایمیل<input id="omidLockEmail" type="email" autocomplete="email" placeholder="name@example.com"></label>
+      <label style="text-align:right">شماره تلفن یا نام کاربری<input id="omidLockEmail" type="text" autocomplete="username" placeholder="شماره تلفن یا شناسه دلخواه"></label>
       <label style="text-align:right">رمز عبور<input id="omidLockPassword" type="password" autocomplete="current-password" placeholder="حداقل ۸ نویسه"></label>
       <div class="settings-actions"><button id="omidLockIn" class="gold" type="button">ورود</button><button id="omidLockUp" type="button">ساخت حساب رایگان</button></div>
       <p id="omidLockStatus" class="muted"></p>
@@ -51,11 +51,21 @@
       $('omidLockRedeem').onclick=()=>act(async()=>{await redeem($('omidLockCode').value);});
       $('omidLockOut').onclick=()=>act(async()=>{await state.client.auth.signOut();await onSession(null);});
     }else{
-      $('omidLockIn').onclick=()=>act(async()=>{const {data,error}=await state.client.auth.signInWithPassword({email:$('omidLockEmail').value.trim(),password:$('omidLockPassword').value});if(error)throw error;await onSession(data.session);});
-      $('omidLockUp').onclick=()=>act(async()=>{const {data,error}=await state.client.auth.signUp({email:$('omidLockEmail').value.trim(),password:$('omidLockPassword').value});if(error)throw error;if(data.session)await onSession(data.session);else msg('حساب ساخته شد؛ ایمیل تأیید را باز کن و سپس وارد شو.');});
+      $('omidLockIn').onclick=()=>act(async()=>{const {data,error}=await state.client.auth.signInWithPassword({email:await authEmail($('omidLockEmail').value),password:$('omidLockPassword').value});if(error)throw error;await onSession(data.session);});
+      $('omidLockUp').onclick=()=>act(async()=>{const {data,error}=await state.client.auth.signUp({email:await authEmail($('omidLockEmail').value),password:$('omidLockPassword').value,options:{data:{login_id:$('omidLockEmail').value.trim()}}});if(error)throw error;if(data.session)await onSession(data.session);else msg('حساب ساخته شد؛ ایمیل تأیید را باز کن و سپس وارد شو.');});
     }
   }
   function unlock(){$('omidSubscriptionLock')?.remove();}
+  async function authEmail(identifier){
+    const id=String(identifier||'').trim();
+    if(!id)throw Error('شماره تلفن یا نام کاربری را وارد کن.');
+    if(id.includes('@'))return id.toLowerCase();
+    const normalized=id.replace(/[\\s()-]/g,'').toLowerCase();
+    const bytes=new TextEncoder().encode(normalized);
+    const digest=await crypto.subtle.digest('SHA-256',bytes);
+    const hex=Array.from(new Uint8Array(digest)).map(x=>x.toString(16).padStart(2,'0')).join('');
+    return 'u'+hex+'@login.omidtailor.invalid';
+  }
   function human(e){const s=String(e?.message||e);if(s.includes('INVALID_CODE'))return 'کد فعال‌سازی معتبر نیست.';if(s.includes('CODE_ALREADY_USED'))return 'این کد قبلاً استفاده شده است.';if(s.includes('ADMIN_REQUIRED'))return 'این حساب دسترسی مدیر ندارد.';if(s.includes('Invalid login'))return 'ایمیل یا رمز عبور درست نیست.';return s;}
   async function license(){
     const {data,error}=await state.client.rpc('omid_my_license');if(error)throw error;
@@ -89,7 +99,7 @@
   async function onSession(session){
     state.session=session;showAccount(!!session);
     if(!session){lock('برای شروع دوره رایگان ۳۰ روزه، با ایمیل خود حساب بساز یا وارد شو.');return;}
-    if($('omidAccountEmail'))$('omidAccountEmail').textContent='حساب: '+session.user.email;
+    if($('omidAccountEmail'))$('omidAccountEmail').textContent='شناسه حساب: '+(session.user.user_metadata?.login_id||session.user.email);
     try{
       const active=await license();
       if(active){
@@ -100,8 +110,8 @@
     }catch(e){msg('بررسی اشتراک ناموفق: '+human(e));lock('ارتباط با سرور برقرار نشد. اینترنت را بررسی و دوباره تلاش کن.');}
   }
   function bind(){
-    $('omidSignIn').onclick=async()=>{try{const {data,error}=await state.client.auth.signInWithPassword({email:$('omidEmail').value.trim(),password:$('omidPassword').value});if(error)throw error;await onSession(data.session);}catch(e){msg(human(e));}};
-    $('omidSignUp').onclick=async()=>{try{const {data,error}=await state.client.auth.signUp({email:$('omidEmail').value.trim(),password:$('omidPassword').value});if(error)throw error;if(data.session)await onSession(data.session);else msg('حساب ساخته شد؛ ایمیل تأیید را باز کن و سپس وارد شو.');}catch(e){msg(human(e));}};
+    $('omidSignIn').onclick=async()=>{try{const {data,error}=await state.client.auth.signInWithPassword({email:await authEmail($('omidEmail').value),password:$('omidPassword').value});if(error)throw error;await onSession(data.session);}catch(e){msg(human(e));}};
+    $('omidSignUp').onclick=async()=>{try{const {data,error}=await state.client.auth.signUp({email:await authEmail($('omidEmail').value),password:$('omidPassword').value,options:{data:{login_id:$('omidEmail').value.trim()}}});if(error)throw error;if(data.session)await onSession(data.session);else msg('حساب ساخته شد؛ ایمیل تأیید را باز کن و سپس وارد شو.');}catch(e){msg(human(e));}};
     $('omidSignOut').onclick=async()=>{await state.client.auth.signOut();await onSession(null);};
     $('omidBackup').onclick=async()=>{try{await backup();}catch(e){msg('پشتیبان‌گیری ناموفق: '+human(e));}};
     $('omidRestore').onclick=async()=>{try{await restore();}catch(e){msg('بازیابی ناموفق: '+human(e));}};
