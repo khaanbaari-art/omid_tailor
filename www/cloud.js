@@ -36,6 +36,24 @@
     if(data?.active) return true;
     gate(true,true); say('دوره آزمایشی پایان یافته است. برای ادامه کد فعال‌سازی وارد کن.',true); return false;
   }
+  async function packBackup(data){
+    const json=JSON.stringify(data);
+    if(typeof CompressionStream==='undefined')return data;
+    try{
+      const stream=new Blob([json]).stream().pipeThrough(new CompressionStream('gzip'));
+      const bytes=new Uint8Array(await new Response(stream).arrayBuffer());
+      let binary='';for(let i=0;i<bytes.length;i+=0x8000)binary+=String.fromCharCode(...bytes.subarray(i,i+0x8000));
+      return {__khayyary_gzip:true,encoding:'base64',data:btoa(binary),originalBytes:json.length,compressedBytes:bytes.length};
+    }catch(e){return data}
+  }
+  async function unpackBackup(payload){
+    if(!payload||payload.__khayyary_gzip!==true)return payload;
+    if(typeof DecompressionStream==='undefined')throw new Error('این مرورگر بازیابی پشتیبان فشرده را پشتیبانی نمی‌کند.');
+    const binary=atob(payload.data),bytes=new Uint8Array(binary.length);
+    for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
+    const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+    return JSON.parse(await new Response(stream).text());
+  }
   async function syncBackup(){
     if(!user||busy)return; busy=true;
     try{
@@ -59,14 +77,14 @@
     if(data?.payload){
       const local=localData();
       if(!hasLocalData(local)){
-        localStorage.setItem('omidDB',JSON.stringify(data.payload));
+        localStorage.setItem('omidDB',JSON.stringify(await unpackBackup(data.payload)));
         localStorage.setItem('omidBoundUser',user.id);
         location.reload(); return;
       }
       if((bound===user.id || !bound) && data.updated_at){
         const restoreRemote=confirm('یک پشتیبان سروری برای این حساب وجود دارد. برای بازیابی اطلاعات سرور «تأیید» و برای نگه‌داشتن اطلاعات همین دستگاه «لغو» را بزن.');
         if(restoreRemote){
-          localStorage.setItem('omidDB',JSON.stringify(data.payload));
+          localStorage.setItem('omidDB',JSON.stringify(await unpackBackup(data.payload)));
           localStorage.setItem('omidBoundUser',user.id);
           location.reload(); return;
         }
