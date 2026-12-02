@@ -67,7 +67,7 @@
 <label>موضوع<input id="supportSubject" placeholder="موضوع پیام"></label>
 <label>شرح مشکل<textarea id="supportMessage" rows="4" placeholder="پیام خود را بنویس"></textarea></label>
 <button class="gold" onclick="sendSupportMessage()">آماده‌سازی پیام پشتیبانی</button>
-<p class="muted" id="supportStatus">راه ارتباطی رسمی سازنده باید در تنظیمات مدیر سامانه ثبت شود.</p>
+<p class="muted" id="supportStatus">پیام تو مستقیماً در صندوق پشتیبانی سازنده ثبت می‌شود.</p><div id="supportInbox" hidden><h4>پیام‌های دریافتی کاربران</h4><button type="button" onclick="renderSupportInbox()">بارگذاری پیام‌ها</button><div id="supportInboxList" class="list"></div></div>
 </div>
 </div>
 </section>
