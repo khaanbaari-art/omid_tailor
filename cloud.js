@@ -41,7 +41,7 @@
     </div>`;
     const act=async fn=>{try{await fn()}catch(e){msg(human(e));}};
     $('omidLockIn').onclick=()=>act(async()=>{const {data,error}=await state.client.auth.signInWithPassword({email:$('omidLockEmail').value.trim(),password:$('omidLockPassword').value});if(error)throw error;await onSession(data.session);});
-    $('omidLockUp').onclick=()=>act(async()=>{const {data,error}=await state.client.auth.signUp({email:$('omidLockEmail').value.trim(),password:$('omidLockPassword').value});if(error)throw error;if(data.session)await onSession(data.session);else msg('حساب ساخته شد؛ ایمیل تأیید را باز کن و سپس وارد شو.');});
+    $('omidLockUp').onclick=()=>act(async()=>{const {data,error}=await state.client.auth.signUp({email:$('omidLockEmail').value.trim(),password:$('omidLockPassword').value});if(error)throw error;if(data.session)await onSession(data.session);else msg('حساب ثبت شد، اما ورود هنوز فعال نشده است. برای ورود با شماره یا نام کاربری، مدیر باید تأیید ایمیل را در تنظیمات Supabase خاموش کند؛ در غیر این صورت فقط حساب ایمیلیِ تأییدشده قابل ورود است.');});
     $('omidLockRedeem').onclick=()=>act(async()=>{if(!state.session)throw Error('ابتدا وارد حساب شو.');await redeem($('omidLockCode').value);});
   }
   function unlock(){$('omidSubscriptionLock')?.remove();}
