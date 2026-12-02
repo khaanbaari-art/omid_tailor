@@ -24,7 +24,7 @@
 <section id="settings" class="tab">
 <h2>تنظیمات خیاط‌یار</h2>
 <div class="settings-grid">
-<button class="settings-tile" onclick="openSetting('profile')"><span>店</span><b>هویت خیاطی</b><small>نام و لوگوی اختصاصی</small></button>
+<button class="settings-tile" onclick="openSetting('profile')"><span>✂</span><b>هویت خیاطی</b><small>نام و لوگوی اختصاصی</small></button>
 <button class="settings-tile" onclick="openSetting('measure')"><span>📏</span><b>اندازه‌ها و مدل‌ها</b><small>مدیریت فیلدها و گزینه‌ها</small></button>
 <button class="settings-tile" onclick="openSetting('appearance')"><span>◐</span><b>نمایش برنامه</b><small>پوسته و ظاهر</small></button>
 <button class="settings-tile" onclick="openSetting('backup')"><span>☁</span><b>پشتیبان‌گیری</b><small>ذخیره و بازیابی از سرور</small></button>
@@ -69,7 +69,7 @@
 </section>
 <section id="dailyHistory" class="tab"><h2>تاریخچه روزانه</h2><div class="panel"><label>انتخاب روز<input id="historyDate" type="date"></label><p class="muted">سوابق ۳۰ روز اخیر نمایش داده می‌شود.</p><button class="gold" onclick="renderDailyHistory()">نمایش تاریخچه</button></div><div class="panel"><h3>مشتریان ثبت‌شده</h3><div id="historyCustomers" class="list"></div></div><div class="panel"><h3>سفارش‌های ثبت‌شده</h3><div id="historyOrders" class="list"></div></div></section>
 </main>
-<footer class="site-footer"><div><strong>خیاط‌یار</strong><span>مدیریت هوشمند خیاطی</span></div></footer>
+<button class="support-fab" type="button" aria-label="پشتیبانی" onclick="tab('settings');openSetting('support')">؟</button><footer class="site-footer"><div><strong>خیاط‌یار</strong><span>مدیریت هوشمند خیاطی</span></div></footer>
 <dialog id="customerDialog"><form id="customerForm"><h3 id="customerTitle">ثبت مشتری و اندازه‌ها</h3><input type="hidden" id="customerId"><label>نام مشتری<input id="cName" required></label><label>شماره تماس<input id="cPhone" inputmode="tel"></label><h4>اندازه‌ها (سانتی‌متر)</h4><div class="measure" id="measureFields"></div><h4>مدل لباس</h4><label>مدل یخن<select id="collar"></select></label><label>مدل آستین<select id="sleeve"></select></label><label>مدل کیسه<select id="bag"></select></label><div class="actions"><button type="submit" class="gold">ذخیره اندازه‌ها</button><button type="button" onclick="closeDialog('customerDialog')">انصراف</button></div></form></dialog>
 <dialog id="orderDialog"><form id="orderForm"><h3>ثبت سفارش جدید</h3><input type="hidden" id="orderCustomer"><p id="orderCustomerName" class="muted"></p><div class="measureSummary" id="measureSummary"></div><label>متراژ پارچه<input id="meters" inputmode="decimal" required></label><label>قیمت کل<input id="price" inputmode="decimal" required></label><label>پیش‌پرداخت<input id="paid" inputmode="decimal" value="0"></label><label>تاریخ تحویل (شمسی: ۱۴۰۵/۸/۲۹)<input id="delivery" placeholder="۱۴۰۵/۸/۲۹"></label><p class="muted">تاریخ وصول به‌صورت خودکار، تاریخ امروز هنگام ثبت سفارش است.</p><div class="actions"><button class="gold" type="submit">ثبت سفارش</button><button type="button" onclick="closeDialog('orderDialog')">انصراف</button></div></form></dialog>
 <dialog id="receiptChoiceDialog"><div class="receipt-choice"><h3>سفارش با موفقیت ثبت شد</h3><p id="receiptChoiceOrder" class="muted"></p><div class="actions"><button class="gold" type="button" onclick="printChosenReceipt('customer')">چاپ رسید مشتری</button><button type="button" onclick="printChosenReceipt('tailor')">چاپ رسید خیاط</button><button type="button" onclick="closeDialog('receiptChoiceDialog')">بعداً چاپ می‌کنم</button></div></div></dialog>
