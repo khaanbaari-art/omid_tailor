@@ -1,6 +1,16 @@
 <!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><meta name="theme-color" content="#103d32"><link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg"><title>خیاط‌یار | مدیریت هوشمند خیاطی</title><link rel="stylesheet" href="style.css"></head><body><section id="authGate" class="auth-gate"><div class="auth-card"><div class="auth-brand"><img src="icon.svg" alt="لوگوی خیاط‌یار"></div><h1>خیاط‌یار</h1><p>مدیریت هوشمند خیاطی</p><form id="authForm"><label>نام کاربری یا شماره تماس<input id="authEmail" type="text" required autocomplete="username" placeholder="نام کاربری یا شماره تماس"></label><label>رمز عبور<input id="authPassword" type="password" minlength="6" required autocomplete="current-password"></label><label id="loginNameWrap" hidden>نام خیاطی<input id="authShopName" maxlength="80" placeholder="نام خیاطی شما"></label><button class="gold" type="submit" id="authSubmit">ورود به حساب</button></form><button id="authModeToggle" type="button">ساخت حساب رایگان</button><p id="authStatus" class="muted"></p><div id="licenseGate" hidden><h3>اشتراک خیاط‌یار</h3><p>دوره آزمایشی ۳۰ روزه شما پایان یافته است.</p><label>کد فعال‌سازی<input id="activationCode" autocomplete="off"></label><button class="gold" onclick="window.omidCloud?.redeemCode()">فعال‌سازی اشتراک</button></div></div></section>
 <header><div class="brand"><div class="brand-mark" aria-hidden="true">✂</div><div><small>مدیریت هوشمند خیاطی</small><h1 id="shopHeading">خیاط‌یار</h1></div></div><div class="today"><span>تاریخ امروز</span><b id="today">----</b></div></header>
-<nav><button class="active" data-tab="home">خانه</button><button data-tab="customers">مشتریان و اندازه‌ها</button><button data-tab="orders">سفارشات جاری</button><button data-tab="completed">تکمیل‌شده</button><button data-tab="debts">طلب‌ها</button><button data-tab="daily">گزارش و هزینه‌ها</button><button data-tab="dailyHistory">تاریخچه روزانه</button><button data-tab="finance">سود و نمودارها</button><button data-tab="settings">تنظیمات</button></nav>
+<nav aria-label="منوی اصلی">
+<button class="active" data-tab="home"><span class="nav-icon" aria-hidden="true">⌂</span><span class="nav-label">خانه</span></button>
+<button class="" data-tab="customers"><span class="nav-icon" aria-hidden="true">♙</span><span class="nav-label">مشتریان و اندازه‌ها</span></button>
+<button class="" data-tab="orders"><span class="nav-icon" aria-hidden="true">▤</span><span class="nav-label">سفارشات جاری</span></button>
+<button class="" data-tab="completed"><span class="nav-icon" aria-hidden="true">✓</span><span class="nav-label">تکمیل‌شده</span></button>
+<button class="" data-tab="debts"><span class="nav-icon" aria-hidden="true">◉</span><span class="nav-label">طلب‌ها</span></button>
+<button class="" data-tab="daily"><span class="nav-icon" aria-hidden="true">▥</span><span class="nav-label">گزارش و هزینه‌ها</span></button>
+<button class="" data-tab="dailyHistory"><span class="nav-icon" aria-hidden="true">◷</span><span class="nav-label">تاریخچه روزانه</span></button>
+<button class="" data-tab="finance"><span class="nav-icon" aria-hidden="true">▥</span><span class="nav-label">سود و نمودارها</span></button>
+<button class="" data-tab="settings"><span class="nav-icon" aria-hidden="true">⚙</span><span class="nav-label">تنظیمات</span></button>
+</nav>
 <main>
 <section id="home" class="tab active"><div class="hero-banner">
 <img src="hero-tailoring.jpg" alt="خیاطی و دوخت حرفه‌ای">
