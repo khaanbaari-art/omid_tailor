@@ -54,7 +54,7 @@
  }
  function saveSettings(){
   db.settings.measurementFields=keys.slice();db.settings.modelOptions=JSON.parse(JSON.stringify(modelOptions));
-  localStorage.omidDB=JSON.stringify(db);window.omidCloud?.savePreferences?.(keys,modelOptions);renderSettings();refreshModels();
+  localStorage.omidDB=JSON.stringify(db);window.omidCloud?.queueSave?.();window.omidCloud?.savePreferences?.(keys,modelOptions);renderSettings();refreshModels();
  }
  window.addMeasureField=function(){
   const el=$('newMeasureName'),v=(el?.value||'').trim();if(!v)return alert('نام اندازه را وارد کن.');
