@@ -62,10 +62,13 @@
         localStorage.setItem('omidBoundUser',user.id);
         location.reload(); return;
       }
-      if(bound===user.id && data.updated_at && confirm('یک پشتیبان روی سرور موجود است. آیا اطلاعات سرور جایگزین اطلاعات همین دستگاه شود؟')){
-        localStorage.setItem('omidDB',JSON.stringify(data.payload));
-        localStorage.setItem('omidBoundUser',user.id);
-        location.reload(); return;
+      if((bound===user.id || !bound) && data.updated_at){
+        const restoreRemote=confirm('یک پشتیبان سروری برای این حساب وجود دارد. برای بازیابی اطلاعات سرور «تأیید» و برای نگه‌داشتن اطلاعات همین دستگاه «لغو» را بزن.');
+        if(restoreRemote){
+          localStorage.setItem('omidDB',JSON.stringify(data.payload));
+          localStorage.setItem('omidBoundUser',user.id);
+          location.reload(); return;
+        }
       }
       localStorage.setItem('omidBoundUser',user.id);
       if(!bound) await syncBackup();
