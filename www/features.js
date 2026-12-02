@@ -10,6 +10,17 @@
  };
  db.settings.measurementFields=Array.isArray(db.settings.measurementFields)&&db.settings.measurementFields.length?db.settings.measurementFields:keys;
  keys=db.settings.measurementFields.slice();
+ 
+ window.measureValuesFor=function(customer){
+  if(!customer)return keys.map(()=> '');
+  const labels=customer.measureLabels||keys;
+  return keys.map(k=>customer.measureData&&Object.prototype.hasOwnProperty.call(customer.measureData,k)?customer.measureData[k]:(customer.measures||[])[labels.indexOf(k)]||'');
+ };
+ window.buildMeasureData=function(old,values){
+  const labels=old?.measureLabels||keys;
+  const prior=old?.measureData||Object.fromEntries(labels.map((k,i)=>[k,(old?.measures||[])[i]||'']));
+  return Object.assign({},prior,Object.fromEntries(keys.map((k,i)=>[k,values[i]||''])));
+ };
  function renderFields(values){
   const host=$('measureFields'); if(!host)return;
   host.innerHTML=keys.map((k,i)=>'<label>'+escValue(k)+'<input id="m'+i+'" inputmode="decimal" value="'+escValue(values&&values[i]||'')+'"></label>').join('');
@@ -28,7 +39,7 @@
  window.editCustomer=function(id){
   const c=db.customers.find(x=>x.id===id);if(!c)return;
   $('customerForm').reset();$('customerId').value=id;$('cName').value=c.name||'';$('cPhone').value=c.phone||'';
-  renderFields(c.measures||[]);(c.measures||[]).forEach((v,i)=>{if($('m'+i))$('m'+i).value=v||''});
+  renderFields(window.measureValuesFor(c));window.measureValuesFor(c).forEach((v,i)=>{if($('m'+i))$('m'+i).value=v||''});
   $('collar').value=c.collar||'';$('sleeve').value=c.sleeve||'';$('bag').value=c.bag||'';
   $('customerTitle').textContent='ویرایش پرونده مشتری';$('customerDialog').showModal();
  };
