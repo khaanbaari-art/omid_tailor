@@ -6,7 +6,7 @@
   const client = window.supabase?.createClient(URL, KEY, {
     auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
   });
-  let user = null, profile = null, timer = null, busy = false, authMode = 'login';
+  let user = null, profile = null, timer = null, busy = false, authMode = 'login', activeLoadUserId = null;
   const say = (msg, bad=false) => { const n=$('authStatus'); if(n){n.textContent=msg;n.dataset.error=bad?'1':'0';} };
   const cloudSay = msg => { const n=$('cloudBackupStatus'); if(n)n.textContent=msg; };
   const gate = (show, license=false) => {
@@ -83,7 +83,7 @@
         localStorage.setItem('omidBoundUser',user.id);
         location.reload(); return;
       }
-      if((bound===user.id || !bound) && data.updated_at){
+      if(!bound && hasLocalData(local) && data.updated_at){
         const restoreRemote=confirm('یک پشتیبان سروری برای این حساب وجود دارد. برای بازیابی اطلاعات سرور «تأیید» و برای نگه‌داشتن اطلاعات همین دستگاه «لغو» را بزن.');
         if(restoreRemote){
           localStorage.setItem('omidDB',JSON.stringify(await unpackBackup(data.payload)));
@@ -102,8 +102,10 @@
   }
   async function onSession(session){
     user=session?.user||null;
-    if(!user){gate(true);return}
-    try{await loadAccount()}catch(e){gate(true);say('خطا در اتصال حساب: '+(e.message||'دوباره تلاش کن'),true)}
+    if(!user){activeLoadUserId=null;gate(true);return}
+    if(activeLoadUserId===user.id)return;
+    activeLoadUserId=user.id;
+    try{await loadAccount()}catch(e){activeLoadUserId=null;gate(true);say('خطا در اتصال حساب: '+(e.message||'دوباره تلاش کن'),true)}
   }
   async function submitAuth(e){
     e.preventDefault();
@@ -123,7 +125,7 @@
         });
         if(sessionError)throw sessionError;
         say(authMode==='signup'?'حساب ساخته شد. در حال ورود...':'ورود موفق بود.');
-        await onSession(sessionData.session);
+        // The auth state listener handles the new session exactly once.
       }else if(data?.created){
         say('حساب ساخته شد. اکنون با همان شناسه و رمز عبور وارد شو.');
         authMode='login';
@@ -133,6 +135,11 @@
     }catch(err){say(err.message||'ورود انجام نشد.',true)}
     finally{button.disabled=false}
   }
+  $('shopLogoInput')?.addEventListener('change',e=>{
+    const file=e.target.files?.[0];if(!file)return;
+    if(!file.type.startsWith('image/')){say('فایل لوگو باید تصویر باشد.',true);e.target.value='';return}
+    const reader=new FileReader();reader.onload=()=>{const src=String(reader.result||'');if($('shopLogoSettingPreview'))$('shopLogoSettingPreview').src=src;if($('shopLogoPreview')){$('shopLogoPreview').src=src;$('shopLogoPreview').hidden=false}};reader.readAsDataURL(file);
+  });
   async function saveProfile(){
     if(!user)throw new Error('ابتدا وارد حساب شو.');
     const shop=($('shopNameInput')?.value||'').trim();
