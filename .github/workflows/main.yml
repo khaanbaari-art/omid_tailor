@@ -1,10 +1,11 @@
-name: OMID TAILOR Android APK
+name: Khayyary Android APK
 
 on:
   workflow_dispatch:
   push:
     branches:
       - main
+      - khayyary-commercial-redesign
 
 jobs:
   build:
@@ -26,7 +27,7 @@ jobs:
         run: npm install
 
       - name: Validate application JavaScript
-        run: node --check www/app.js && node --check www/printer.js
+        run: node --check www/app.js && node --check www/cloud.js && node --check www/features.js && node --check www/printer.js
 
       - name: Build Google Login Bundle
         run: npm run build
@@ -190,5 +191,5 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: OMID-TAILOR-APK
+          name: KHAYYARY-APK
           path: android/app/build/outputs/apk/debug/*.apk
