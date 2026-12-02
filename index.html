@@ -29,7 +29,7 @@
 <button class="settings-tile" onclick="openSetting('appearance')"><span>◐</span><b>نمایش برنامه</b><small>پوسته و ظاهر</small></button>
 <button class="settings-tile" onclick="openSetting('backup')"><span>☁</span><b>پشتیبان‌گیری</b><small>ذخیره و بازیابی از سرور</small></button>
 <button class="settings-tile" onclick="openSetting('printer')"><span>▤</span><b>چاپ و پرینتر</b><small>چاپ رسیدها</small></button>
-<button class="settings-tile" onclick="openSetting('support')"><span>◉</span><b>پشتیبانی</b><small>ارتباط با سازنده</small></button>
+<button class="settings-tile" onclick="openSetting('support')"><span>◉</span><b>پشتیبانی</b><small>ارتباط با سازنده</small></button><button id="adminSettingsTile" class="settings-tile" hidden onclick="openSetting('admin')"><span>♙</span><b>مدیریت اشتراک‌ها</b><small>کاربران و کدهای فعال‌سازی</small></button>
 </div>
 <div id="settingDetail" class="panel setting-detail" hidden>
 <div class="heading"><h3 id="settingDetailTitle">تنظیمات</h3><button onclick="closeSetting()">بازگشت</button></div>
@@ -69,6 +69,7 @@
 <button class="gold" onclick="sendSupportMessage()">آماده‌سازی پیام پشتیبانی</button>
 <p class="muted" id="supportStatus">پیام تو مستقیماً در صندوق پشتیبانی سازنده ثبت می‌شود.</p><div id="supportInbox" hidden><h4>پیام‌های دریافتی کاربران</h4><button type="button" onclick="renderSupportInbox()">بارگذاری پیام‌ها</button><div id="supportInboxList" class="list"></div></div>
 </div>
+<div id="adminSettings" hidden><h4>مدیریت اشتراک کاربران</h4><label>مدت اشتراک<select id="codeDays"><option value="30">۳۰ روز</option><option value="90">۹۰ روز</option><option value="365">۳۶۵ روز</option></select></label><button class="gold" type="button" onclick="createAdminCode()">ساخت کد فعال‌سازی</button><div id="newActivationCode" class="activation-code"></div><button type="button" onclick="loadAdminLicenses()">بارگذاری فهرست کاربران</button><div id="adminLicenseList" class="list"></div></div>
 </div>
 </section>
 <section id="dailyHistory" class="tab"><h2>تاریخچه روزانه</h2><div class="panel"><label>انتخاب روز<input id="historyDate" type="date"></label><p class="muted">سوابق ۳۰ روز اخیر نمایش داده می‌شود.</p><button class="gold" onclick="renderDailyHistory()">نمایش تاریخچه</button></div><div class="panel"><h3>مشتریان ثبت‌شده</h3><div id="historyCustomers" class="list"></div></div><div class="panel"><h3>سفارش‌های ثبت‌شده</h3><div id="historyOrders" class="list"></div></div></section>
