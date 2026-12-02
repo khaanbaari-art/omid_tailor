@@ -71,7 +71,8 @@
   $('settingDetailTitle').textContent=names[name]||'تنظیمات';
   ['profile','measure','appearance','backup','printer','support','admin'].forEach(k=>{const el=$(k+'Settings');if(el)el.hidden=k!==name});
   if(name==='measure')renderSettings();
-  if($('supportInbox'))$('supportInbox').hidden=!(name==='support'&&window.KHAYYARY_ADMIN);if(name==='support'&&window.KHAYYARY_ADMIN)window.renderSupportInbox?.();\n  if(name==='admin'&&window.KHAYYARY_ADMIN)window.loadAdminLicenses?.();
+  if($('supportInbox'))$('supportInbox').hidden=!(name==='support'&&window.KHAYYARY_ADMIN);if(name==='support'&&window.KHAYYARY_ADMIN)window.renderSupportInbox?.();
+  if(name==='admin'&&window.KHAYYARY_ADMIN)window.loadAdminLicenses?.();
   if(name==='profile'){
    const p=window.omidCloud?.getProfile?.()||{};
    if($('shopNameInput'))$('shopNameInput').value=p.shop_name||'';
@@ -113,7 +114,8 @@
   try{const rows=await window.omidCloud?.loadLicenses?.()||[];host.innerHTML=rows.map(x=>'<article class="item"><b>'+escValue(x.login_id||x.email||'کاربر')+'</b><small>'+escValue(x.email||'')+'</small><p>طرح: '+escValue(x.plan)+' · پایان: '+(x.expires_at?new Date(x.expires_at).toLocaleDateString('fa-IR'):'بدون انقضا')+' · وضعیت: '+(x.active?'فعال':'منقضی')+'</p></article>').join('')||'<p class="muted">کاربری ثبت نشده است.</p>'}
   catch(e){host.innerHTML='<p class="muted">دریافت فهرست ناموفق بود.</p>'}
  };
-\n window.renderSupportInbox=async function(){
+
+ window.renderSupportInbox=async function(){
   const host=$('supportInboxList');if(!host)return;
   if(!window.KHAYYARY_ADMIN){host.innerHTML='<p class="muted">صندوق پیام‌ها فقط برای مدیر برنامه فعال است.</p>';return}
   host.innerHTML='<p class="muted">در حال دریافت پیام‌ها...</p>';
