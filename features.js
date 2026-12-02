@@ -38,7 +38,7 @@
  };
  window.editCustomer=function(id){
   const c=db.customers.find(x=>x.id===id);if(!c)return;
-  $('customerForm').reset();$('customerId').value=id;$('cName').value=c.name||'';$('cPhone').value=c.phone||'';
+  $('customerForm').reset();$('customerId').value=id;$('cName').value=c.name||'';$('cPhone').value=c.phone||'';if($('customerDetails'))$('customerDetails').value=c.details||'';
   renderFields(window.measureValuesFor(c));window.measureValuesFor(c).forEach((v,i)=>{if($('m'+i))$('m'+i).value=v||''});
   $('collar').value=c.collar||'';$('sleeve').value=c.sleeve||'';$('bag').value=c.bag||'';
   $('customerTitle').textContent='ویرایش پرونده مشتری';$('customerDialog').showModal();
