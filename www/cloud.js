@@ -105,21 +105,28 @@
     try{await loadAccount()}catch(e){gate(true);say('خطا در اتصال حساب: '+(e.message||'دوباره تلاش کن'),true)}
   }
   async function submitAuth(e){
-    e.preventDefault(); if(!client){say('اتصال سرویس حساب کاربری برقرار نیست.',true);return}
-    const email=$('authEmail').value.trim(),password=$('authPassword').value;
+    e.preventDefault();
+    if(!client){say('اتصال سرویس حساب کاربری برقرار نیست.',true);return}
+    const identifier=$('authEmail').value.trim(),password=$('authPassword').value;
     const button=$('authSubmit');button.disabled=true;
     try{
-      if(authMode==='signup'){
-        const shop=$('authShopName').value.trim();
-        if(!shop)throw new Error('نام خیاطی را وارد کن.');
-        const {data,error}=await client.auth.signUp({email,password,options:{data:{shop_name:shop}}});
-        if(error)throw error;
-        if(data.session){say('حساب ساخته شد. در حال ورود...');await onSession(data.session)}
-        else say('حساب ساخته شد. ایمیل خود را برای تأیید باز کن، سپس وارد شو.');
-      }else{
-        const {data,error}=await client.auth.signInWithPassword({email,password});
-        if(error)throw error; await onSession(data.session);
-      }
+      const {data,error}=await client.functions.invoke('khayyary-auth',{body:{
+        action:authMode,identifier,password,
+        shopName:authMode==='signup'?$('authShopName').value.trim():''
+      }});
+      if(error)throw new Error(data?.error||error.message||'ورود انجام نشد.');
+      if(data?.session){
+        const {data:sessionData,error:sessionError}=await client.auth.setSession({
+          access_token:data.session.access_token,
+          refresh_token:data.session.refresh_token
+        });
+        if(sessionError)throw sessionError;
+        say(authMode==='signup'?'حساب ساخته شد. در حال ورود...':'ورود موفق بود.');
+        await onSession(sessionData.session);
+      }else if(data?.created){
+        say('حساب ساخته شد. اکنون با همان شناسه و رمز عبور وارد شو.');
+        authMode='login';
+      }else throw new Error(data?.error||'ورود انجام نشد.');
     }catch(err){say(err.message||'ورود انجام نشد.',true)}
     finally{button.disabled=false}
   }
@@ -140,7 +147,7 @@
       });
     }
     const update={user_id:user.id,shop_name:shop,logo_data:logo};
-    const {error}=await client.from('omid_profiles').upsert({user_id:user.id,email:user.email||null,login_id:user.phone||user.email||null,shop_name:shop,logo_data:logo},{onConflict:'user_id'});
+    const {error}=await client.from('omid_profiles').upsert({user_id:user.id,shop_name:shop,logo_data:logo},{onConflict:'user_id'});
     if(error)throw error;
     profile={...profile,...update}; localStorage.setItem('khayyaryShopName',shop); if(logo)localStorage.setItem('khayyaryLogoData',logo); else localStorage.removeItem('khayyaryLogoData');
     if($('shopHeading'))$('shopHeading').textContent=shop;
