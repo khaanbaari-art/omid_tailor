@@ -97,5 +97,6 @@
  if($('historyDate'))$('historyDate').value=isoToday();
  const priorRender=window.render;
  if(typeof priorRender==='function')window.render=function(){priorRender();renderToday()};
- refreshModels();renderSettings();renderToday();\n const loadedProfile=window.omidCloud?.getProfile?.();if(loadedProfile&&Array.isArray(loadedProfile.measurement_fields))window.applyCloudMeasurements(loadedProfile.measurement_fields,loadedProfile.model_options||{});
+ refreshModels();renderSettings();renderToday();
+ const loadedProfile=window.omidCloud?.getProfile?.();if(loadedProfile&&Array.isArray(loadedProfile.measurement_fields))window.applyCloudMeasurements(loadedProfile.measurement_fields,loadedProfile.model_options||{});
 })();
