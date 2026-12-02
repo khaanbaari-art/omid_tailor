@@ -188,6 +188,16 @@
     backupNow:syncBackup,restoreNow,redeemCode,signOut,
     getProfile:()=>profile,saveProfile
   };
+  window.changeAccountPassword=async()=>{
+    const password=$('newAccountPassword')?.value||'',confirmPassword=$('confirmAccountPassword')?.value||'';
+    const status=$('profileStatus');
+    if(password.length<6){if(status)status.textContent='رمز جدید باید حداقل ۶ نویسه باشد.';return}
+    if(password!==confirmPassword){if(status)status.textContent='تکرار رمز عبور با رمز جدید برابر نیست.';return}
+    const {error}=await client.auth.updateUser({password});
+    if(error){if(status)status.textContent='تغییر رمز انجام نشد: '+error.message;return}
+    $('newAccountPassword').value='';$('confirmAccountPassword').value='';
+    if(status)status.textContent='رمز عبور حساب با موفقیت تغییر کرد.';
+  };
   window.saveShopProfile=async()=>{try{await saveProfile()}catch(e){if($('profileStatus'))$('profileStatus').textContent=e.message}};
   window.sendSupportMessage=async()=>{
     const subject=($('supportSubject')?.value||'درخواست پشتیبانی خیاط‌یار').trim();
