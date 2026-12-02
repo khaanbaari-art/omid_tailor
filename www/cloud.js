@@ -55,14 +55,14 @@
     return JSON.parse(await new Response(stream).text());
   }
   async function syncBackup(){
-    if(!user||busy)return; busy=true;
+    if(!user||busy)return false; busy=true;
     try{
       cloudSay('آماده‌سازی و فشرده‌سازی اطلاعات...');const payload=await packBackup(localData());
       cloudSay('در حال ارسال پشتیبان به سرور...');
       const {error}=await client.from('omid_backups').upsert({user_id:user.id,payload,updated_at:new Date().toISOString()},{onConflict:'user_id'});
       if(error)throw error;
-      cloudSay('پشتیبان سرور با موفقیت به‌روز شد · '+new Date().toLocaleString('fa-IR'));
-    }catch(e){cloudSay('ذخیره در سرور ناموفق بود: '+(e.message||'خطای اتصال'))}
+      cloudSay('پشتیبان سرور با موفقیت به‌روز شد · '+new Date().toLocaleString('fa-IR'));return true;
+    }catch(e){cloudSay('ذخیره در سرور ناموفق بود: '+(e.message||'خطای اتصال'));return false}
     finally{busy=false}
   }
   async function loadAccount(){
@@ -162,7 +162,7 @@
     localStorage.setItem('omidDB',JSON.stringify(await unpackBackup(data.payload)));localStorage.setItem('omidBoundUser',user.id);location.reload();
   }
   async function signOut(){
-    if(user)await syncBackup();
+    if(user){const saved=await syncBackup();if(!saved){alert('پشتیبان سرور ذخیره نشد؛ برای جلوگیری از گم‌شدن اطلاعات، از حساب خارج نشدی. اتصال اینترنت را بررسی کن و دوباره تلاش کن.');return}}
     await client.auth.signOut();localStorage.removeItem('omidBoundUser'); localStorage.removeItem('khayyaryShopName'); localStorage.removeItem('khayyaryLogoData');
     localStorage.setItem('omidDB',JSON.stringify({customers:[],orders:[],expenses:[],nextOrderNumber:1,settings:{}}));
     gate(true);location.reload();
