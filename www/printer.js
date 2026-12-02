@@ -19,10 +19,10 @@ async function connectPrinter(){
  }catch(e){connectedAddress='';status(e.message||String(e));}
 }
 async function disconnectPrinter(){try{await OmidPrinter.disconnect();}catch(e){}connectedAddress='';status('اتصال قطع شد.');}
-async function testPrint(){try{if(!connectedAddress)throw Error('ابتدا چاپگر را متصل کن.');status('در حال چاپ آزمایشی…');await OmidPrinter.print({text:['خیاطی و پارچه‌فروشی امید','OMID TAILOR','================================','چاپ آزمایشی - متن درشت','PT2103BE | کاغذ ۵۸ میلی‌متر','0791884210','اسلام‌قلعه، روبروی کابل‌بانک','================================',''].join('\n')});status('چاپ آزمایشی ارسال شد؛ کاغذ چاپگر را بررسی کن.');}catch(e){status(e.message||String(e));}}
+async function testPrint(){try{if(!connectedAddress)throw Error('ابتدا چاپگر را متصل کن.');status('در حال چاپ آزمایشی…');await OmidPrinter.print({text:['خیاط‌یار','مدیریت هوشمند خیاطی','================================','چاپ آزمایشی - متن درشت','PT2103BE | کاغذ ۵۸ میلی‌متر','================================',''].join('\n')});status('چاپ آزمایشی ارسال شد؛ کاغذ چاپگر را بررسی کن.');}catch(e){status(e.message||String(e));}}
 function receiptText(o,type){
  const line=(label,value)=>label+': '+(value===undefined||value===null||value===''?'—':value);
- const a=['خیاطی و پارچه‌فروشی امید','OMID TAILOR','ظرافت در دوخت زیبایی در پوشش','رسید '+(type==='customer'?'مشتری':'خیاط'),''];
+ const a=[localStorage.getItem('khayyaryShopName')||'خیاط‌یار','مدیریت هوشمند خیاطی','رسید '+(type==='customer'?'مشتری':'خیاط'),''];
  if(type==='customer'){
   const balance=Math.max(0,Number(o.price||0)-Number(o.paid||0));
   const description=o.details||[o.collar&&('یخن '+o.collar),o.sleeve&&('آستین '+o.sleeve),o.bag&&('کیسه '+o.bag)].filter(Boolean).join('، ')||'—';
@@ -33,7 +33,7 @@ function receiptText(o,type){
    'قد: '+v(0)+'       شانه: '+v(1),'آستین: '+v(2)+'       بغل: '+v(3),'شلوار: '+v(4)+'       یخن: '+v(5),'دم پاچه: '+v(6)+'       دم آستین: '+v(7),
    line('مدل یخن',o.collar||'—'),line('مدل آستین',o.sleeve||'—'),line('مدل کیسه',o.bag||'—'),line('شرح دوخت',o.details||'—'),line('تاریخ تحویل',o.delivery||'—'));
  }
- a.push('','با تشکر از اعتماد شما','0791884210','اسلام‌قلعه، روبروی کابل‌بانک');
+ a.push('','با تشکر از اعتماد شما');
  return a.join('\n');
 }
 async function nativePrint(type){
