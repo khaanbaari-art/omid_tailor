@@ -18,6 +18,13 @@
       </div>
       <div id="omidAccount" hidden>
         <p id="omidAccountEmail" class="muted"></p><p id="omidLicenseInfo" class="muted"></p><p><a id="omidAdminLink" href="./admin.html" hidden>ورود به پنل مدیریت اشتراک</a></p>
+        <details class="account-security" style="margin:14px 0;padding:12px;border:1px solid #e2e9e4;border-radius:12px">
+          <summary style="cursor:pointer;font-weight:700">تغییر رمز عبور حساب</summary>
+          <label>رمز فعلی<input id="omidCurrentPassword" type="password" autocomplete="current-password" placeholder="رمز فعلی"></label>
+          <label>رمز جدید<input id="omidNewPassword" type="password" minlength="8" autocomplete="new-password" placeholder="حداقل ۸ نویسه"></label>
+          <label>تکرار رمز جدید<input id="omidConfirmPassword" type="password" minlength="8" autocomplete="new-password" placeholder="رمز جدید را دوباره وارد کن"></label>
+          <button id="omidChangePassword" type="button" class="gold">ذخیره رمز جدید</button>
+        </details>
         <div class="settings-actions"><button id="omidBackup" class="gold" type="button">ذخیره پشتیبان روی سرور</button><button id="omidRestore" type="button">بازیابی از سرور</button></div>
         <label>کد فعال‌سازی<input id="omidActivationCode" dir="ltr" autocomplete="off" placeholder="کد دریافتی از خیاطی امید"></label>
         <button id="omidRedeem" class="gold" type="button">فعال‌سازی / تمدید اشتراک</button>
@@ -112,6 +119,25 @@
   function bind(){
     $('omidSignIn').onclick=async()=>{try{const {data,error}=await state.client.auth.signInWithPassword({email:await authEmail($('omidEmail').value),password:$('omidPassword').value});if(error)throw error;await onSession(data.session);}catch(e){msg(human(e));}};
     $('omidSignUp').onclick=async()=>{try{const {data,error}=await state.client.auth.signUp({email:await authEmail($('omidEmail').value),password:$('omidPassword').value,options:{data:{login_id:$('omidEmail').value.trim()}}});if(error)throw error;if(data.session)await onSession(data.session);else msg('حساب ساخته شد؛ ایمیل تأیید را باز کن و سپس وارد شو.');}catch(e){msg(human(e));}};
+    $('omidChangePassword').onclick=async()=>{
+      const current=$('omidCurrentPassword').value;
+      const next=$('omidNewPassword').value;
+      const confirmNext=$('omidConfirmPassword').value;
+      try{
+        if(!state.session)throw Error('ابتدا وارد حساب شو.');
+        if(!current)throw Error('رمز فعلی را وارد کن.');
+        if(next.length<8)throw Error('رمز جدید باید حداقل ۸ نویسه باشد.');
+        if(next!==confirmNext)throw Error('تکرار رمز جدید مطابقت ندارد.');
+        const identifier=state.session.user.user_metadata?.login_id||state.session.user.email;
+        const email=await authEmail(identifier);
+        const checked=await state.client.auth.signInWithPassword({email,password:current});
+        if(checked.error)throw Error('رمز فعلی درست نیست.');
+        const changed=await state.client.auth.updateUser({password:next});
+        if(changed.error)throw changed.error;
+        $('omidCurrentPassword').value='';$('omidNewPassword').value='';$('omidConfirmPassword').value='';
+        msg('رمز عبور با موفقیت تغییر کرد. رمز جدید را در جای امن نگه دار.');
+      }catch(e){msg('تغییر رمز انجام نشد: '+human(e));}
+    };
     $('omidSignOut').onclick=async()=>{await state.client.auth.signOut();await onSession(null);};
     $('omidBackup').onclick=async()=>{try{await backup();}catch(e){msg('پشتیبان‌گیری ناموفق: '+human(e));}};
     $('omidRestore').onclick=async()=>{try{await restore();}catch(e){msg('بازیابی ناموفق: '+human(e));}};
