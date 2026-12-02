@@ -22,7 +22,7 @@
     const {data,error}=await client.from('omid_profiles').select('*').eq('user_id',user.id).maybeSingle();
     if(error) throw error; profile=data||{};
     const shop=$('shopNameInput'); if(shop)shop.value=profile.shop_name||'';
-    const logo=profile.logo_data||'';
+    const logo=profile.logo_data||''; localStorage.setItem('khayyaryShopName',profile.shop_name||''); if(logo)localStorage.setItem('khayyaryLogoData',logo); else localStorage.removeItem('khayyaryLogoData');
     if(logo){if($('shopLogoPreview'))$('shopLogoPreview').src=logo;if($('shopLogoSettingPreview'))$('shopLogoSettingPreview').src=logo}
     if($('shopHeading'))$('shopHeading').textContent=profile.shop_name||'خیاط‌یار';
     if($('heroShopName'))$('heroShopName').textContent=profile.shop_name||'مدیریت هوشمند خیاطی';
@@ -122,7 +122,7 @@
     const update={user_id:user.id,shop_name:shop,logo_data:logo};
     const {error}=await client.from('omid_profiles').upsert(update,{onConflict:'user_id'});
     if(error)throw error;
-    profile={...profile,...update};
+    profile={...profile,...update}; localStorage.setItem('khayyaryShopName',shop); if(logo)localStorage.setItem('khayyaryLogoData',logo); else localStorage.removeItem('khayyaryLogoData');
     if($('shopHeading'))$('shopHeading').textContent=shop;
     if($('heroShopName'))$('heroShopName').textContent=shop;
     if(logo){$('shopLogoPreview').src=logo;$('shopLogoPreview').hidden=false;$('shopLogoSettingPreview').src=logo}
@@ -143,7 +143,7 @@
   }
   async function signOut(){
     if(user)await syncBackup();
-    await client.auth.signOut();localStorage.removeItem('omidBoundUser');
+    await client.auth.signOut();localStorage.removeItem('omidBoundUser'); localStorage.removeItem('khayyaryShopName'); localStorage.removeItem('khayyaryLogoData');
     localStorage.setItem('omidDB',JSON.stringify({customers:[],orders:[],expenses:[],nextOrderNumber:1,settings:{}}));
     gate(true);location.reload();
   }
