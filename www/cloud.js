@@ -29,20 +29,31 @@
   function lock(text){
     let el=$('omidSubscriptionLock');
     if(!el){el=document.createElement('div');el.id='omidSubscriptionLock';el.style.cssText='position:fixed;inset:0;z-index:99999;background:#f3f6f2f7;display:flex;align-items:center;justify-content:center;padding:18px;overflow:auto';document.body.appendChild(el);}
-    el.innerHTML=`<div style="max-width:430px;width:100%;background:white;border:1px solid #e2e9e4;border-radius:20px;padding:22px;box-shadow:0 12px 40px #1233;text-align:center">
+    const loggedIn=!!state.session;
+    el.innerHTML=loggedIn? `<div style="max-width:430px;width:100%;background:white;border:1px solid #e2e9e4;border-radius:20px;padding:22px;box-shadow:0 12px 40px #1233;text-align:center">
+      <img src="images/omid-logo.png" alt="OMID TAILOR" style="width:78px;height:78px;object-fit:contain">
+      <h2>اشتراک OMID TAILOR</h2><p>${esc(text)}</p>
+      <p>برای مشاهده دوباره اطلاعات، اشتراک را فعال یا تمدید کن.</p>
+      <label style="text-align:right">کد فعال‌سازی<input id="omidLockCode" dir="ltr" autocomplete="off" placeholder="کد اشتراک"></label>
+      <button id="omidLockRedeem" class="gold" type="button">فعال‌سازی / تمدید اشتراک</button>
+      <button id="omidLockOut" type="button">خروج از حساب</button>
+      <p id="omidLockStatus" class="muted"></p>
+    </div>` : `<div style="max-width:430px;width:100%;background:white;border:1px solid #e2e9e4;border-radius:20px;padding:22px;box-shadow:0 12px 40px #1233;text-align:center">
       <img src="images/omid-logo.png" alt="OMID TAILOR" style="width:78px;height:78px;object-fit:contain">
       <h2>OMID TAILOR</h2><p>${esc(text)}</p>
-      <label style="text-align:right">ایمیل<input id="omidLockEmail" type="email" placeholder="name@example.com"></label>
-      <label style="text-align:right">رمز عبور<input id="omidLockPassword" type="password" placeholder="حداقل ۸ نویسه"></label>
+      <label style="text-align:right">ایمیل<input id="omidLockEmail" type="email" autocomplete="email" placeholder="name@example.com"></label>
+      <label style="text-align:right">رمز عبور<input id="omidLockPassword" type="password" autocomplete="current-password" placeholder="حداقل ۸ نویسه"></label>
       <div class="settings-actions"><button id="omidLockIn" class="gold" type="button">ورود</button><button id="omidLockUp" type="button">ساخت حساب رایگان</button></div>
-      <label style="text-align:right">کد فعال‌سازی<input id="omidLockCode" dir="ltr" placeholder="کد اشتراک"></label>
-      <button id="omidLockRedeem" class="gold" type="button">فعال‌سازی اشتراک</button>
       <p id="omidLockStatus" class="muted"></p>
     </div>`;
     const act=async fn=>{try{await fn()}catch(e){msg(human(e));}};
-    $('omidLockIn').onclick=()=>act(async()=>{const {data,error}=await state.client.auth.signInWithPassword({email:$('omidLockEmail').value.trim(),password:$('omidLockPassword').value});if(error)throw error;await onSession(data.session);});
-    $('omidLockUp').onclick=()=>act(async()=>{const {data,error}=await state.client.auth.signUp({email:$('omidLockEmail').value.trim(),password:$('omidLockPassword').value});if(error)throw error;if(data.session)await onSession(data.session);else msg('حساب ساخته شد؛ ایمیل تأیید را باز کن و سپس وارد شو.');});
-    $('omidLockRedeem').onclick=()=>act(async()=>{if(!state.session)throw Error('ابتدا وارد حساب شو.');await redeem($('omidLockCode').value);});
+    if(loggedIn){
+      $('omidLockRedeem').onclick=()=>act(async()=>{await redeem($('omidLockCode').value);});
+      $('omidLockOut').onclick=()=>act(async()=>{await state.client.auth.signOut();await onSession(null);});
+    }else{
+      $('omidLockIn').onclick=()=>act(async()=>{const {data,error}=await state.client.auth.signInWithPassword({email:$('omidLockEmail').value.trim(),password:$('omidLockPassword').value});if(error)throw error;await onSession(data.session);});
+      $('omidLockUp').onclick=()=>act(async()=>{const {data,error}=await state.client.auth.signUp({email:$('omidLockEmail').value.trim(),password:$('omidLockPassword').value});if(error)throw error;if(data.session)await onSession(data.session);else msg('حساب ساخته شد؛ ایمیل تأیید را باز کن و سپس وارد شو.');});
+    }
   }
   function unlock(){$('omidSubscriptionLock')?.remove();}
   function human(e){const s=String(e?.message||e);if(s.includes('INVALID_CODE'))return 'کد فعال‌سازی معتبر نیست.';if(s.includes('CODE_ALREADY_USED'))return 'این کد قبلاً استفاده شده است.';if(s.includes('ADMIN_REQUIRED'))return 'این حساب دسترسی مدیر ندارد.';if(s.includes('Invalid login'))return 'ایمیل یا رمز عبور درست نیست.';return s;}
