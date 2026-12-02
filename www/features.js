@@ -77,6 +77,7 @@
   refreshModels();renderSettings();
  };
  window.openSetting=function(name){
+  if(history.state?.khayyarySetting!==name)history.pushState({...history.state,khayyarySetting:name},'',location.pathname+location.search+location.hash);
   const box=$('settingDetail');if(!box)return;box.hidden=false;box.classList.add('setting-fullscreen');document.body.classList.add('setting-open');
   const names={profile:'نام و لوگوی خیاطی',measure:'مدیریت اندازه‌ها و مدل‌ها',appearance:'نمایش برنامه',backup:'پشتیبان‌گیری سروری',printer:'چاپ و پرینتر',support:'ارتباط با سازنده و پشتیبانی',admin:'مدیریت اشتراک‌ها'};
   $('settingDetailTitle').textContent=names[name]||'تنظیمات';
@@ -90,7 +91,7 @@
    if(p.logo_data){$('shopLogoSettingPreview').src=p.logo_data}
   }
  };
- window.closeSetting=function(){if($('settingDetail')){$('settingDetail').hidden=true;$('settingDetail').classList.remove('setting-fullscreen')}document.body.classList.remove('setting-open')};
+ window.closeSetting=function(fromPopState=false){if(!fromPopState&&history.state?.khayyarySetting){history.back();return}if($('settingDetail')){$('settingDetail').hidden=true;$('settingDetail').classList.remove('setting-fullscreen')}document.body.classList.remove('setting-open')};
  function isoToday(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
  function customerDate(c){if(c.createdAt)return String(c.createdAt).slice(0,10);const n=Number(c.id);return n>100000000000?(()=>{const d=new Date(n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')})():''}
  function renderToday(){
