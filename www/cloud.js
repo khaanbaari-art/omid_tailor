@@ -32,7 +32,7 @@
   async function checkLicense(){
     const {data,error}=await client.rpc('omid_my_license');
     if(error) throw error;
-    window.KHAYYARY_ADMIN=data?.plan==='admin';
+    window.KHAYYARY_ADMIN=data?.plan==='admin';if($('adminSettingsTile'))$('adminSettingsTile').hidden=!window.KHAYYARY_ADMIN;
     if(data?.active) return true;
     gate(true,true); say('دوره آزمایشی پایان یافته است. برای ادامه کد فعال‌سازی وارد کن.',true); return false;
   }
@@ -166,6 +166,14 @@
     await client.auth.signOut();localStorage.removeItem('omidBoundUser'); localStorage.removeItem('khayyaryShopName'); localStorage.removeItem('khayyaryLogoData');
     localStorage.setItem('omidDB',JSON.stringify({customers:[],orders:[],expenses:[],nextOrderNumber:1,settings:{}}));
     gate(true);location.reload();
+  }
+  async function loadLicenses(){
+    if(!window.KHAYYARY_ADMIN)throw new Error('فقط مدیر برنامه دسترسی دارد.');
+    const {data,error}=await client.rpc('omid_admin_list_licenses');if(error)throw error;return data||[];
+  }
+  async function createActivationCode(days){
+    if(!window.KHAYYARY_ADMIN)throw new Error('فقط مدیر برنامه دسترسی دارد.');
+    const {data,error}=await client.rpc('omid_admin_create_code',{p_days:Number(days)});if(error)throw error;return data;
   }
   async function savePreferences(fields,models){
     if(!user)throw new Error('ابتدا وارد حساب شو.');
