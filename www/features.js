@@ -120,11 +120,26 @@
   catch(e){out.textContent='ساخت کد ناموفق بود: '+(e.message||'خطا')}
  };
  window.copyActivationCode=function(){const code=$('newActivationCode')?.querySelector('b')?.textContent;if(code&&navigator.clipboard)navigator.clipboard.writeText(code).then(()=>alert('کد کپی شد.'))};
+ let adminUserRows=[];
+ function drawAdminUsers(){
+  const host=$('adminLicenseList');if(!host)return;
+  const q=($('adminUserSearch')?.value||'').trim().toLocaleLowerCase();
+  const rows=adminUserRows.filter(x=>[x.phone,x.login_id,x.shop_name,x.email].join(' ').toLocaleLowerCase().includes(q));
+  host.innerHTML=rows.map(x=>'<article class="item admin-user-card"><b>'+escValue(x.shop_name||'خیاطی بدون نام')+'</b><small class="ltr">'+escValue(x.phone||x.login_id||'بدون شماره')+'</small><p>اشتراک: '+escValue(x.plan)+' · پایان: '+(x.expires_at?new Date(x.expires_at).toLocaleDateString('fa-IR'):'بدون انقضا')+' · وضعیت: '+(x.active?'فعال':'منقضی')+'</p><button type="button" class="danger" onclick="deleteAdminUser(\\''+escValue(x.user_id)+'\\')">حذف کاربر</button></article>').join('')||'<p class="muted">کاربری با این مشخصات پیدا نشد.</p>';
+ }
  window.loadAdminLicenses=async function(){
   const host=$('adminLicenseList');if(!host)return;if(!window.KHAYYARY_ADMIN){host.textContent='دسترسی مدیر لازم است.';return}
   host.innerHTML='<p class="muted">در حال دریافت کاربران...</p>';
-  try{const rows=await window.omidCloud?.loadLicenses?.()||[];host.innerHTML=rows.map(x=>'<article class="item"><b>'+escValue(x.login_id||x.email||'کاربر')+'</b><small>'+escValue(x.email||'')+'</small><p>طرح: '+escValue(x.plan)+' · پایان: '+(x.expires_at?new Date(x.expires_at).toLocaleDateString('fa-IR'):'بدون انقضا')+' · وضعیت: '+(x.active?'فعال':'منقضی')+'</p></article>').join('')||'<p class="muted">کاربری ثبت نشده است.</p>'}
-  catch(e){host.innerHTML='<p class="muted">دریافت فهرست ناموفق بود.</p>'}
+  try{adminUserRows=await window.omidCloud?.loadLicenses?.()||[];drawAdminUsers()}
+  catch(e){host.innerHTML='<p class="muted">دریافت فهرست ناموفق بود: '+escValue(e.message||'خطا')+'</p>'}
+ };
+ if($('adminUserSearch'))$('adminUserSearch').addEventListener('input',drawAdminUsers);
+ window.deleteAdminUser=async function(id){
+  const row=adminUserRows.find(x=>x.user_id===id);if(!row)return;
+  const label=row.shop_name||row.phone||row.login_id||'این کاربر';
+  if(!confirm('حساب «'+label+'» و پشتیبان‌ها و اطلاعات سروری آن حذف شود؟ این کار برگشت‌پذیر نیست.'))return;
+  try{await window.omidCloud?.deleteUser?.(id);adminUserRows=adminUserRows.filter(x=>x.user_id!==id);drawAdminUsers();alert('کاربر حذف شد.')}
+  catch(e){alert('حذف کاربر انجام نشد: '+(e.message||'خطا'))}
  };
 
  window.renderSupportInbox=async function(){
