@@ -199,7 +199,7 @@ jobs:
           densities = ("mdpi", "hdpi", "xhdpi", "xxhdpi", "xxxhdpi")
           for density in densities:
               for name in ("ic_launcher.png", "ic_launcher_round.png"):
-                  path = root / f"mipmap-{density}-v4" / name
+                  path = root / f"mipmap-{density}" / name
                   if not path.is_file() or path.stat().st_size < 500:
                       raise SystemExit(f"Missing or invalid Android launcher icon: {path}")
           for name in ("ic_launcher.xml", "ic_launcher_round.xml"):
