@@ -219,6 +219,8 @@ jobs:
           import xml.etree.ElementTree as ET
           path = Path("android/app/src/main/AndroidManifest.xml")
           ns = "{http://schemas.android.com/apk/res/android}"
+          ET.register_namespace("android", "http://schemas.android.com/apk/res/android")
+          ET.register_namespace("tools", "http://schemas.android.com/tools")
           root = ET.parse(path)
           app = root.getroot().find("application")
           if app is None:
