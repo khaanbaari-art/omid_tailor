@@ -43,7 +43,26 @@ function printReceipt(o,type){
  </style></head><body><section class="receipt"><img class="logo" src="${logoUrl}" alt="لوگوی خیاطی"><h3>${esc(localStorage.getItem('khayyaryShopName')||'خیاط‌یار')}</h3><p class="small">ظرافت در دوخت زیبایی در پوشش</p><div class="tag">رسید ${isCustomer?'مشتری':'خیاط'}</div>${rows}<div class="footer">با تشکر از اعتماد شما<br></div></section><script>window.onload=()=>setTimeout(()=>window.print(),450)<\/script></body></html>`);w.document.close()
 }
 window.omidGetDB=()=>db;
-function renderCustomers(){let q=$('customerSearch').value.toLowerCase();$('customerList').innerHTML=db.customers.filter(c=>(c.name+c.phone).toLowerCase().includes(q)).map(c=>`<article class="item"><b>${esc(c.name)}</b><small>${esc(c.phone||'بدون شماره')} · ${db.orders.filter(o=>o.customerId===c.id).length} سفارش</small><p>اندازه‌ها: ${c.measures.map((v,i)=>keys[i]+': '+(v||'—')).join('، ')}</p>${c.details?`<p>جزئیات اضافی: ${esc(c.details)}</p>`:''}<p>یخن: ${esc(c.collar||'—')} | آستین: ${esc(c.sleeve||'—')} | کیسه: ${esc(c.bag||'—')}</p><div class="actions"><button class="gold" onclick="newOrder('${c.id}')">＋ ثبت سفارش جدید</button><button onclick="editCustomer('${c.id}')">ویرایش اندازه‌ها</button></div></article>`).join('')||'<p class="muted">هنوز مشتری ثبت نشده است.</p>'}
+function renderCustomers(){
+ const q=($('customerSearch')?.value||'').trim().toLowerCase();
+ $('customerList').innerHTML=db.customers.filter(c=>(String(c.name||'')+String(c.phone||'')).toLowerCase().includes(q)).map(c=>{
+  const orders=db.orders.filter(o=>o.customerId===c.id);
+  const measures=window.measureValuesFor?.(c)||c.measures||[];
+  const initials=String(c.name||'م').trim().slice(0,1);
+  const registered=c.createdAt?new Date(c.createdAt).toLocaleDateString('fa-IR'):'—';
+  return `<article class="customer-card item">
+   <div class="customer-card-top"><span class="customer-avatar">${esc(initials)}</span><div class="customer-main"><b>${esc(c.name||'بدون نام')}</b><small>${esc(c.phone||'بدون شماره')}</small></div><button class="customer-delete" type="button" onclick="deleteCustomer('${c.id}')" aria-label="حذف مشتری">×</button></div>
+   <div class="customer-meta"><span>ثبت: ${registered}</span><span>${orders.length} سفارش</span></div>
+   <div class="customer-measure-preview">${keys.slice(0,4).map((k,i)=>`<span>${esc(k)}: <b>${esc(measures[i]||'—')}</b></span>`).join('')}</div>
+   <details class="customer-more"><summary>نمایش همه اندازه‌ها و جزئیات</summary>
+    <div class="customer-measure-grid">${keys.map((k,i)=>`<span>${esc(k)} <b>${esc(measures[i]||'—')}</b></span>`).join('')}</div>
+    <p>یخن: ${esc(c.collar||'—')} · آستین: ${esc(c.sleeve||'—')} · کیسه: ${esc(c.bag||'—')}</p>
+    ${c.details?`<p>${esc(c.details)}</p>`:''}
+   </details>
+   <div class="actions customer-actions"><button class="gold" onclick="newOrder('${c.id}')">＋ سفارش جدید</button><button onclick="editCustomer('${c.id}')">ویرایش</button></div>
+  </article>`;
+ }).join('')||'<p class="muted">هنوز مشتری ثبت نشده است.</p>';
+}
 function orderCard(o,done=false){let balance=Math.max(0,Number(o.price||0)-Number(o.paid||0));return `<article class="item"><b>${esc(o.customerName)}</b><small>سفارش ${o.orderNo||o.id} · وصول ${o.received}</small><p>متراژ: ${esc(o.meters)} | کل: ${Number(o.price).toLocaleString('fa-IR')} | پرداخت: ${Number(o.paid||0).toLocaleString('fa-IR')} | باقی: ${balance.toLocaleString('fa-IR')}</p><p>تحویل: ${esc(o.delivery||'تعیین نشده')} · وضعیت: ${done?'تکمیل‌شده':'در حال انجام'}</p><div class="actions"><button onclick="openReceiptChoices('${o.id}')">انتخاب نوع رسید</button>${!done?`<button onclick="addPayment('${o.id}')">ثبت پرداخت</button><button class="gold" onclick="completeOrder('${o.id}')">تکمیل شد</button>`:''}</div></article>`}
 function renderOrders(){let q=$('orderSearch').value.toLowerCase();$('orderList').innerHTML=db.orders.filter(o=>o.status!=='completed'&&(o.customerName+(o.orderNo||o.id)).toLowerCase().includes(q)).map(o=>orderCard(o)).join('')||'<p class="muted">سفارش جاری وجود ندارد.</p>'; $('completedList').innerHTML=db.orders.filter(o=>o.status==='completed').map(o=>orderCard(o,true)).join('')||'<p class="muted">هنوز سفارشی تکمیل نشده است.</p>';let balances={};db.orders.forEach(o=>{balances[o.customerId]=(balances[o.customerId]||0)+Math.max(0,Number(o.price)-Number(o.paid||0))});renderDebts();}
 
