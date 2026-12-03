@@ -169,7 +169,7 @@
       const syncedAt=Date.parse(localStorage.getItem(userDbSyncedKey(user.id))||'')||0;
       const localHasData=hasLocalData(local);
       const remoteIsNewer=remoteAt>localAt&&remoteAt>syncedAt;
-      if(!localHasData||remoteIsNewer){
+      if((!bound&&!localHasData)||remoteIsNewer){
         let restoreRemote=!localHasData;
         if(localHasData&&remoteIsNewer){
           restoreRemote=confirm('یک پشتیبان تازه‌تر روی سرور وجود دارد. برای بازیابی نسخه تازه‌تر «تأیید» و برای نگه‌داشتن اطلاعات همین دستگاه «لغو» را بزن.');
