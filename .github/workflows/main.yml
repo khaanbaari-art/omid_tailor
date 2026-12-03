@@ -16,7 +16,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
 
       - uses: actions/setup-java@v4
         with:
@@ -72,7 +72,7 @@ jobs:
       - name: Install Android SDK 36
         run: |
           yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses
-          $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-36"
+          $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-36" "build-tools;36.0.0"
 
       - name: Configure Google Login MainActivity
         run: |
@@ -177,11 +177,62 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y librsvg2-bin
           rsvg-convert -w 1024 -h 1024 www/icon.svg > assets/icon.png
-      - name: Generate app assets
-        run: npx capacitor-assets generate --android
+      - name: Generate and verify Khayyary launcher assets
+        run: |
+          mkdir -p assets
+          rsvg-convert -w 1024 -h 1024 www/icon.svg > assets/icon.png
+          python3 - <<'PY'
+          from PIL import Image
+          image = Image.open("assets/icon.png").convert("RGBA")
+          if image.size != (1024, 1024):
+              raise SystemExit(f"Launcher source must be 1024x1024, got {image.size}")
+          if image.getbbox() is None:
+              raise SystemExit("Launcher source image is empty")
+          PY
+          npx capacitor-assets generate --android
+          python3 - <<'PY'
+          from pathlib import Path
+          root = Path("android/app/src/main/res")
+          densities = ("mdpi", "hdpi", "xhdpi", "xxhdpi", "xxxhdpi")
+          for density in densities:
+              for name in ("ic_launcher.png", "ic_launcher_round.png"):
+                  path = root / f"mipmap-{density}-v4" / name
+                  if not path.is_file() or path.stat().st_size < 500:
+                      raise SystemExit(f"Missing or invalid Android launcher icon: {path}")
+          for name in ("ic_launcher.xml", "ic_launcher_round.xml"):
+              path = root / "mipmap-anydpi-v26" / name
+              if not path.is_file():
+                  raise SystemExit(f"Missing adaptive launcher icon: {path}")
+          print("All Android launcher icon densities and adaptive resources are present.")
+          PY
 
       - name: Sync Android
         run: npx cap sync android
+
+      - name: Bind launcher icon in Android manifest
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+          path = Path("android/app/src/main/AndroidManifest.xml")
+          ns = "{http://schemas.android.com/apk/res/android}"
+          root = ET.parse(path)
+          app = root.getroot().find("application")
+          if app is None:
+              raise SystemExit("Android manifest has no application element")
+          app.set(ns + "icon", "@mipmap/ic_launcher")
+          app.set(ns + "roundIcon", "@mipmap/ic_launcher_round")
+          app.set(ns + "label", "@string/app_name")
+          root.write(path, encoding="utf-8", xml_declaration=True)
+          strings = Path("android/app/src/main/res/values/strings.xml")
+          tree = ET.parse(strings)
+          resources = tree.getroot()
+          app_name = next((x for x in resources.findall("string") if x.get("name") == "app_name"), None)
+          if app_name is None:
+              app_name = ET.SubElement(resources, "string", {"name": "app_name"})
+          app_name.text = "خیاط‌یار"
+          tree.write(strings, encoding="utf-8", xml_declaration=True)
+          PY
 
       - name: Configure reliable Maven Central mirror
         run: |
@@ -201,6 +252,37 @@ jobs:
           cd android
           chmod +x gradlew
           ./gradlew --init-script ci-maven-mirror.init.gradle --no-daemon --max-workers=2 assembleDebug
+
+      - name: Verify launcher icon inside final APK
+        run: |
+          APK="android/app/build/outputs/apk/debug/app-debug.apk"
+          AAPT="$ANDROID_HOME/build-tools/36.0.0/aapt"
+          test -s "$APK"
+          "$AAPT" dump badging "$APK" | tee /tmp/khayyary-badging.txt
+          grep -q "application-icon-" /tmp/khayyary-badging.txt
+          grep -q "application: label=" /tmp/khayyary-badging.txt
+          python3 - <<'PY'
+          import zipfile
+          apk = "android/app/build/outputs/apk/debug/app-debug.apk"
+          with zipfile.ZipFile(apk) as archive:
+              names = set(archive.namelist())
+              required = [
+                  "res/mipmap-mdpi-v4/ic_launcher.png",
+                  "res/mipmap-hdpi-v4/ic_launcher.png",
+                  "res/mipmap-xhdpi-v4/ic_launcher.png",
+                  "res/mipmap-xxhdpi-v4/ic_launcher.png",
+                  "res/mipmap-xxxhdpi-v4/ic_launcher.png",
+                  "res/mipmap-anydpi-v26/ic_launcher.xml",
+                  "res/mipmap-anydpi-v26/ic_launcher_round.xml",
+              ]
+              missing = [name for name in required if name not in names]
+              if missing:
+                  raise SystemExit("APK is missing launcher resources: " + ", ".join(missing))
+              for name in required[:5]:
+                  if len(archive.read(name)) < 500:
+                      raise SystemExit("APK launcher image is empty: " + name)
+          print("PASS: final APK contains launcher PNGs and adaptive icon resources.")
+          PY
 
       - name: Get Android SHA-1
         run: |
