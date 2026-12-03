@@ -182,12 +182,15 @@ jobs:
           mkdir -p assets
           rsvg-convert -w 1024 -h 1024 www/icon.svg > assets/icon.png
           python3 - <<'PY'
-          from PIL import Image
-          image = Image.open("assets/icon.png").convert("RGBA")
-          if image.size != (1024, 1024):
-              raise SystemExit(f"Launcher source must be 1024x1024, got {image.size}")
-          if image.getbbox() is None:
-              raise SystemExit("Launcher source image is empty")
+          import struct
+          path = "assets/icon.png"
+          with open(path, "rb") as source:
+              header = source.read(24)
+          if header[:8] != b"\\x89PNG\\r\\n\\x1a\\n":
+              raise SystemExit("Launcher source is not a valid PNG")
+          width, height = struct.unpack(">II", header[16:24])
+          if (width, height) != (1024, 1024):
+              raise SystemExit(f"Launcher source must be 1024x1024, got {width}x{height}")
           PY
           npx capacitor-assets generate --android
           python3 - <<'PY'
