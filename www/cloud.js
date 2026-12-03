@@ -307,7 +307,91 @@
   }
   function renewLogin(){
     authMode='login';
-    function setAuthMode(mode){
+    setAuthMode('login');
+    gate(true,false);
+    say('برای تمدید اشتراک، با همان حساب قبلی وارد شو.',false);
+  }
+  async function loadLicenses(){
+    if(!window.KHAYYARY_ADMIN)throw new Error('فقط مدیر برنامه دسترسی دارد.');
+    const {data,error}=await client.rpc('omid_admin_list_licenses');if(error)throw error;return data||[];
+  }
+  async function deleteUser(userId){
+    if(!window.KHAYYARY_ADMIN)throw new Error('فقط مدیر برنامه دسترسی دارد.');
+    if(!userId)throw new Error('شناسه کاربر معتبر نیست.');
+    const {data,error}=await client.rpc('omid_admin_delete_user',{p_user_id:userId});
+    if(error)throw error;
+    return data===true;
+  }
+  async function createActivationCode(days){
+    if(!window.KHAYYARY_ADMIN)throw new Error('فقط مدیر برنامه دسترسی دارد.');
+    const {data,error}=await client.rpc('omid_admin_create_code',{p_days:Number(days)});if(error)throw error;return data;
+  }
+  async function savePreferences(fields,models){
+    if(!user)throw new Error('ابتدا وارد حساب شو.');
+    profile={...profile,measurement_fields:fields,model_options:models};
+    localStorage.setItem(profileKey(user.id),JSON.stringify(profile));
+    try{
+      const {error}=await client.from('omid_profiles').update({shop_name:profile.shop_name||'',logo_data:profile.logo_data??null,measurement_fields:fields,model_options:models}).eq('user_id',user.id);
+      if(error)throw error;
+      localStorage.removeItem(profilePendingKey(user.id));
+    }catch(e){
+      if(!isNetworkError(e))throw e;
+      localStorage.setItem(profilePendingKey(user.id),'1');
+    }
+  }
+  window.omidCloud={
+    savePreferences,loadLicenses,deleteUser,createActivationCode,
+    queueSave(){if(!user)return;localStorage.setItem('omidBoundUser',user.id);try{localStorage.setItem(userDbUpdatedKey(user.id),new Date().toISOString())}catch{}clearTimeout(timer);timer=setTimeout(syncBackup,1300)},
+    renewLogin,
+    backupNow:syncBackup,restoreNow,redeemCode,signOut,
+    getProfile:()=>profile,saveProfile
+  };
+  window.changeAccountPassword=async()=>{
+    const password=$('newAccountPassword')?.value||'',confirmPassword=$('confirmAccountPassword')?.value||'';
+    const status=$('profileStatus');
+    if(password.length<6){if(status)status.textContent='رمز جدید باید حداقل ۶ نویسه باشد.';return}
+    if(password!==confirmPassword){if(status)status.textContent='تکرار رمز عبور با رمز جدید برابر نیست.';return}
+    const {error}=await client.auth.updateUser({password});
+    if(error){if(status)status.textContent='تغییر رمز انجام نشد: '+error.message;return}
+    $('newAccountPassword').value='';$('confirmAccountPassword').value='';
+    if(status)status.textContent='رمز عبور حساب با موفقیت تغییر کرد.';
+  };
+  window.saveShopProfile=async()=>{try{await saveProfile()}catch(e){if($('profileStatus'))$('profileStatus').textContent=e.message}};
+  window.sendSupportMessage=async()=>{
+    const subject=($('supportSubject')?.value||'درخواست پشتیبانی خیاط‌یار').trim();
+    const message=($('supportMessage')?.value||'').trim();
+    if(!subject||!message){if($('supportStatus'))$('supportStatus').textContent='موضوع و متن پیام را وارد کن.';return}
+    if(!user){if($('supportStatus'))$('supportStatus').textContent='ابتدا وارد حساب شو.';return}
+    const {error}=await client.from('omid_support_messages').insert({user_id:user.id,shop_name:profile?.shop_name||'',subject,message});
+    if(error){if($('supportStatus'))$('supportStatus').textContent='ارسال پیام انجام نشد: '+error.message;return}
+    $('supportSubject').value='';$('supportMessage').value='';
+    if($('supportStatus'))$('supportStatus').textContent='پیام تو با موفقیت برای سازنده ارسال شد.';
+  };
+  window.loadSupportMessages=async()=>{
+    if(!user||!window.KHAYYARY_ADMIN)return [];
+    const {data,error}=await client.from('omid_support_messages').select('id,user_id,shop_name,subject,message,status,created_at').order('created_at',{ascending:false}).limit(100);
+    if(error)throw error;return data||[];
+  };
+  window.updateSupportMessage=async(id,status)=>{
+    if(!user||!window.KHAYYARY_ADMIN)return;
+    const {error}=await client.from('omid_support_messages').update({status}).eq('id',id);
+    if(error)throw error;return true;
+  };
+  window.addEventListener('online',()=>{
+    if(!user)return;
+    activeLoadUserId=null;
+    loadAccount().catch(e=>{activeLoadUserId=null;cloudSay('همگام‌سازی پس از اتصال ناموفق بود: '+(e.message||'خطا'))});
+  });
+  setInterval(()=>{
+    if(!user||localStorage.getItem('khayyaryExpiredUser')===user.id)return;
+    try{
+      const cached=JSON.parse(localStorage.getItem(licenseKey(user.id))||'null');
+      const expiry=Date.parse(cached?.expires_at||'');
+      if(cached?.user_id===user.id&&cached.plan!=='admin'&&Number.isFinite(expiry)&&expiry<=Date.now())expireAccount();
+    }catch{}
+  },60000);
+  if($('authForm'))$('authForm').addEventListener('submit',submitAuth);
+  function setAuthMode(mode){
     authMode=mode==='signup'?'signup':'login';
     if($('authSubmit'))$('authSubmit').textContent=authMode==='login'?'ورود به حساب':'ساخت حساب و ورود';
     if($('authLoginChoice'))$('authLoginChoice').classList.toggle('active',authMode==='login');
