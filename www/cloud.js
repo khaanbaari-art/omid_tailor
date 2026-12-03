@@ -155,7 +155,6 @@
     }catch(e){
       if(!isNetworkError(e))throw e;
       localStorage.setItem('omidBoundUser',user.id);
-      localStorage.setItem(userDbKey(user.id),JSON.stringify(localData()));
       cloudSay('برنامه در حالت آفلاین است؛ اطلاعات روی همین دستگاه ذخیره می‌شود.');
       gate(false);
       if(window.render)window.render();
@@ -177,7 +176,6 @@
         if(restoreRemote){
           const restored=await unpackBackup(data.payload);
           localStorage.setItem('omidDB',JSON.stringify(restored));
-          localStorage.setItem(userDbKey(user.id),JSON.stringify(restored));
           localStorage.setItem(userDbUpdatedKey(user.id),data.updated_at||new Date().toISOString());
           localStorage.setItem(userDbSyncedKey(user.id),data.updated_at||new Date().toISOString());
           localStorage.setItem('omidBoundUser',user.id);
@@ -186,11 +184,9 @@
         localStorage.setItem(userDbUpdatedKey(user.id),new Date().toISOString());
       }
       localStorage.setItem('omidBoundUser',user.id);
-      localStorage.setItem(userDbKey(user.id),JSON.stringify(localData()));
       await syncBackup();
     }else{
       localStorage.setItem('omidBoundUser',user.id);
-      localStorage.setItem(userDbKey(user.id),JSON.stringify(localData()));
       await syncBackup();
     }
     gate(false);
@@ -276,7 +272,7 @@
     if(!confirm('اطلاعات فعلی این دستگاه با پشتیبان سرور جایگزین شود؟'))return;
     const {data,error}=await client.from('omid_backups').select('payload').eq('user_id',user.id).maybeSingle();
     if(error||!data?.payload){cloudSay('پشتیبان قابل بازیابی پیدا نشد.');return}
-    const restored=await unpackBackup(data.payload);localStorage.setItem('omidDB',JSON.stringify(restored));localStorage.setItem(userDbKey(user.id),JSON.stringify(restored));localStorage.setItem(userDbUpdatedKey(user.id),new Date().toISOString());localStorage.setItem(userDbSyncedKey(user.id),new Date().toISOString());localStorage.setItem('omidBoundUser',user.id);location.reload();
+    const restored=await unpackBackup(data.payload);localStorage.setItem('omidDB',JSON.stringify(restored));localStorage.setItem(userDbUpdatedKey(user.id),new Date().toISOString());localStorage.setItem(userDbSyncedKey(user.id),new Date().toISOString());localStorage.setItem('omidBoundUser',user.id);location.reload();
   }
   async function signOut(){
     if(user){
@@ -316,7 +312,7 @@
   }
   window.omidCloud={
     savePreferences,loadLicenses,createActivationCode,
-    queueSave(){if(!user)return;localStorage.setItem('omidBoundUser',user.id);try{localStorage.setItem(userDbKey(user.id),JSON.stringify(localData()));localStorage.setItem(userDbUpdatedKey(user.id),new Date().toISOString())}catch{}clearTimeout(timer);timer=setTimeout(syncBackup,1300)},
+    queueSave(){if(!user)return;localStorage.setItem('omidBoundUser',user.id);try{localStorage.setItem(userDbUpdatedKey(user.id),new Date().toISOString())}catch{}clearTimeout(timer);timer=setTimeout(syncBackup,1300)},
     renewLogin,
     backupNow:syncBackup,restoreNow,redeemCode,signOut,
     getProfile:()=>profile,saveProfile
