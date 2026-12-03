@@ -175,20 +175,28 @@ jobs:
       - name: Generate and verify Khayyary launcher assets
         run: |
           sudo apt-get update
-          sudo apt-get install -y librsvg2-bin
+          sudo apt-get install -y python3-pil
           mkdir -p assets
-          rsvg-convert -w 1024 -h 1024 www/icon.svg -o assets/icon.png
           python3 - <<'PY'
-          import struct
+          import base64, re, struct
+          from io import BytesIO
           from pathlib import Path
-          path = Path("assets/icon.png")
-          data = path.read_bytes()
-          if len(data) < 1000 or data[:8] != bytes.fromhex("89504e470d0a1a0a"):
-              raise SystemExit("Launcher logo conversion did not produce a valid PNG")
-          width, height = struct.unpack(">II", data[16:24])
-          if (width, height) != (1024, 1024):
-              raise SystemExit(f"Launcher logo must be 1024x1024, got {width}x{height}")
-          print("Original Khayyary logo converted successfully to 1024x1024 PNG.")
+          from PIL import Image
+
+          svg = Path("www/icon.svg").read_text()
+          match = re.search(r'data:image/jpeg;base64,([A-Za-z0-9+/=]+)', svg)
+          if not match:
+              raise SystemExit("Embedded Khayyary JPEG logo was not found in www/icon.svg")
+          raw = base64.b64decode(match.group(1), validate=True)
+          with Image.open(BytesIO(raw)) as source:
+              source.load()
+              if source.size != (1024, 1024):
+                  raise SystemExit(f"Source logo has unexpected dimensions: {source.size}")
+              source.convert("RGB").save("assets/icon.png", format="PNG", optimize=True)
+          png = Path("assets/icon.png").read_bytes()
+          if len(png) < 10000 or png[:8] != bytes.fromhex("89504e470d0a1a0a"):
+              raise SystemExit(f"Converted launcher source is invalid or unexpectedly small: {len(png)} bytes")
+          print(f"Original Khayyary logo decoded into PNG ({len(png)} bytes).")
           PY
           npx capacitor-assets generate --android
           python3 - <<'PY'
@@ -197,13 +205,13 @@ jobs:
           for density in ("mdpi", "hdpi", "xhdpi", "xxhdpi", "xxxhdpi"):
               for name in ("ic_launcher.png", "ic_launcher_round.png"):
                   path = root / f"mipmap-{density}" / name
-                  if not path.is_file() or path.stat().st_size < 500:
-                      raise SystemExit(f"Missing or invalid Android launcher icon: {path}")
+                  if not path.is_file() or path.stat().st_size < 1000:
+                      raise SystemExit(f"Missing or invalid Android launcher icon: {path} ({path.stat().st_size if path.exists() else 0} bytes)")
           for name in ("ic_launcher.xml", "ic_launcher_round.xml"):
               path = root / "mipmap-anydpi-v26" / name
               if not path.is_file():
                   raise SystemExit(f"Missing adaptive launcher icon: {path}")
-          print("All Android launcher icon resources are present.")
+          print("Verified all Android launcher icon files.")
           PY
 
       - name: Sync Android
