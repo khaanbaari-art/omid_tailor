@@ -16,25 +16,80 @@
     if($('authForm')) $('authForm').hidden=license;
     if($('authModeToggle')) $('authModeToggle').hidden=license;
   };
-  const localData = () => { try{return JSON.parse(localStorage.getItem('omidDB')||'{}')}catch{return {}} };
-  const hasLocalData = d => (d.customers||[]).length+(d.orders||[]).length+(d.expenses||[]).length>0;
+  const emptyDb = () => ({customers:[],orders:[],expenses:[],debtEntries:[],fabricItems:[],fabricPurchases:[],fabricSales:[],nextOrderNumber:1,settings:{}});
+  const localData = () => { try{return JSON.parse(localStorage.getItem('omidDB')||'{}')}catch{return emptyDb()} };
+  const userDbKey = id => 'khayyaryDB:'+id;
+  const licenseKey = id => 'khayyaryLicense:'+id;
+  const profileKey = id => 'khayyaryProfile:'+id;
+  const hasLocalData = d => ['customers','orders','expenses','debtEntries','fabricItems','fabricPurchases','fabricSales'].some(k=>Array.isArray(d?.[k])&&d[k].length>0);
+  const isNetworkError = e => navigator.onLine===false || /failed to fetch|network|timeout|load failed|connection|fetch/i.test(String(e?.message||e||''));
+  function applyProfile(){
+    const shop=$('shopNameInput'); if(shop)shop.value=profile?.shop_name||'';
+    const logo=profile?.logo_data||'';
+    if(profile?.shop_name)localStorage.setItem('khayyaryShopName',profile.shop_name);else localStorage.removeItem('khayyaryShopName');
+    if(logo)localStorage.setItem('khayyaryLogoData',logo);else localStorage.removeItem('khayyaryLogoData');
+    if(logo){if($('shopLogoPreview'))$('shopLogoPreview').src=logo;if($('shopLogoSettingPreview'))$('shopLogoSettingPreview').src=logo}
+    if($('shopHeading'))$('shopHeading').textContent=profile?.shop_name||'خیاط‌یار';
+    if($('heroShopName'))$('heroShopName').textContent=profile?.shop_name||'مدیریت هوشمند خیاطی';
+    if($('shopLogoPreview'))$('shopLogoPreview').hidden=!logo;
+    if(Array.isArray(profile?.measurement_fields)) window.applyCloudMeasurements?.(profile.measurement_fields,profile.model_options||{});
+  }
+  function restoreCachedProfile(){
+    try{profile=JSON.parse(localStorage.getItem(profileKey(user.id))||'{}')||{}}
+    catch{profile={}}
+    applyProfile();
+  }
   async function getProfile(){
     const {data,error}=await client.from('omid_profiles').select('*').eq('user_id',user.id).maybeSingle();
-    if(error) throw error; profile=data||{};
-    const shop=$('shopNameInput'); if(shop)shop.value=profile.shop_name||'';
-    const logo=profile.logo_data||''; localStorage.setItem('khayyaryShopName',profile.shop_name||''); if(logo)localStorage.setItem('khayyaryLogoData',logo); else localStorage.removeItem('khayyaryLogoData');
-    if(logo){if($('shopLogoPreview'))$('shopLogoPreview').src=logo;if($('shopLogoSettingPreview'))$('shopLogoSettingPreview').src=logo}
-    if($('shopHeading'))$('shopHeading').textContent=profile.shop_name||'خیاط‌یار';
-    if($('heroShopName'))$('heroShopName').textContent=profile.shop_name||'مدیریت هوشمند خیاطی';
-    if($('shopLogoPreview'))$('shopLogoPreview').hidden=!logo;
-    if(Array.isArray(profile.measurement_fields)) window.applyCloudMeasurements?.(profile.measurement_fields,profile.model_options||{});
+    if(error) throw error;
+    profile=data||{};
+    localStorage.setItem(profileKey(user.id),JSON.stringify(profile));
+    applyProfile();
+  }
+  async function expireAccount(){
+    if(!user)return false;
+    const expiredId=user.id;
+    try{localStorage.setItem(userDbKey(expiredId),JSON.stringify(localData()))}catch{}
+    localStorage.setItem('khayyaryExpiredUser',expiredId);
+    try{await client.auth.signOut({scope:'local'})}catch{}
+    user=null;
+    gate(true,true);
+    say('اشتراک شما پایان یافته است. برای خرید یا تمدید، از گزینه‌های زیر استفاده کن.',true);
+    return false;
   }
   async function checkLicense(){
-    const {data,error}=await client.rpc('omid_my_license');
-    if(error) throw error;
-    window.KHAYYARY_ADMIN=data?.plan==='admin';if($('adminSettingsTile'))$('adminSettingsTile').hidden=!window.KHAYYARY_ADMIN;
-    if(data?.active) return true;
-    gate(true,true); say('دوره آزمایشی پایان یافته است. برای ادامه کد فعال‌سازی وارد کن.',true); return false;
+    const key=licenseKey(user.id);
+    let data=null;
+    try{
+      const result=await client.rpc('omid_my_license');
+      if(result.error)throw result.error;
+      data=result.data||{};
+      localStorage.setItem(key,JSON.stringify({user_id:user.id,plan:data.plan||'trial',expires_at:data.expires_at||null,active:!!data.active,checked_at:new Date().toISOString()}));
+    }catch(e){
+      const cached=(()=>{try{return JSON.parse(localStorage.getItem(key)||'null')}catch{return null}})();
+      const expiry=Date.parse(cached?.expires_at||'');
+      const valid=cached?.user_id===user.id && (cached.plan==='admin' || (cached.active===true && Number.isFinite(expiry) && expiry>Date.now()));
+      if(isNetworkError(e)&&valid){
+        window.KHAYYARY_ADMIN=cached.plan==='admin';
+        if($('adminSettingsTile'))$('adminSettingsTile').hidden=!window.KHAYYARY_ADMIN;
+        return true;
+      }
+      if(isNetworkError(e)&&cached?.user_id===user.id&&Number.isFinite(expiry)&&expiry<=Date.now()){
+        if(localStorage.getItem('khayyaryExpiredUser')===user.id){gate(true,true);say('اشتراک شما پایان یافته است. برای تمدید، ابتدا وارد حساب شو.',true);return false}
+        return expireAccount();
+      }
+      throw e;
+    }
+    window.KHAYYARY_ADMIN=data.plan==='admin';
+    if($('adminSettingsTile'))$('adminSettingsTile').hidden=!window.KHAYYARY_ADMIN;
+    if(data.active){
+      if(localStorage.getItem('khayyaryExpiredUser')===user.id)localStorage.removeItem('khayyaryExpiredUser');
+      return true;
+    }
+    if(localStorage.getItem('khayyaryExpiredUser')===user.id){
+      gate(true,true);say('اشتراک شما پایان یافته است. کد تمدید را وارد کن یا با سازنده تماس بگیر.',true);return false;
+    }
+    return expireAccount();
   }
   async function packBackup(data){
     const json=JSON.stringify(data);
@@ -68,40 +123,76 @@
   async function loadAccount(){
     if(!user)return;
     if(!await checkLicense())return;
-    await getProfile();
-    const bound=localStorage.getItem('omidBoundUser');
-    if(bound && bound!==user.id){
-      localStorage.setItem('omidDB',JSON.stringify({customers:[],orders:[],expenses:[],nextOrderNumber:1,settings:{}}));
+    try{await getProfile()}catch(e){
+      if(!isNetworkError(e))throw e;
+      restoreCachedProfile();
     }
-    const {data,error}=await client.from('omid_backups').select('payload,updated_at').eq('user_id',user.id).maybeSingle();
-    if(error)throw error;
+    let bound=localStorage.getItem('omidBoundUser');
+    if(bound && bound!==user.id){
+      try{localStorage.setItem(userDbKey(bound),JSON.stringify(localData()))}catch{}
+      localStorage.setItem('omidDB',JSON.stringify(emptyDb()));
+      localStorage.removeItem('omidBoundUser');
+      bound=null;
+    }
+    if(!bound){
+      const cachedDb=localStorage.getItem(userDbKey(user.id));
+      if(cachedDb){
+        try{localStorage.setItem('omidDB',JSON.stringify(JSON.parse(cachedDb)))}catch{localStorage.setItem('omidDB',JSON.stringify(emptyDb()))}
+        localStorage.setItem('omidBoundUser',user.id);
+        bound=user.id;
+      }
+    }
+    let backupResult;
+    try{
+      backupResult=await client.from('omid_backups').select('payload,updated_at').eq('user_id',user.id).maybeSingle();
+      if(backupResult.error)throw backupResult.error;
+    }catch(e){
+      if(!isNetworkError(e))throw e;
+      localStorage.setItem('omidBoundUser',user.id);
+      localStorage.setItem(userDbKey(user.id),JSON.stringify(localData()));
+      cloudSay('برنامه در حالت آفلاین است؛ اطلاعات روی همین دستگاه ذخیره می‌شود.');
+      gate(false);
+      if(window.render)window.render();
+      return;
+    }
+    const data=backupResult.data;
     if(data?.payload){
       const local=localData();
       if(!hasLocalData(local)){
-        localStorage.setItem('omidDB',JSON.stringify(await unpackBackup(data.payload)));
+        const restored=await unpackBackup(data.payload);
+        localStorage.setItem('omidDB',JSON.stringify(restored));
+        localStorage.setItem(userDbKey(user.id),JSON.stringify(restored));
         localStorage.setItem('omidBoundUser',user.id);
-        location.reload(); return;
+        location.reload();return;
       }
       if(!bound && hasLocalData(local) && data.updated_at){
         const restoreRemote=confirm('یک پشتیبان سروری برای این حساب وجود دارد. برای بازیابی اطلاعات سرور «تأیید» و برای نگه‌داشتن اطلاعات همین دستگاه «لغو» را بزن.');
         if(restoreRemote){
-          localStorage.setItem('omidDB',JSON.stringify(await unpackBackup(data.payload)));
+          const restored=await unpackBackup(data.payload);
+          localStorage.setItem('omidDB',JSON.stringify(restored));
+          localStorage.setItem(userDbKey(user.id),JSON.stringify(restored));
           localStorage.setItem('omidBoundUser',user.id);
-          location.reload(); return;
+          location.reload();return;
         }
       }
       localStorage.setItem('omidBoundUser',user.id);
-      if(!bound) await syncBackup();
-    } else {
+      localStorage.setItem(userDbKey(user.id),JSON.stringify(localData()));
+      if(!bound)await syncBackup();
+    }else{
       localStorage.setItem('omidBoundUser',user.id);
+      localStorage.setItem(userDbKey(user.id),JSON.stringify(localData()));
       await syncBackup();
     }
     gate(false);
-    if(window.render) window.render();
+    if(window.render)window.render();
   }
   async function onSession(session){
     user=session?.user||null;
-    if(!user){activeLoadUserId=null;gate(true);return}
+    if(!user){
+      activeLoadUserId=null;
+      gate(true,!!localStorage.getItem('khayyaryExpiredUser'));
+      return;
+    }
     if(activeLoadUserId===user.id)return;
     activeLoadUserId=user.id;
     try{await loadAccount()}catch(e){activeLoadUserId=null;gate(true);say('خطا در اتصال حساب: '+(e.message||'دوباره تلاش کن'),true)}
@@ -156,17 +247,19 @@
     const update={user_id:user.id,shop_name:shop,logo_data:logo};
     const {error}=await client.from('omid_profiles').upsert({user_id:user.id,shop_name:shop,logo_data:logo},{onConflict:'user_id'});
     if(error)throw error;
-    profile={...profile,...update}; localStorage.setItem('khayyaryShopName',shop); if(logo)localStorage.setItem('khayyaryLogoData',logo); else localStorage.removeItem('khayyaryLogoData');
+    profile={...profile,...update}; localStorage.setItem(profileKey(user.id),JSON.stringify(profile)); localStorage.setItem('khayyaryShopName',shop); if(logo)localStorage.setItem('khayyaryLogoData',logo); else localStorage.removeItem('khayyaryLogoData');
     if($('shopHeading'))$('shopHeading').textContent=shop;
     if($('heroShopName'))$('heroShopName').textContent=shop;
     if(logo){$('shopLogoPreview').src=logo;$('shopLogoPreview').hidden=false;$('shopLogoSettingPreview').src=logo}
     $('profileStatus').textContent='نام و لوگوی خیاطی ذخیره شد.';
   }
   async function redeemCode(){
+    if(!user){say('برای فعال‌سازی، ابتدا با حساب قبلی وارد شو.',true);renewLogin();return}
     const code=$('activationCode')?.value.trim();if(!code){say('کد فعال‌سازی را وارد کن.',true);return}
     const {data,error}=await client.rpc('omid_redeem_code',{p_code:code});
-    if(error){say('کد فعال‌سازی معتبر نیست یا قبلاً استفاده شده است.',true);return}
-    say('اشتراک فعال شد.');await loadAccount();
+    if(error||!data?.active){say('کد فعال‌سازی معتبر نیست یا قبلاً استفاده شده است.',true);return}
+    localStorage.removeItem('khayyaryExpiredUser');
+    say('اشتراک فعال شد.');activeLoadUserId=null;await loadAccount();
   }
   async function restoreNow(){
     if(!user)return;
@@ -176,10 +269,25 @@
     localStorage.setItem('omidDB',JSON.stringify(await unpackBackup(data.payload)));localStorage.setItem('omidBoundUser',user.id);location.reload();
   }
   async function signOut(){
-    if(user){const saved=await syncBackup();if(!saved){alert('پشتیبان سرور ذخیره نشد؛ برای جلوگیری از گم‌شدن اطلاعات، از حساب خارج نشدی. اتصال اینترنت را بررسی کن و دوباره تلاش کن.');return}}
-    await client.auth.signOut();localStorage.removeItem('omidBoundUser'); localStorage.removeItem('khayyaryShopName'); localStorage.removeItem('khayyaryLogoData');
-    localStorage.setItem('omidDB',JSON.stringify({customers:[],orders:[],expenses:[],nextOrderNumber:1,settings:{}}));
+    if(user){
+      try{localStorage.setItem(userDbKey(user.id),JSON.stringify(localData()))}catch{}
+      if(navigator.onLine)await syncBackup();
+    }
+    try{await client.auth.signOut({scope:'local'})}catch{}
+    localStorage.removeItem('omidBoundUser');
+    localStorage.removeItem('khayyaryShopName');
+    localStorage.removeItem('khayyaryLogoData');
+    localStorage.removeItem('khayyaryExpiredUser');
+    localStorage.setItem('omidDB',JSON.stringify(emptyDb()));
     gate(true);location.reload();
+  }
+  function renewLogin(){
+    authMode='login';
+    if($('authModeToggle'))$('authModeToggle').textContent='ساخت حساب رایگان';
+    if($('authSubmit'))$('authSubmit').textContent='ورود به حساب';
+    if($('loginNameWrap'))$('loginNameWrap').hidden=true;
+    gate(true,false);
+    say('برای تمدید اشتراک، با همان حساب قبلی وارد شو.',false);
   }
   async function loadLicenses(){
     if(!window.KHAYYARY_ADMIN)throw new Error('فقط مدیر برنامه دسترسی دارد.');
@@ -194,10 +302,12 @@
     const {error}=await client.from('omid_profiles').update({measurement_fields:fields,model_options:models}).eq('user_id',user.id);
     if(error)throw error;
     profile={...profile,measurement_fields:fields,model_options:models};
+    localStorage.setItem(profileKey(user.id),JSON.stringify(profile));
   }
   window.omidCloud={
     savePreferences,loadLicenses,createActivationCode,
-    queueSave(){if(!user)return;localStorage.setItem('omidBoundUser',user.id);clearTimeout(timer);timer=setTimeout(syncBackup,1300)},
+    queueSave(){if(!user)return;localStorage.setItem('omidBoundUser',user.id);try{localStorage.setItem(userDbKey(user.id),JSON.stringify(localData()))}catch{}clearTimeout(timer);timer=setTimeout(syncBackup,1300)},
+    renewLogin,
     backupNow:syncBackup,restoreNow,redeemCode,signOut,
     getProfile:()=>profile,saveProfile
   };
