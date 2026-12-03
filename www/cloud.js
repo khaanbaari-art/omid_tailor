@@ -72,6 +72,7 @@
       if(isNetworkError(e)&&valid){
         window.KHAYYARY_ADMIN=cached.plan==='admin';
         if($('adminSettingsTile'))$('adminSettingsTile').hidden=!window.KHAYYARY_ADMIN;
+        if(localStorage.getItem('khayyaryExpiredUser'))localStorage.removeItem('khayyaryExpiredUser');
         return true;
       }
       if(isNetworkError(e)&&cached?.user_id===user.id&&Number.isFinite(expiry)&&expiry<=Date.now()){
@@ -83,7 +84,7 @@
     window.KHAYYARY_ADMIN=data.plan==='admin';
     if($('adminSettingsTile'))$('adminSettingsTile').hidden=!window.KHAYYARY_ADMIN;
     if(data.active){
-      if(localStorage.getItem('khayyaryExpiredUser')===user.id)localStorage.removeItem('khayyaryExpiredUser');
+      if(localStorage.getItem('khayyaryExpiredUser'))localStorage.removeItem('khayyaryExpiredUser');
       return true;
     }
     if(localStorage.getItem('khayyaryExpiredUser')===user.id){
