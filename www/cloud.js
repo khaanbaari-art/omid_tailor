@@ -402,7 +402,7 @@
     if($('authEmail')){
       $('authEmail').type='text';
       $('authEmail').inputMode='text';
-      $('authEmail').autocomplete='username';
+      $('authEmail').autocomplete='off';
       $('authEmail').placeholder='نام کاربری یا شماره تلفن';
     }
     if($('authIdentifierLabel'))$('authIdentifierLabel').childNodes[0].textContent='نام کاربری یا شماره تلفن';
