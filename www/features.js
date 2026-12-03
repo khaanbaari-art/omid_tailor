@@ -125,7 +125,7 @@
   const host=$('adminLicenseList');if(!host)return;
   const q=($('adminUserSearch')?.value||'').trim().toLocaleLowerCase();
   const rows=adminUserRows.filter(x=>[x.phone,x.login_id,x.shop_name,x.email].join(' ').toLocaleLowerCase().includes(q));
-  host.innerHTML=rows.map(x=>'<article class="item admin-user-card"><b>'+escValue(x.shop_name||'خیاطی بدون نام')+'</b><small class="ltr">'+escValue(x.phone||x.login_id||'بدون شماره')+'</small><p>اشتراک: '+escValue(x.plan)+' · پایان: '+(x.expires_at?new Date(x.expires_at).toLocaleDateString('fa-IR'):'بدون انقضا')+' · وضعیت: '+(x.active?'فعال':'منقضی')+'</p><button type="button" class="danger" onclick="deleteAdminUser(\\''+escValue(x.user_id)+'\\')">حذف کاربر</button></article>').join('')||'<p class="muted">کاربری با این مشخصات پیدا نشد.</p>';
+  host.innerHTML=rows.map(x=>`<article class="item admin-user-card"><b>${escValue(x.shop_name||'خیاطی بدون نام')}</b><small class="ltr">${escValue(x.phone||x.login_id||'بدون شماره')}</small><p>اشتراک: ${escValue(x.plan)} · پایان: ${(x.expires_at?new Date(x.expires_at).toLocaleDateString('fa-IR'):'بدون انقضا')} · وضعیت: ${(x.active?'فعال':'منقضی')}</p><button type="button" class="danger" onclick="deleteAdminUser('${escValue(x.user_id)}')">حذف کاربر</button></article>`).join('')||'<p class="muted">کاربری با این مشخصات پیدا نشد.</p>';
  }
  window.loadAdminLicenses=async function(){
   const host=$('adminLicenseList');if(!host)return;if(!window.KHAYYARY_ADMIN){host.textContent='دسترسی مدیر لازم است.';return}
