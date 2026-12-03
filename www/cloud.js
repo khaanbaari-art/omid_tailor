@@ -23,6 +23,7 @@
   const userDbSyncedKey = id => 'khayyaryDBSyncedAt:'+id;
   const licenseKey = id => 'khayyaryLicense:'+id;
   const profileKey = id => 'khayyaryProfile:'+id;
+  const profilePendingKey = id => 'khayyaryProfilePending:'+id;
   const hasLocalData = d => ['customers','orders','expenses','debtEntries','fabricItems','fabricPurchases','fabricSales'].some(k=>Array.isArray(d?.[k])&&d[k].length>0);
   const isNetworkError = e => navigator.onLine===false || /failed to fetch|network|timeout|load failed|connection|fetch/i.test(String(e?.message||e||''));
   function applyProfile(){
@@ -42,6 +43,17 @@
     applyProfile();
   }
   async function getProfile(){
+    if(localStorage.getItem(profilePendingKey(user.id))==='1'){
+      const cached=(()=>{try{return JSON.parse(localStorage.getItem(profileKey(user.id))||'{}')||{}}catch{return {}}})();
+      const {error:pendingError}=await client.from('omid_profiles').update({
+        shop_name:cached.shop_name||'',
+        logo_data:cached.logo_data??null,
+        measurement_fields:cached.measurement_fields||[],
+        model_options:cached.model_options||{}
+      }).eq('user_id',user.id);
+      if(pendingError)throw pendingError;
+      localStorage.removeItem(profilePendingKey(user.id));
+    }
     const {data,error}=await client.from('omid_profiles').select('*').eq('user_id',user.id).maybeSingle();
     if(error) throw error;
     profile=data||{};
@@ -251,13 +263,22 @@
       });
     }
     const update={user_id:user.id,shop_name:shop,logo_data:logo};
-    const {error}=await client.from('omid_profiles').upsert({user_id:user.id,shop_name:shop,logo_data:logo},{onConflict:'user_id'});
-    if(error)throw error;
-    profile={...profile,...update}; localStorage.setItem(profileKey(user.id),JSON.stringify(profile)); localStorage.setItem('khayyaryShopName',shop); if(logo)localStorage.setItem('khayyaryLogoData',logo); else localStorage.removeItem('khayyaryLogoData');
+    profile={...profile,...update};
+    localStorage.setItem(profileKey(user.id),JSON.stringify(profile));
+    localStorage.setItem('khayyaryShopName',shop);
+    if(logo)localStorage.setItem('khayyaryLogoData',logo);else localStorage.removeItem('khayyaryLogoData');
+    try{
+      const {error}=await client.from('omid_profiles').upsert({user_id:user.id,shop_name:shop,logo_data:logo},{onConflict:'user_id'});
+      if(error)throw error;
+      localStorage.removeItem(profilePendingKey(user.id));
+    }catch(e){
+      if(!isNetworkError(e))throw e;
+      localStorage.setItem(profilePendingKey(user.id),'1');
+    }
     if($('shopHeading'))$('shopHeading').textContent=shop;
     if($('heroShopName'))$('heroShopName').textContent=shop;
     if(logo){$('shopLogoPreview').src=logo;$('shopLogoPreview').hidden=false;$('shopLogoSettingPreview').src=logo}
-    $('profileStatus').textContent='نام و لوگوی خیاطی ذخیره شد.';
+    $('profileStatus').textContent=localStorage.getItem(profilePendingKey(user.id))==='1'?'نام و لوگو روی دستگاه ذخیره شد و پس از اتصال اینترنت همگام می‌شود.':'نام و لوگوی خیاطی ذخیره شد.';
   }
   async function redeemCode(){
     if(!user){say('برای فعال‌سازی، ابتدا با حساب قبلی وارد شو.',true);renewLogin();return}
@@ -305,10 +326,16 @@
   }
   async function savePreferences(fields,models){
     if(!user)throw new Error('ابتدا وارد حساب شو.');
-    const {error}=await client.from('omid_profiles').update({measurement_fields:fields,model_options:models}).eq('user_id',user.id);
-    if(error)throw error;
     profile={...profile,measurement_fields:fields,model_options:models};
     localStorage.setItem(profileKey(user.id),JSON.stringify(profile));
+    try{
+      const {error}=await client.from('omid_profiles').update({measurement_fields:fields,model_options:models}).eq('user_id',user.id);
+      if(error)throw error;
+      localStorage.removeItem(profilePendingKey(user.id));
+    }catch(e){
+      if(!isNetworkError(e))throw e;
+      localStorage.setItem(profilePendingKey(user.id),'1');
+    }
   }
   window.omidCloud={
     savePreferences,loadLicenses,createActivationCode,
