@@ -184,7 +184,7 @@ jobs:
           from PIL import Image
 
           svg = Path("www/icon.svg").read_text()
-          match = re.search(r'data:image/jpeg;base64,([A-Za-z0-9+/=]+)', svg)
+          match = re.search(r'data:image/(?:png|jpeg);base64,([A-Za-z0-9+/=]+)', svg)
           if not match:
               raise SystemExit("Embedded Khayyary JPEG logo was not found in www/icon.svg")
           raw = base64.b64decode(match.group(1), validate=True)
