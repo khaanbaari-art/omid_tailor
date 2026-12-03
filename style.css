@@ -201,3 +201,11 @@ dialog h3{font-size:19px}
  .customer-card{padding:14px}
  .customer-avatar{width:68px;height:68px;flex-basis:68px}
 }
+
+/* Keep the login screen's existing appearance isolated from the in-app theme. */
+.auth-gate{background:linear-gradient(145deg,#eef5f8,#e5f0f2)!important}
+.auth-card{background:#fff!important;border:1px solid #e3ebf2!important;box-shadow:0 18px 50px #1d40521c!important}
+.auth-card h1{color:#23445a!important}
+.auth-card>p{color:#82909d!important}
+.auth-card form input{background:#fff!important;border:1px solid #dce5de!important;color:#1b2923!important}
+.auth-card .gold{background:linear-gradient(135deg,#d8b35f,#b68d3f)!important;color:#102746!important}
