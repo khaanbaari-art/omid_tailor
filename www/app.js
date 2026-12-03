@@ -43,6 +43,14 @@ function printReceipt(o,type){
  </style></head><body><section class="receipt"><img class="logo" src="${logoUrl}" alt="لوگوی خیاطی"><h3>${esc(localStorage.getItem('khayyaryShopName')||'خیاط‌یار')}</h3><p class="small">ظرافت در دوخت زیبایی در پوشش</p><div class="tag">رسید ${isCustomer?'مشتری':'خیاط'}</div>${rows}<div class="footer">با تشکر از اعتماد شما<br></div></section><script>window.onload=()=>setTimeout(()=>window.print(),450)<\/script></body></html>`);w.document.close()
 }
 window.omidGetDB=()=>db;
+window.deleteCustomer=function(id){
+ const customer=db.customers.find(c=>c.id===id);if(!customer)return;
+ const linked=db.orders.filter(o=>o.customerId===id).length;
+ const warning=linked?'این مشتری '+linked+' سفارش ثبت‌شده دارد. پرونده مشتری حذف می‌شود اما سوابق سفارش حفظ خواهد شد.':'این مشتری حذف شود؟';
+ if(!confirm(warning))return;
+ db.customers=db.customers.filter(c=>c.id!==id);
+ save();
+};
 function renderCustomers(){
  const q=($('customerSearch')?.value||'').trim().toLowerCase();
  $('customerList').innerHTML=db.customers.filter(c=>(String(c.name||'')+String(c.phone||'')).toLowerCase().includes(q)).map(c=>{
