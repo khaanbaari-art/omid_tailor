@@ -183,7 +183,7 @@ jobs:
           from pathlib import Path
           path = Path("assets/icon.png")
           data = path.read_bytes()
-          if len(data) < 1000 or data[:8] != b"\\x89PNG\\r\\n\\x1a\\n":
+          if len(data) < 1000 or data[:8] != bytes.fromhex("89504e470d0a1a0a"):
               raise SystemExit("Launcher logo conversion did not produce a valid PNG")
           width, height = struct.unpack(">II", data[16:24])
           if (width, height) != (1024, 1024):
