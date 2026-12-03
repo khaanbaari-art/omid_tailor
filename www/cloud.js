@@ -276,8 +276,8 @@
       if(!isNetworkError(e))throw e;
       localStorage.setItem(profilePendingKey(user.id),'1');
     }
-    if($('shopHeading'))$('shopHeading').textContent=shop;
-    if($('heroShopName'))$('heroShopName').textContent=shop;
+    if($('shopHeading'))$('shopHeading').textContent=shop||'خیاط‌یار';
+    if($('heroShopName'))$('heroShopName').textContent=shop||'مدیریت هوشمند خیاطی';
     if(logo){$('shopLogoPreview').src=logo;$('shopLogoPreview').hidden=false;$('shopLogoSettingPreview').src=logo}
     $('profileStatus').textContent=localStorage.getItem(profilePendingKey(user.id))==='1'?'نام و لوگو روی دستگاه ذخیره شد و پس از اتصال اینترنت همگام می‌شود.':'نام و لوگوی خیاطی ذخیره شد.';
   }
