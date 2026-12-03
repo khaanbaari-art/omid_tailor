@@ -223,7 +223,11 @@
     const button=$('authSubmit');button.disabled=true;
     try{
       const {data,error}=await client.functions.invoke('khayyary-auth',{body:{action:authMode,identifier,password}});
-      if(error)throw new Error(data?.error||error.message||'ورود انجام نشد.');
+      if(error){
+        let message=data?.error;
+        try{if(!message&&error.context?.json){const body=await error.context.json();message=body?.error}}catch{}
+        throw new Error(message||error.message||'ورود انجام نشد.');
+      }
       if(data?.session){
         const {data:sessionData,error:sessionError}=await client.auth.setSession({
           access_token:data.session.access_token,
