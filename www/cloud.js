@@ -212,7 +212,10 @@
       activeLoadUserId=null;
       const bound=localStorage.getItem('omidBoundUser');
       const offlineUser=localStorage.getItem('omidOfflineEnabled');
-      if(!navigator.onLine&&bound&&offlineUser===bound&&!localStorage.getItem('khayyaryExpiredUser')){
+      const cachedLicense=(()=>{try{return JSON.parse(localStorage.getItem('khayyaryLicense:'+bound)||'null')}catch{return null}})();
+      const cachedExpiry=Date.parse(cachedLicense?.expires_at||'');
+      const cachedLicenseValid=cachedLicense?.user_id===bound&&(cachedLicense.plan==='admin'||(cachedLicense.active===true&&Number.isFinite(cachedExpiry)&&cachedExpiry>Date.now()));
+      if(bound&&offlineUser===bound&&cachedLicenseValid&&!localStorage.getItem('khayyaryExpiredUser')){
         window.KHAYYARY_ADMIN=false;
         gate(false);
         cloudSay('حالت آفلاین؛ اطلاعات فقط روی همین دستگاه ذخیره می‌شود.');
