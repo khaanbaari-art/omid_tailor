@@ -177,7 +177,7 @@
       }
       localStorage.setItem('omidBoundUser',user.id);
       localStorage.setItem(userDbKey(user.id),JSON.stringify(localData()));
-      if(!bound)await syncBackup();
+      await syncBackup();
     }else{
       localStorage.setItem('omidBoundUser',user.id);
       localStorage.setItem(userDbKey(user.id),JSON.stringify(localData()));
@@ -342,6 +342,19 @@
     const {error}=await client.from('omid_support_messages').update({status}).eq('id',id);
     if(error)throw error;return true;
   };
+  window.addEventListener('online',()=>{
+    if(!user)return;
+    activeLoadUserId=null;
+    loadAccount().catch(e=>{activeLoadUserId=null;cloudSay('همگام‌سازی پس از اتصال ناموفق بود: '+(e.message||'خطا'))});
+  });
+  setInterval(()=>{
+    if(!user||localStorage.getItem('khayyaryExpiredUser')===user.id)return;
+    try{
+      const cached=JSON.parse(localStorage.getItem(licenseKey(user.id))||'null');
+      const expiry=Date.parse(cached?.expires_at||'');
+      if(cached?.user_id===user.id&&cached.plan!=='admin'&&Number.isFinite(expiry)&&expiry<=Date.now())expireAccount();
+    }catch{}
+  },60000);
   if($('authForm'))$('authForm').addEventListener('submit',submitAuth);
   if($('authModeToggle'))$('authModeToggle').onclick=()=>{
     authMode=authMode==='login'?'signup':'login';
