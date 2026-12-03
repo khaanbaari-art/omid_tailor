@@ -31,17 +31,32 @@
   el.innerHTML='<option value="">انتخاب کنید</option>'+values.map(v=>'<option value="'+escValue(v)+'">'+escValue(v)+'</option>').join('');
  }
  function refreshModels(){fill('collar','یخن');fill('sleeve','آستین');fill('bag','کیسه')}
+ let customerWizardStep=1;
+ function showCustomerWizardStep(step){
+  customerWizardStep=Math.max(1,Math.min(3,step));
+  document.querySelectorAll('.customer-wizard-page').forEach(el=>el.classList.toggle('active',Number(el.dataset.page)===customerWizardStep));
+  document.querySelectorAll('.wizard-step').forEach(el=>{const n=Number(el.dataset.step);el.classList.toggle('active',n===customerWizardStep);el.classList.toggle('done',n<customerWizardStep)});
+  const prev=$('customerWizardPrev'),next=$('customerWizardNext'),save=$('customerWizardSave');
+  if(prev)prev.hidden=customerWizardStep===1;
+  if(next)next.hidden=customerWizardStep===3;
+  if(save)save.hidden=customerWizardStep!==3;
+ }
+ window.customerWizardNext=function(){
+  if(customerWizardStep===1&&!$('cName').value.trim()){ $('cName').reportValidity();$('cName').focus();return; }
+  showCustomerWizardStep(customerWizardStep+1);
+ };
+ window.customerWizardPrev=function(){showCustomerWizardStep(customerWizardStep-1)};
  window.newCustomer=function(){
   if(!$('measureFields'))return baseNew();
   $('customerForm').reset();$('customerId').value='';renderFields([]);
-  $('customerTitle').textContent='ثبت مشتری و اندازه‌ها';$('customerDialog').showModal();
+  $('customerTitle').textContent='ثبت مشتری و اندازه‌ها';showCustomerWizardStep(1);$('customerDialog').showModal();
  };
  window.editCustomer=function(id){
   const c=db.customers.find(x=>x.id===id);if(!c)return;
   $('customerForm').reset();$('customerId').value=id;$('cName').value=c.name||'';$('cPhone').value=c.phone||'';if($('customerDetails'))$('customerDetails').value=c.details||'';
-  renderFields(window.measureValuesFor(c));window.measureValuesFor(c).forEach((v,i)=>{if($('m'+i))$('m'+i).value=v||''});
+  renderFields(window.measureValuesFor(c));window.measureValuesFor(c).forEach((v,i)=>{if($('m'+i))$('m'+i).value=v||''});if($('customerDetails'))$('customerDetails').value=c.details||'';
   [['collar',c.collar],['sleeve',c.sleeve],['bag',c.bag]].forEach(([id,value])=>{const el=$(id);if(value&&el&&!Array.from(el.options).some(o=>o.value===value))el.add(new Option(value+' (مدل قبلی)',value));if(el)el.value=value||''});
-  $('customerTitle').textContent='ویرایش پرونده مشتری';$('customerDialog').showModal();
+  $('customerTitle').textContent='ویرایش پرونده مشتری';showCustomerWizardStep(1);$('customerDialog').showModal();
  };
  function renderSettings(){
   const measures=$('measureSettingsList');
