@@ -19,6 +19,8 @@
   const emptyDb = () => ({customers:[],orders:[],expenses:[],debtEntries:[],fabricItems:[],fabricPurchases:[],fabricSales:[],nextOrderNumber:1,settings:{}});
   const localData = () => { try{return JSON.parse(localStorage.getItem('omidDB')||'{}')}catch{return emptyDb()} };
   const userDbKey = id => 'khayyaryDB:'+id;
+  const userDbUpdatedKey = id => 'khayyaryDBUpdatedAt:'+id;
+  const userDbSyncedKey = id => 'khayyaryDBSyncedAt:'+id;
   const licenseKey = id => 'khayyaryLicense:'+id;
   const profileKey = id => 'khayyaryProfile:'+id;
   const hasLocalData = d => ['customers','orders','expenses','debtEntries','fabricItems','fabricPurchases','fabricSales'].some(k=>Array.isArray(d?.[k])&&d[k].length>0);
@@ -113,10 +115,13 @@
   async function syncBackup(){
     if(!user||busy)return false; busy=true;
     try{
+      const syncUserId=user.id;
       cloudSay('آماده‌سازی و فشرده‌سازی اطلاعات...');const payload=await packBackup(localData());
       cloudSay('در حال ارسال پشتیبان به سرور...');
-      const {error}=await client.from('omid_backups').upsert({user_id:user.id,payload,updated_at:new Date().toISOString()},{onConflict:'user_id'});
+      const syncedAt=new Date().toISOString();
+      const {error}=await client.from('omid_backups').upsert({user_id:syncUserId,payload,updated_at:syncedAt},{onConflict:'user_id'});
       if(error)throw error;
+      localStorage.setItem(userDbSyncedKey(syncUserId),new Date().toISOString());
       cloudSay('پشتیبان سرور با موفقیت به‌روز شد · '+new Date().toLocaleString('fa-IR'));return true;
     }catch(e){cloudSay('ذخیره در سرور ناموفق بود: '+(e.message||'خطای اتصال'));return false}
     finally{busy=false}
@@ -159,22 +164,26 @@
     const data=backupResult.data;
     if(data?.payload){
       const local=localData();
-      if(!hasLocalData(local)){
-        const restored=await unpackBackup(data.payload);
-        localStorage.setItem('omidDB',JSON.stringify(restored));
-        localStorage.setItem(userDbKey(user.id),JSON.stringify(restored));
-        localStorage.setItem('omidBoundUser',user.id);
-        location.reload();return;
-      }
-      if(!bound && hasLocalData(local) && data.updated_at){
-        const restoreRemote=confirm('یک پشتیبان سروری برای این حساب وجود دارد. برای بازیابی اطلاعات سرور «تأیید» و برای نگه‌داشتن اطلاعات همین دستگاه «لغو» را بزن.');
+      const remoteAt=Date.parse(data.updated_at||'')||0;
+      const localAt=Date.parse(localStorage.getItem(userDbUpdatedKey(user.id))||'')||0;
+      const syncedAt=Date.parse(localStorage.getItem(userDbSyncedKey(user.id))||'')||0;
+      const localHasData=hasLocalData(local);
+      const remoteIsNewer=remoteAt>localAt&&remoteAt>syncedAt;
+      if(!localHasData||remoteIsNewer){
+        let restoreRemote=!localHasData;
+        if(localHasData&&remoteIsNewer){
+          restoreRemote=confirm('یک پشتیبان تازه‌تر روی سرور وجود دارد. برای بازیابی نسخه تازه‌تر «تأیید» و برای نگه‌داشتن اطلاعات همین دستگاه «لغو» را بزن.');
+        }
         if(restoreRemote){
           const restored=await unpackBackup(data.payload);
           localStorage.setItem('omidDB',JSON.stringify(restored));
           localStorage.setItem(userDbKey(user.id),JSON.stringify(restored));
+          localStorage.setItem(userDbUpdatedKey(user.id),data.updated_at||new Date().toISOString());
+          localStorage.setItem(userDbSyncedKey(user.id),data.updated_at||new Date().toISOString());
           localStorage.setItem('omidBoundUser',user.id);
           location.reload();return;
         }
+        localStorage.setItem(userDbUpdatedKey(user.id),new Date().toISOString());
       }
       localStorage.setItem('omidBoundUser',user.id);
       localStorage.setItem(userDbKey(user.id),JSON.stringify(localData()));
@@ -267,7 +276,7 @@
     if(!confirm('اطلاعات فعلی این دستگاه با پشتیبان سرور جایگزین شود؟'))return;
     const {data,error}=await client.from('omid_backups').select('payload').eq('user_id',user.id).maybeSingle();
     if(error||!data?.payload){cloudSay('پشتیبان قابل بازیابی پیدا نشد.');return}
-    localStorage.setItem('omidDB',JSON.stringify(await unpackBackup(data.payload)));localStorage.setItem('omidBoundUser',user.id);location.reload();
+    const restored=await unpackBackup(data.payload);localStorage.setItem('omidDB',JSON.stringify(restored));localStorage.setItem(userDbKey(user.id),JSON.stringify(restored));localStorage.setItem(userDbUpdatedKey(user.id),new Date().toISOString());localStorage.setItem(userDbSyncedKey(user.id),new Date().toISOString());localStorage.setItem('omidBoundUser',user.id);location.reload();
   }
   async function signOut(){
     if(user){
@@ -307,7 +316,7 @@
   }
   window.omidCloud={
     savePreferences,loadLicenses,createActivationCode,
-    queueSave(){if(!user)return;localStorage.setItem('omidBoundUser',user.id);try{localStorage.setItem(userDbKey(user.id),JSON.stringify(localData()))}catch{}clearTimeout(timer);timer=setTimeout(syncBackup,1300)},
+    queueSave(){if(!user)return;localStorage.setItem('omidBoundUser',user.id);try{localStorage.setItem(userDbKey(user.id),JSON.stringify(localData()));localStorage.setItem(userDbUpdatedKey(user.id),new Date().toISOString())}catch{}clearTimeout(timer);timer=setTimeout(syncBackup,1300)},
     renewLogin,
     backupNow:syncBackup,restoreNow,redeemCode,signOut,
     getProfile:()=>profile,saveProfile
