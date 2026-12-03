@@ -136,3 +136,6 @@ body>main{max-width:none}
  body>header,body>main,body>.site-footer{margin-right:0}
  body>header{border-radius:0 0 16px 16px}
 }
+
+/* Khayyary phone-only authentication and admin user management */
+.auth-choice-row{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:18px 0 14px}.auth-choice{border:1px solid #dce6ee;background:#f5f8fb;color:#31506a;border-radius:12px;padding:12px;font-weight:800}.auth-choice.active{background:#176f91;color:#fff;border-color:#176f91}.admin-user-card .ltr{direction:ltr;unicode-bidi:isolate;text-align:right;display:block}.admin-user-card .danger{background:#fff0f0;color:#b42318;border:1px solid #f1c5c5}
