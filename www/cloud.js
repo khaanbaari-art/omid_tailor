@@ -268,7 +268,7 @@
     localStorage.setItem('khayyaryShopName',shop);
     if(logo)localStorage.setItem('khayyaryLogoData',logo);else localStorage.removeItem('khayyaryLogoData');
     try{
-      const {error}=await client.from('omid_profiles').upsert({user_id:user.id,shop_name:shop,logo_data:logo},{onConflict:'user_id'});
+      const {error}=await client.from('omid_profiles').upsert({user_id:user.id,shop_name:shop,logo_data:logo,measurement_fields:profile.measurement_fields||[],model_options:profile.model_options||{}},{onConflict:'user_id'});
       if(error)throw error;
       localStorage.removeItem(profilePendingKey(user.id));
     }catch(e){
@@ -329,7 +329,7 @@
     profile={...profile,measurement_fields:fields,model_options:models};
     localStorage.setItem(profileKey(user.id),JSON.stringify(profile));
     try{
-      const {error}=await client.from('omid_profiles').update({measurement_fields:fields,model_options:models}).eq('user_id',user.id);
+      const {error}=await client.from('omid_profiles').update({shop_name:profile.shop_name||'',logo_data:profile.logo_data??null,measurement_fields:fields,model_options:models}).eq('user_id',user.id);
       if(error)throw error;
       localStorage.removeItem(profilePendingKey(user.id));
     }catch(e){
