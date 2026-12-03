@@ -14,7 +14,8 @@
     if($('authGate')) $('authGate').hidden=!show;
     if($('licenseGate')) $('licenseGate').hidden=!license;
     if($('authForm')) $('authForm').hidden=license;
-    if($('authModeToggle')) $('authModeToggle').hidden=license;
+    if($('authLoginChoice')) $('authLoginChoice').hidden=license;
+    if($('authSignupChoice')) $('authSignupChoice').hidden=license;
   };
   const emptyDb = () => ({customers:[],orders:[],expenses:[],debtEntries:[],fabricItems:[],fabricPurchases:[],fabricSales:[],nextOrderNumber:1,settings:{}});
   const localData = () => { try{return JSON.parse(localStorage.getItem('omidDB')||'{}')}catch{return emptyDb()} };
@@ -221,10 +222,7 @@
     const identifier=$('authEmail').value.trim(),password=$('authPassword').value;
     const button=$('authSubmit');button.disabled=true;
     try{
-      const {data,error}=await client.functions.invoke('khayyary-auth',{body:{
-        action:authMode,identifier,password,
-        shopName:authMode==='signup'?$('authShopName').value.trim():''
-      }});
+      const {data,error}=await client.functions.invoke('khayyary-auth',{body:{action:authMode,identifier,password}});
       if(error)throw new Error(data?.error||error.message||'ورود انجام نشد.');
       if(data?.session){
         const {data:sessionData,error:sessionError}=await client.auth.setSession({
@@ -235,8 +233,8 @@
         say(authMode==='signup'?'حساب ساخته شد. در حال ورود...':'ورود موفق بود.');
         // The auth state listener handles the new session exactly once.
       }else if(data?.created){
-        say('حساب ساخته شد. اکنون با همان شناسه و رمز عبور وارد شو.');
-        authMode='login';
+        say('حساب ساخته شد. اکنون از گزینه ورود استفاده کن.');
+        setAuthMode('login');
       }else throw new Error(data?.error||'ورود انجام نشد.');
     }catch(err){say(err.message||'ورود انجام نشد.',true)}
     finally{button.disabled=false}
@@ -249,7 +247,6 @@
   async function saveProfile(){
     if(!user)throw new Error('ابتدا وارد حساب شو.');
     const shop=($('shopNameInput')?.value||'').trim();
-    if(!shop)throw new Error('نام خیاطی را وارد کن.');
     let logo=profile?.logo_data||null;
     const file=$('shopLogoInput')?.files?.[0];
     if(file){
@@ -310,91 +307,17 @@
   }
   function renewLogin(){
     authMode='login';
-    if($('authModeToggle'))$('authModeToggle').textContent='ساخت حساب رایگان';
-    if($('authSubmit'))$('authSubmit').textContent='ورود به حساب';
-    if($('loginNameWrap'))$('loginNameWrap').hidden=true;
-    gate(true,false);
-    say('برای تمدید اشتراک، با همان حساب قبلی وارد شو.',false);
+    function setAuthMode(mode){
+    authMode=mode==='signup'?'signup':'login';
+    if($('authSubmit'))$('authSubmit').textContent=authMode==='login'?'ورود به حساب':'ساخت حساب و ورود';
+    if($('authLoginChoice'))$('authLoginChoice').classList.toggle('active',authMode==='login');
+    if($('authSignupChoice'))$('authSignupChoice').classList.toggle('active',authMode==='signup');
+    if($('authPassword'))$('authPassword').autocomplete=authMode==='login'?'current-password':'new-password';
+    say(authMode==='login'?'شماره تلفن و رمز عبور حساب خود را وارد کن.':'با شماره تلفن و رمز عبور حساب تازه بساز.');
   }
-  async function loadLicenses(){
-    if(!window.KHAYYARY_ADMIN)throw new Error('فقط مدیر برنامه دسترسی دارد.');
-    const {data,error}=await client.rpc('omid_admin_list_licenses');if(error)throw error;return data||[];
-  }
-  async function createActivationCode(days){
-    if(!window.KHAYYARY_ADMIN)throw new Error('فقط مدیر برنامه دسترسی دارد.');
-    const {data,error}=await client.rpc('omid_admin_create_code',{p_days:Number(days)});if(error)throw error;return data;
-  }
-  async function savePreferences(fields,models){
-    if(!user)throw new Error('ابتدا وارد حساب شو.');
-    profile={...profile,measurement_fields:fields,model_options:models};
-    localStorage.setItem(profileKey(user.id),JSON.stringify(profile));
-    try{
-      const {error}=await client.from('omid_profiles').update({shop_name:profile.shop_name||'',logo_data:profile.logo_data??null,measurement_fields:fields,model_options:models}).eq('user_id',user.id);
-      if(error)throw error;
-      localStorage.removeItem(profilePendingKey(user.id));
-    }catch(e){
-      if(!isNetworkError(e))throw e;
-      localStorage.setItem(profilePendingKey(user.id),'1');
-    }
-  }
-  window.omidCloud={
-    savePreferences,loadLicenses,createActivationCode,
-    queueSave(){if(!user)return;localStorage.setItem('omidBoundUser',user.id);try{localStorage.setItem(userDbUpdatedKey(user.id),new Date().toISOString())}catch{}clearTimeout(timer);timer=setTimeout(syncBackup,1300)},
-    renewLogin,
-    backupNow:syncBackup,restoreNow,redeemCode,signOut,
-    getProfile:()=>profile,saveProfile
-  };
-  window.changeAccountPassword=async()=>{
-    const password=$('newAccountPassword')?.value||'',confirmPassword=$('confirmAccountPassword')?.value||'';
-    const status=$('profileStatus');
-    if(password.length<6){if(status)status.textContent='رمز جدید باید حداقل ۶ نویسه باشد.';return}
-    if(password!==confirmPassword){if(status)status.textContent='تکرار رمز عبور با رمز جدید برابر نیست.';return}
-    const {error}=await client.auth.updateUser({password});
-    if(error){if(status)status.textContent='تغییر رمز انجام نشد: '+error.message;return}
-    $('newAccountPassword').value='';$('confirmAccountPassword').value='';
-    if(status)status.textContent='رمز عبور حساب با موفقیت تغییر کرد.';
-  };
-  window.saveShopProfile=async()=>{try{await saveProfile()}catch(e){if($('profileStatus'))$('profileStatus').textContent=e.message}};
-  window.sendSupportMessage=async()=>{
-    const subject=($('supportSubject')?.value||'درخواست پشتیبانی خیاط‌یار').trim();
-    const message=($('supportMessage')?.value||'').trim();
-    if(!subject||!message){if($('supportStatus'))$('supportStatus').textContent='موضوع و متن پیام را وارد کن.';return}
-    if(!user){if($('supportStatus'))$('supportStatus').textContent='ابتدا وارد حساب شو.';return}
-    const {error}=await client.from('omid_support_messages').insert({user_id:user.id,shop_name:profile?.shop_name||'',subject,message});
-    if(error){if($('supportStatus'))$('supportStatus').textContent='ارسال پیام انجام نشد: '+error.message;return}
-    $('supportSubject').value='';$('supportMessage').value='';
-    if($('supportStatus'))$('supportStatus').textContent='پیام تو با موفقیت برای سازنده ارسال شد.';
-  };
-  window.loadSupportMessages=async()=>{
-    if(!user||!window.KHAYYARY_ADMIN)return [];
-    const {data,error}=await client.from('omid_support_messages').select('id,user_id,shop_name,subject,message,status,created_at').order('created_at',{ascending:false}).limit(100);
-    if(error)throw error;return data||[];
-  };
-  window.updateSupportMessage=async(id,status)=>{
-    if(!user||!window.KHAYYARY_ADMIN)return;
-    const {error}=await client.from('omid_support_messages').update({status}).eq('id',id);
-    if(error)throw error;return true;
-  };
-  window.addEventListener('online',()=>{
-    if(!user)return;
-    activeLoadUserId=null;
-    loadAccount().catch(e=>{activeLoadUserId=null;cloudSay('همگام‌سازی پس از اتصال ناموفق بود: '+(e.message||'خطا'))});
-  });
-  setInterval(()=>{
-    if(!user||localStorage.getItem('khayyaryExpiredUser')===user.id)return;
-    try{
-      const cached=JSON.parse(localStorage.getItem(licenseKey(user.id))||'null');
-      const expiry=Date.parse(cached?.expires_at||'');
-      if(cached?.user_id===user.id&&cached.plan!=='admin'&&Number.isFinite(expiry)&&expiry<=Date.now())expireAccount();
-    }catch{}
-  },60000);
-  if($('authForm'))$('authForm').addEventListener('submit',submitAuth);
-  if($('authModeToggle'))$('authModeToggle').onclick=()=>{
-    authMode=authMode==='login'?'signup':'login';
-    $('authModeToggle').textContent=authMode==='login'?'ساخت حساب رایگان':'بازگشت به ورود';
-    $('authSubmit').textContent=authMode==='login'?'ورود به حساب':'ساخت حساب';
-    $('loginNameWrap').hidden=authMode!=='signup';
-  };
+  if($('authLoginChoice'))$('authLoginChoice').onclick=()=>setAuthMode('login');
+  if($('authSignupChoice'))$('authSignupChoice').onclick=()=>setAuthMode('signup');
+  setAuthMode('login');
   if(client) client.auth.onAuthStateChange((event,session)=>{if(event==='INITIAL_SESSION'||event==='SIGNED_IN'||event==='SIGNED_OUT')setTimeout(()=>onSession(session),0)});
   else {gate(true);say('کتابخانه ورود بارگذاری نشد. اتصال اینترنت را بررسی کن.',true)}
 })();
