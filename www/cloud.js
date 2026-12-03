@@ -401,7 +401,14 @@
     if($('authLoginChoice'))$('authLoginChoice').classList.toggle('active',authMode==='login');
     if($('authSignupChoice'))$('authSignupChoice').classList.toggle('active',authMode==='signup');
     if($('authPassword'))$('authPassword').autocomplete=authMode==='login'?'current-password':'new-password';
-    say(authMode==='login'?'شماره تلفن و رمز عبور حساب خود را وارد کن.':'با شماره تلفن و رمز عبور حساب تازه بساز.');
+    if($('authEmail')){
+      $('authEmail').type=authMode==='signup'?'tel':'text';
+      $('authEmail').inputMode=authMode==='signup'?'tel':'text';
+      $('authEmail').autocomplete=authMode==='signup'?'tel':'username';
+      $('authEmail').placeholder=authMode==='signup'?'مثلاً 0791234567':'نام کاربری یا شماره تلفن';
+    }
+    if($('authIdentifierLabel'))$('authIdentifierLabel').childNodes[0].textContent=authMode==='login'?'نام کاربری یا شماره تلفن':'شماره تلفن';
+    say(authMode==='login'?'با نام کاربری یا شماره تلفن و رمز عبور وارد شو.':'با شماره تلفن و رمز عبور حساب تازه بساز.');
   }
   if($('authLoginChoice'))$('authLoginChoice').onclick=()=>setAuthMode('login');
   if($('authSignupChoice'))$('authSignupChoice').onclick=()=>setAuthMode('signup');
