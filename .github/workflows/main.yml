@@ -175,34 +175,26 @@ jobs:
       - name: Generate and verify Khayyary launcher assets
         run: |
           sudo apt-get update
-          sudo apt-get install -y python3-pil
+          sudo apt-get install -y librsvg2-bin
           mkdir -p assets
+          rsvg-convert -w 1024 -h 1024 www/icon.svg -o assets/icon.png
           python3 - <<'PY'
-          import base64, re
-          from io import BytesIO
+          import struct
           from pathlib import Path
-          from PIL import Image
-
-          svg = Path("www/icon.svg").read_text()
-          match = re.search(r'data:image/[^;]+;base64,([A-Za-z0-9+/=]+)', svg)
-          if not match:
-              raise SystemExit("The supplied Khayyary logo image was not found inside www/icon.svg")
-          raw = base64.b64decode(match.group(1))
-          with Image.open(BytesIO(raw)) as source:
-              source.load()
-              image = source.convert("RGB").resize((1024, 1024), Image.Resampling.LANCZOS)
-              image.save("assets/icon.png", format="PNG", optimize=True)
-          with Image.open("assets/icon.png") as check:
-              if check.size != (1024, 1024) or check.getbbox() is None:
-                  raise SystemExit("Generated launcher image is blank or has the wrong dimensions")
-          print("The supplied Khayyary logo was converted into a real 1024x1024 PNG.")
+          path = Path("assets/icon.png")
+          data = path.read_bytes()
+          if len(data) < 1000 or data[:8] != b"\\x89PNG\\r\\n\\x1a\\n":
+              raise SystemExit("Launcher logo conversion did not produce a valid PNG")
+          width, height = struct.unpack(">II", data[16:24])
+          if (width, height) != (1024, 1024):
+              raise SystemExit(f"Launcher logo must be 1024x1024, got {width}x{height}")
+          print("Original Khayyary logo converted successfully to 1024x1024 PNG.")
           PY
           npx capacitor-assets generate --android
           python3 - <<'PY'
           from pathlib import Path
           root = Path("android/app/src/main/res")
-          densities = ("mdpi", "hdpi", "xhdpi", "xxhdpi", "xxxhdpi")
-          for density in densities:
+          for density in ("mdpi", "hdpi", "xhdpi", "xxhdpi", "xxxhdpi"):
               for name in ("ic_launcher.png", "ic_launcher_round.png"):
                   path = root / f"mipmap-{density}" / name
                   if not path.is_file() or path.stat().st_size < 500:
@@ -211,7 +203,7 @@ jobs:
               path = root / "mipmap-anydpi-v26" / name
               if not path.is_file():
                   raise SystemExit(f"Missing adaptive launcher icon: {path}")
-          print("All Android launcher icon densities and adaptive resources are present.")
+          print("All Android launcher icon resources are present.")
           PY
 
       - name: Sync Android
