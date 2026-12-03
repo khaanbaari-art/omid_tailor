@@ -14,8 +14,7 @@
     if($('authGate')) $('authGate').hidden=!show;
     if($('licenseGate')) $('licenseGate').hidden=!license;
     if($('authForm')) $('authForm').hidden=license;
-    if($('authLoginChoice')) $('authLoginChoice').hidden=license;
-    if($('authSignupChoice')) $('authSignupChoice').hidden=license;
+    if($('authModeToggle')) $('authModeToggle').hidden=license;
   };
   const emptyDb = () => ({customers:[],orders:[],expenses:[],debtEntries:[],fabricItems:[],fabricPurchases:[],fabricSales:[],nextOrderNumber:1,settings:{}});
   const localData = () => { try{return JSON.parse(localStorage.getItem('omidDB')||'{}')}catch{return emptyDb()} };
@@ -397,21 +396,19 @@
   if($('authForm'))$('authForm').addEventListener('submit',submitAuth);
   function setAuthMode(mode){
     authMode=mode==='signup'?'signup':'login';
-    if($('authSubmit'))$('authSubmit').textContent=authMode==='login'?'ورود به حساب':'ساخت حساب و ورود';
-    if($('authLoginChoice'))$('authLoginChoice').classList.toggle('active',authMode==='login');
-    if($('authSignupChoice'))$('authSignupChoice').classList.toggle('active',authMode==='signup');
+    if($('authSubmit'))$('authSubmit').textContent=authMode==='login'?'ورود به حساب':'ساخت حساب رایگان';
+    if($('authModeToggle'))$('authModeToggle').textContent=authMode==='login'?'ساخت حساب رایگان':'بازگشت به ورود';
     if($('authPassword'))$('authPassword').autocomplete=authMode==='login'?'current-password':'new-password';
     if($('authEmail')){
-      $('authEmail').type=authMode==='signup'?'tel':'text';
-      $('authEmail').inputMode=authMode==='signup'?'tel':'text';
-      $('authEmail').autocomplete=authMode==='signup'?'tel':'username';
-      $('authEmail').placeholder=authMode==='signup'?'مثلاً 0791234567':'نام کاربری یا شماره تلفن';
+      $('authEmail').type='text';
+      $('authEmail').inputMode='text';
+      $('authEmail').autocomplete='username';
+      $('authEmail').placeholder='نام کاربری یا شماره تلفن';
     }
-    if($('authIdentifierLabel'))$('authIdentifierLabel').childNodes[0].textContent=authMode==='login'?'نام کاربری یا شماره تلفن':'شماره تلفن';
-    say(authMode==='login'?'با نام کاربری یا شماره تلفن و رمز عبور وارد شو.':'با شماره تلفن و رمز عبور حساب تازه بساز.');
+    if($('authIdentifierLabel'))$('authIdentifierLabel').childNodes[0].textContent='نام کاربری یا شماره تلفن';
+    say(authMode==='login'?'برای ورود، نام کاربری یا شماره تلفن و رمز عبور را وارد کن.':'برای ساخت حساب رایگان، نام کاربری یا شماره تلفن و رمز عبور را وارد کن.');
   }
-  if($('authLoginChoice'))$('authLoginChoice').onclick=()=>setAuthMode('login');
-  if($('authSignupChoice'))$('authSignupChoice').onclick=()=>setAuthMode('signup');
+  if($('authModeToggle'))$('authModeToggle').onclick=()=>setAuthMode(authMode==='login'?'signup':'login');
   setAuthMode('login');
   if(client) client.auth.onAuthStateChange((event,session)=>{if(event==='INITIAL_SESSION'||event==='SIGNED_IN'||event==='SIGNED_OUT')setTimeout(()=>onSession(session),0)});
   else {gate(true);say('کتابخانه ورود بارگذاری نشد. اتصال اینترنت را بررسی کن.',true)}
