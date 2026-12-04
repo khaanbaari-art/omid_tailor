@@ -110,6 +110,7 @@
     ['دریافت پیام‌ها ناموفق بود.','Could not load messages.'],['به‌روزرسانی پیام انجام نشد.','Message could not be updated.'],
     ['بدون شماره تماس','No phone number'],['سفارش شماره ','Order No. '],[' برای ',' for '],[' ثبت شد.',' saved.'],
     ['آدرس: ','Address: '],['شماره تماس: ','Phone: '],['خیاطی','Tailoring'],['پارچه','Fabric'],['افغانی','AFN']
+  ];
   const dict = new Map(pairs);
   const keys = [...dict.keys()].sort((a,b)=>b.length-a.length);
   const textState = new WeakMap(), attrState = new WeakMap();
