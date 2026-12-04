@@ -151,7 +151,7 @@ const months=['حمل','ثور','جوزا','سرطان','اسد','سنبله','�
 const parts=date=>{const p=new Intl.DateTimeFormat('en-u-ca-persian-nu-latn',{timeZone:'UTC',year:'numeric',month:'numeric',day:'numeric'}).formatToParts(date),v={};p.forEach(x=>v[x.type]=Number(x.value));return v};
 const monthDays=(year,month)=>{
  const start=new Date(Date.UTC(year+621,2,15));
- for(let i=0;i<45;i++){const d=new Date(start.getTime()+i*86400000),p=parts(d);if(p.year===year&&p.month===month&&p.day===1){let n=0;for(let j=0;j<32;j++){const q=parts(new Date(d.getTime()+j*86400000));if(q.year!==year||q.month!==month)break;n++}return n}}
+ for(let i=0;i<370;i++){const d=new Date(start.getTime()+i*86400000),p=parts(d);if(p.year===year&&p.month===month&&p.day===1){let n=0;for(let j=0;j<32;j++){const q=parts(new Date(d.getTime()+j*86400000));if(q.year!==year||q.month!==month)break;n++}return n}}
  return month<=6?31:month<=11?30:29;
 };
 let dateTarget=null;
