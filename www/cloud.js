@@ -6,7 +6,7 @@
   const client = window.supabase?.createClient(URL, KEY, {
     auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
   });
-  let user = null, profile = null, timer = null, busy = false, authMode = 'login', activeLoadUserId = null;
+  let user = null, profile = null, timer = null, busy = false, authMode = 'login', activeLoadUserId = null, loadedUserId = null;
   const say = (msg, bad=false) => { const n=$('authStatus'); if(n){n.textContent=msg;n.dataset.error=bad?'1':'0';} };
   const cloudSay = msg => { const n=$('cloudBackupStatus'); if(n)n.textContent=msg; };
   const setSubscriptionBadge = (active,plan='trial') => {
@@ -48,6 +48,9 @@
     if($('headerUserInitial'))$('headerUserInitial').textContent=(profile?.shop_name||'خ')[0]||'خ';
     if($('shopLogoPreview'))$('shopLogoPreview').hidden=!logo;
     if(Array.isArray(profile?.measurement_fields)) window.applyCloudMeasurements?.(profile.measurement_fields,profile.model_options||{});
+     const lang=profile?.language==='en'?'en':'fa';
+     if(user?.id)localStorage.setItem('khayyaryLanguage:'+user.id,lang);
+     window.khayyaryI18n?.setLanguage(lang,{persist:false});
   }
   function restoreCachedProfile(){
     try{profile=JSON.parse(localStorage.getItem(profileKey(user.id))||'{}')||{}}
@@ -294,13 +297,13 @@
         reader.readAsDataURL(file);
       });
     }
-    const update={user_id:user.id,shop_name:shop,logo_data:logo,shop_address:address,shop_phone:phone};
+    const update={user_id:user.id,shop_name:shop,logo_data:logo,shop_address:address,shop_phone:phone,language:profile?.language==='en'?'en':'fa'};
     profile={...profile,...update};
     localStorage.setItem(profileKey(user.id),JSON.stringify(profile));
     localStorage.setItem('khayyaryShopName',shop);
     if(logo)localStorage.setItem('khayyaryLogoData',logo);else localStorage.removeItem('khayyaryLogoData');
     try{
-      const {error}=await client.from('omid_profiles').upsert({user_id:user.id,shop_name:shop,logo_data:logo,shop_address:address,shop_phone:phone,measurement_fields:profile.measurement_fields||[],model_options:profile.model_options||{}},{onConflict:'user_id'});
+      const {error}=await client.from('omid_profiles').upsert({user_id:user.id,shop_name:shop,logo_data:logo,shop_address:address,shop_phone:phone,measurement_fields:profile.measurement_fields||[],model_options:profile.model_options||{},language:profile.language==='en'?'en':'fa'},{onConflict:'user_id'});
       if(error)throw error;
       localStorage.removeItem(profilePendingKey(user.id));
     }catch(e){
@@ -366,7 +369,30 @@
     if(!window.KHAYYARY_ADMIN)throw new Error('فقط مدیر برنامه دسترسی دارد.');
     const {data,error}=await client.rpc('omid_admin_create_code',{p_days:Number(days)});if(error)throw error;return data;
   }
-  async function savePreferences(fields,models){
+  async function saveLanguage(language){
+     const lang=language==='en'?'en':'fa';
+     const id=user?.id||localStorage.getItem('omidBoundUser');
+     if(!id)return false;
+     const key=profileKey(id);
+     let cached={};try{cached=JSON.parse(localStorage.getItem(key)||'{}')||{}}catch{}
+     cached.language=lang;
+     if(user)profile={...profile,language:lang};
+     localStorage.setItem(key,JSON.stringify(cached));
+     localStorage.setItem('khayyaryLanguage:'+id,lang);
+     window.khayyaryI18n?.setLanguage(lang,{persist:false});
+     if(!user||!navigator.onLine){if(user)localStorage.setItem(profilePendingKey(id),'1');return true}
+     try{
+       const {error}=await client.from('omid_profiles').update({language:lang}).eq('user_id',id);
+       if(error)throw error;
+       localStorage.removeItem(profilePendingKey(id));
+       return true;
+     }catch(e){
+       if(!isNetworkError(e))throw e;
+       localStorage.setItem(profilePendingKey(id),'1');
+       return true;
+     }
+   }
+   async function savePreferences(fields,models){
     if(!user)throw new Error('ابتدا وارد حساب شو.');
     profile={...profile,measurement_fields:fields,model_options:models};
     localStorage.setItem(profileKey(user.id),JSON.stringify(profile));
@@ -380,7 +406,7 @@
     }
   }
   window.omidCloud={
-    savePreferences,loadLicenses,deleteUser,createActivationCode,
+    savePreferences,saveLanguage,loadLicenses,deleteUser,createActivationCode,
     queueSave(){if(!user)return;localStorage.setItem('omidBoundUser',user.id);try{localStorage.setItem(userDbUpdatedKey(user.id),new Date().toISOString())}catch{}clearTimeout(timer);timer=setTimeout(syncBackup,1300)},
     renewLogin,
     backupNow:syncBackup,restoreNow,redeemCode,signOut,
