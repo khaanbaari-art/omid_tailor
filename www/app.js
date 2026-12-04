@@ -18,32 +18,33 @@ window.openReceiptChoices=id=>{let o=db.orders.find(x=>x.id===id);if(o)chooseRec
 function englishDigits(v){return String(v??'—').replace(/[۰-۹٠-٩]/g,ch=>{let p='۰۱۲۳۴۵۶۷۸۹';let a='٠١٢٣٤٥٦٧٨٩';let i=p.indexOf(ch);return i>=0?String(i):String(a.indexOf(ch))})}
 function receiptRow(label,value,numeric=false){return `<p class="receipt-row"><span>${label}:</span><span class="receipt-value ${numeric?'num':''}">${esc(englishDigits(value===undefined||value===null||value===''?'—':value))}</span></p>`}
 function printReceipt(o,type){
+ const t=s=>window.khayyaryI18n?.translate?.(s)||s,english=window.khayyaryI18n?.getLanguage?.()==='en';
  let isCustomer=type==='customer',left=Math.max(0,Number(o.price||0)-Number(o.paid||0)),rows='';
- const row=(label,value)=>'<div class="receipt-row"><b>'+label+'</b><strong>'+esc(englishDigits(value===undefined||value===null||value===''?'—':value))+'</strong></div>';
+ const row=(label,value)=>'<div class="receipt-row"><b>'+t(label)+'</b><strong>'+esc(englishDigits(value===undefined||value===null||value===''?'—':value))+'</strong></div>';
  if(isCustomer){
   rows=[row('شماره سفارش',o.orderNo||o.id),row('نام مشتری',o.customerName),row('شماره مشتری',o.phone||'—'),row('شرح سفارش',o.details||[o.collar&&('یخن '+o.collar),o.sleeve&&('آستین '+o.sleeve),o.bag&&('کیسه '+o.bag)].filter(Boolean).join('، ')||'—'),row('متراژ پارچه',o.meters||'—'),row('مبلغ کل',Number(o.price||0).toLocaleString('en-US')+' افغانی'),row('پیش‌پرداخت',Number(o.paid||0).toLocaleString('en-US')+' افغانی'),row('باقی‌مانده',left.toLocaleString('en-US')+' افغانی'),row('تاریخ ثبت',o.received||'—'),row('تاریخ تحویل',o.delivery||'—')].join('');
  }else{
   const m=o.measures||{},v=i=>m[i]||'—';
   rows=row('شماره سفارش',o.orderNo||o.id)+row('نام مشتری',o.customerName)+row('شماره مشتری',o.phone||'—')+
-   '<div class="measure-pair"><b>قد: '+esc(englishDigits(v(0)))+'</b><b>شانه: '+esc(englishDigits(v(1)))+'</b></div>'+
-   '<div class="measure-pair"><b>آستین: '+esc(englishDigits(v(2)))+'</b><b>بغل: '+esc(englishDigits(v(3)))+'</b></div>'+
-   '<div class="measure-pair"><b>شلوار: '+esc(englishDigits(v(4)))+'</b><b>یخن: '+esc(englishDigits(v(5)))+'</b></div>'+
+   '<div class="measure-pair"><b>'+t('قد: ')+esc(englishDigits(v(0)))+'</b><b>شانه: '+esc(englishDigits(v(1)))+'</b></div>'+
+   '<div class="measure-pair"><b>'+t('آستین: ')+esc(englishDigits(v(2)))+'</b><b>بغل: '+esc(englishDigits(v(3)))+'</b></div>'+
+   '<div class="measure-pair"><b>'+t('شلوار: ')+esc(englishDigits(v(4)))+'</b><b>یخن: '+esc(englishDigits(v(5)))+'</b></div>'+
    '<div class="measure-pair"><b>دم پاچه: '+esc(englishDigits(v(6)))+'</b><b>دم آستین: '+esc(englishDigits(v(7)))+'</b></div>'+
    row('مدل یخن',o.collar||'—')+row('مدل آستین',o.sleeve||'—')+row('مدل کیسه',o.bag||'—')+row('شرح دوخت',o.details||'—')+row('تاریخ تحویل',o.delivery||'—');
  }
  const shopProfile=window.omidCloud?.getProfile?.()||{};
  const shopName=shopProfile.shop_name||'خیاط‌یار',shopAddress=shopProfile.shop_address||'',shopPhone=shopProfile.shop_phone||'';
  const logoUrl=shopProfile.logo_data||new URL('icon.svg',window.location.href).href;
- const shopContact=(shopAddress?'<p class="small">آدرس: '+esc(shopAddress)+'</p>':'')+(shopPhone?'<p class="small">شماره تماس: '+esc(shopPhone)+'</p>':'');
+ const shopContact=(shopAddress?'<p class="small">'+t('آدرس: ')+esc(shopAddress)+'</p>':'')+(shopPhone?'<p class="small">'+t('شماره تماس: ')+esc(shopPhone)+'</p>':'');
  let w=window.open('','_blank');if(!w){alert('برای چاپ، اجازه بازشدن پنجره چاپ را بده.');return}
- w.document.write(`<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><title>رسید ${isCustomer?'مشتری':'خیاط'} - خیاط‌یار</title><style>
+ w.document.write(`<!doctype html><html lang="${english?'en':'fa'}" dir="${english?'ltr':'rtl'}"><head><meta charset="utf-8"><title>${t('رسید ')}${t(isCustomer?'مشتری':'خیاط')} - ${t('خیاط‌یار')}</title><style>
  @page{size:58mm auto;margin:2mm}*{box-sizing:border-box}body{font:600 15px Tahoma,Arial,sans-serif;width:54mm;margin:auto;color:#000;line-height:1.55}
  .receipt{text-align:center;padding:2px}.logo{display:block;width:33mm;height:auto;max-height:22mm;object-fit:contain;margin:0 auto 4px}
  h3{text-align:center;font-size:18px;font-weight:700;margin:2px 0}.tag{font-size:16px;font-weight:700;color:#fff;background:#111;border-radius:5px;margin:6px auto;padding:4px}
  .small{font-size:12px;text-align:center;font-weight:600;margin:3px 0;overflow-wrap:anywhere}.receipt-row{display:flex;justify-content:space-between;align-items:baseline;gap:5px;text-align:right;margin:6px 0;font-size:14px;font-weight:600}.receipt-row b{flex:0 0 43%}.receipt-row strong{flex:1;text-align:left;overflow-wrap:anywhere;font-weight:700}
  .measure-pair{display:flex;justify-content:space-between;gap:4px;white-space:nowrap;font-size:14px;font-weight:600;margin:7px 0;padding:1px 0}.measure-pair b{flex:1;text-align:center;font-weight:700}
  .footer{margin-top:7px;padding-top:3px;font-size:13px;font-weight:600;line-height:1.6}
- </style></head><body><section class="receipt"><img class="logo" src="${esc(logoUrl)}" alt="لوگوی خیاطی"><h3>${esc(shopName)}</h3>${shopContact}<p class="small">ظرافت در دوخت زیبایی در پوشش</p><div class="tag">رسید ${isCustomer?'مشتری':'خیاط'}</div>${rows}<div class="footer">با تشکر از اعتماد شما<br></div></section><script>window.onload=()=>setTimeout(()=>window.print(),450)<\/script></body></html>`);w.document.close()
+ </style></head><body><section class="receipt"><img class="logo" src="${esc(logoUrl)}" alt="${t('لوگوی خیاطی')}"><h3>${esc(shopName)}</h3>${shopContact}<p class="small">${t('ظرافت در دوخت زیبایی در پوشش')}</p><div class="tag">${t('رسید ')}${t(isCustomer?'مشتری':'خیاط')}</div>${rows}<div class="footer">${t('با تشکر از اعتماد شما')}<br></div></section><script>window.onload=()=>setTimeout(()=>window.print(),450)<\/script></body></html>`);w.document.close()
 }
 window.omidGetDB=()=>db;
 window.deleteCustomer=function(id){
