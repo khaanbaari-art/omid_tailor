@@ -22,14 +22,14 @@ function printReceipt(o,type){
  let isCustomer=type==='customer',left=Math.max(0,Number(o.price||0)-Number(o.paid||0)),rows='';
  const row=(label,value)=>'<div class="receipt-row"><b>'+t(label)+'</b><strong>'+esc(englishDigits(value===undefined||value===null||value===''?'—':value))+'</strong></div>';
  if(isCustomer){
-  rows=[row('شماره سفارش',o.orderNo||o.id),row('نام مشتری',o.customerName),row('شماره مشتری',o.phone||'—'),row('شرح سفارش',o.details||[o.collar&&('یخن '+o.collar),o.sleeve&&('آستین '+o.sleeve),o.bag&&('کیسه '+o.bag)].filter(Boolean).join('، ')||'—'),row('متراژ پارچه',o.meters||'—'),row('مبلغ کل',Number(o.price||0).toLocaleString('en-US')+' افغانی'),row('پیش‌پرداخت',Number(o.paid||0).toLocaleString('en-US')+' افغانی'),row('باقی‌مانده',left.toLocaleString('en-US')+' افغانی'),row('تاریخ ثبت',o.received||'—'),row('تاریخ تحویل',o.delivery||'—')].join('');
+  rows=[row('شماره سفارش',o.orderNo||o.id),row('نام مشتری',o.customerName),row('شماره مشتری',o.phone||'—'),row('شرح سفارش',o.details||[o.collar&&('یخن '+o.collar),o.sleeve&&('آستین '+o.sleeve),o.bag&&('کیسه '+o.bag)].filter(Boolean).join('، ')||'—'),row('متراژ پارچه',o.meters||'—'),row('مبلغ کل',Number(o.price||0).toLocaleString('en-US')+' '+t('افغانی')),row('پیش‌پرداخت',Number(o.paid||0).toLocaleString('en-US')+' '+t('افغانی')),row('باقی‌مانده',left.toLocaleString('en-US')+' '+t('افغانی')),row('تاریخ ثبت',o.received||'—'),row('تاریخ تحویل',o.delivery||'—')].join('');
  }else{
   const m=o.measures||{},v=i=>m[i]||'—';
   rows=row('شماره سفارش',o.orderNo||o.id)+row('نام مشتری',o.customerName)+row('شماره مشتری',o.phone||'—')+
-   '<div class="measure-pair"><b>'+t('قد: ')+esc(englishDigits(v(0)))+'</b><b>شانه: '+esc(englishDigits(v(1)))+'</b></div>'+
-   '<div class="measure-pair"><b>'+t('آستین: ')+esc(englishDigits(v(2)))+'</b><b>بغل: '+esc(englishDigits(v(3)))+'</b></div>'+
-   '<div class="measure-pair"><b>'+t('شلوار: ')+esc(englishDigits(v(4)))+'</b><b>یخن: '+esc(englishDigits(v(5)))+'</b></div>'+
-   '<div class="measure-pair"><b>دم پاچه: '+esc(englishDigits(v(6)))+'</b><b>دم آستین: '+esc(englishDigits(v(7)))+'</b></div>'+
+   '<div class="measure-pair"><b>'+t('قد: ')+esc(englishDigits(v(0)))+'</b><b>'+t('شانه: ')+'+esc(englishDigits(v(1)))+'</b></div>'+
+   '<div class="measure-pair"><b>'+t('آستین: ')+esc(englishDigits(v(2)))+'</b><b>'+t('بغل: ')+'+esc(englishDigits(v(3)))+'</b></div>'+
+   '<div class="measure-pair"><b>'+t('شلوار: ')+esc(englishDigits(v(4)))+'</b><b>'+t('یخن: ')+'+esc(englishDigits(v(5)))+'</b></div>'+
+   '<div class="measure-pair"><b>'+t('دم پاچه: ')+'+esc(englishDigits(v(6)))+'</b><b>'+t('دم آستین: ')+'+esc(englishDigits(v(7)))+'</b></div>'+
    row('مدل یخن',o.collar||'—')+row('مدل آستین',o.sleeve||'—')+row('مدل کیسه',o.bag||'—')+row('شرح دوخت',o.details||'—')+row('تاریخ تحویل',o.delivery||'—');
  }
  const shopProfile=window.omidCloud?.getProfile?.()||{};
