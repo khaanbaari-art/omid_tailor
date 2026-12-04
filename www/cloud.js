@@ -52,8 +52,9 @@
      if(user?.id)localStorage.setItem('khayyaryLanguage:'+user.id,lang);
      window.khayyaryI18n?.setLanguage(lang,{persist:false});
   }
-  function restoreCachedProfile(){
-    try{profile=JSON.parse(localStorage.getItem(profileKey(user.id))||'{}')||{}}
+  function restoreCachedProfile(id=user?.id){
+    if(!id)return;
+    try{profile=JSON.parse(localStorage.getItem(profileKey(id))||'{}')||{}}
     catch{profile={}}
     applyProfile();
   }
@@ -66,7 +67,8 @@
         shop_address:cached.shop_address||'',
         shop_phone:cached.shop_phone||'',
         measurement_fields:cached.measurement_fields||[],
-        model_options:cached.model_options||{}
+        model_options:cached.model_options||{},
+        language:cached.language==='en'?'en':'fa'
       }).eq('user_id',user.id);
       if(pendingError)throw pendingError;
       localStorage.removeItem(profilePendingKey(user.id));
@@ -228,14 +230,15 @@
   async function onSession(session){
     user=session?.user||null;
     if(!user){
-      activeLoadUserId=null;
+      activeLoadUserId=null;loadedUserId=null;
       const bound=localStorage.getItem('omidBoundUser');
       const offlineUser=localStorage.getItem('omidOfflineEnabled');
       const cachedLicense=(()=>{try{return JSON.parse(localStorage.getItem('khayyaryLicense:'+bound)||'null')}catch{return null}})();
       const cachedExpiry=Date.parse(cachedLicense?.expires_at||'');
       const cachedLicenseValid=cachedLicense?.user_id===bound&&(cachedLicense.plan==='admin'||(cachedLicense.active===true&&Number.isFinite(cachedExpiry)&&cachedExpiry>Date.now()));
       if(bound&&offlineUser===bound&&cachedLicenseValid&&!localStorage.getItem('khayyaryExpiredUser')){
-        window.KHAYYARY_ADMIN=false;
+        window.KHAYYARY_ADMIN=cachedLicense.plan==='admin';
+        restoreCachedProfile(bound);
         gate(false);
         cloudSay('حالت آفلاین؛ اطلاعات فقط روی همین دستگاه ذخیره می‌شود.');
         if(window.render)window.render();
@@ -244,9 +247,17 @@
       gate(true,!!localStorage.getItem('khayyaryExpiredUser'));
       return;
     }
-    if(activeLoadUserId===user.id)return;
+    if(activeLoadUserId===user.id||loadedUserId===user.id)return;
     activeLoadUserId=user.id;
-    try{await loadAccount()}catch(e){activeLoadUserId=null;gate(true);say('خطا در اتصال حساب: '+(e.message||'دوباره تلاش کن'),true)}
+    try{
+      await loadAccount();
+      if(document.body.classList.contains('authenticated'))loadedUserId=user.id;
+    }catch(e){
+      gate(true);
+      say('خطا در اتصال حساب: '+(e.message||'دوباره تلاش کن'),true);
+    }finally{
+      if(activeLoadUserId===user.id)activeLoadUserId=null;
+    }
   }
   async function submitAuth(e){
     e.preventDefault();
