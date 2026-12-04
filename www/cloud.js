@@ -15,6 +15,7 @@
     badge.classList.toggle('expired',!active);
   };
   const gate = (show, license=false) => {
+    document.documentElement.classList.remove('ky-offline-start');
     document.body.classList.toggle('authenticated',!show);
     if($('authGate')) $('authGate').hidden=!show;
     if($('licenseGate')) $('licenseGate').hidden=!license;
