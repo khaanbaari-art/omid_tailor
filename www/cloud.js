@@ -38,7 +38,8 @@
     const logo=profile?.logo_data||'';
     if(profile?.shop_name)localStorage.setItem('khayyaryShopName',profile.shop_name);else localStorage.removeItem('khayyaryShopName');
     if(logo)localStorage.setItem('khayyaryLogoData',logo);else localStorage.removeItem('khayyaryLogoData');
-    if(logo){if($('shopLogoPreview'))$('shopLogoPreview').src=logo;if($('shopLogoSettingPreview'))$('shopLogoSettingPreview').src=logo}
+    if($('shopLogoPreview'))$('shopLogoPreview').src=logo||'icon.svg';
+    if($('shopLogoSettingPreview'))$('shopLogoSettingPreview').src=logo||'icon.svg';
     if($('shopHeading'))$('shopHeading').textContent=profile?.shop_name||'خیاط‌یار';
     if($('heroShopName'))$('heroShopName').textContent=profile?.shop_name||'مدیریت هوشمند خیاطی';
     if($('topbarShopName'))$('topbarShopName').textContent=profile?.shop_name||'مدیریت خیاطی';
