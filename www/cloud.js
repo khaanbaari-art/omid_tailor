@@ -9,6 +9,11 @@
   let user = null, profile = null, timer = null, busy = false, authMode = 'login', activeLoadUserId = null;
   const say = (msg, bad=false) => { const n=$('authStatus'); if(n){n.textContent=msg;n.dataset.error=bad?'1':'0';} };
   const cloudSay = msg => { const n=$('cloudBackupStatus'); if(n)n.textContent=msg; };
+  const setSubscriptionBadge = (active,plan='trial') => {
+    const badge=$('subscriptionBadge');if(!badge)return;
+    badge.textContent=active?(plan==='admin'?'مدیر':'اشتراک فعال'):'منقضی';
+    badge.classList.toggle('expired',!active);
+  };
   const gate = (show, license=false) => {
     document.body.classList.toggle('authenticated',!show);
     if($('authGate')) $('authGate').hidden=!show;
@@ -93,6 +98,7 @@
       const valid=cached?.user_id===user.id && (cached.plan==='admin' || (cached.active===true && Number.isFinite(expiry) && expiry>Date.now()));
       if(isNetworkError(e)&&valid){
         window.KHAYYARY_ADMIN=cached.plan==='admin';
+        setSubscriptionBadge(true,cached.plan);
         if($('adminSettingsTile'))$('adminSettingsTile').hidden=!window.KHAYYARY_ADMIN;
         if(localStorage.getItem('khayyaryExpiredUser'))localStorage.removeItem('khayyaryExpiredUser');
         return true;
@@ -104,6 +110,7 @@
       throw e;
     }
     window.KHAYYARY_ADMIN=data.plan==='admin';
+    setSubscriptionBadge(!!data.active,data.plan);
     if($('adminSettingsTile'))$('adminSettingsTile').hidden=!window.KHAYYARY_ADMIN;
     if(data.active){
       if(localStorage.getItem('khayyaryExpiredUser'))localStorage.removeItem('khayyaryExpiredUser');
@@ -305,6 +312,7 @@
     if($('sidebarShopName'))$('sidebarShopName').textContent=shop||'خیاط‌یار';
     if($('headerUserInitial'))$('headerUserInitial').textContent=(shop||'خ')[0]||'خ';
     if(logo){$('shopLogoPreview').src=logo;$('shopLogoPreview').hidden=false;$('shopLogoSettingPreview').src=logo}
+    ['topbarShopLogo','sidebarShopLogo'].forEach(id=>{const el=$(id);if(el)el.src=logo||'icon.svg'});
     $('profileStatus').textContent=localStorage.getItem(profilePendingKey(user.id))==='1'?'مشخصات خیاطی روی دستگاه ذخیره شد و پس از اتصال اینترنت همگام می‌شود.':'مشخصات خیاطی ذخیره شد.';
   }
   async function redeemCode(){
