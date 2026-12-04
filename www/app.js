@@ -26,10 +26,10 @@ function printReceipt(o,type){
  }else{
   const m=o.measures||{},v=i=>m[i]||'—';
   rows=row('شماره سفارش',o.orderNo||o.id)+row('نام مشتری',o.customerName)+row('شماره مشتری',o.phone||'—')+
-   '<div class="measure-pair"><b>'+t('قد: ')+esc(englishDigits(v(0)))+'</b><b>'+t('شانه: ')+'+esc(englishDigits(v(1)))+'</b></div>'+
-   '<div class="measure-pair"><b>'+t('آستین: ')+esc(englishDigits(v(2)))+'</b><b>'+t('بغل: ')+'+esc(englishDigits(v(3)))+'</b></div>'+
-   '<div class="measure-pair"><b>'+t('شلوار: ')+esc(englishDigits(v(4)))+'</b><b>'+t('یخن: ')+'+esc(englishDigits(v(5)))+'</b></div>'+
-   '<div class="measure-pair"><b>'+t('دم پاچه: ')+'+esc(englishDigits(v(6)))+'</b><b>'+t('دم آستین: ')+'+esc(englishDigits(v(7)))+'</b></div>'+
+   '<div class="measure-pair"><b>'+t('قد: ')+esc(englishDigits(v(0)))+'</b><b>'+t('شانه: ')+esc(englishDigits(v(1)))+'</b></div>'+
+   '<div class="measure-pair"><b>'+t('آستین: ')+esc(englishDigits(v(2)))+'</b><b>'+t('بغل: ')+esc(englishDigits(v(3)))+'</b></div>'+
+   '<div class="measure-pair"><b>'+t('شلوار: ')+esc(englishDigits(v(4)))+'</b><b>'+t('یخن: ')+esc(englishDigits(v(5)))+'</b></div>'+
+   '<div class="measure-pair"><b>'+t('دم پاچه: ')+esc(englishDigits(v(6)))+'</b><b>'+t('دم آستین: ')+esc(englishDigits(v(7)))+'</b></div>'+
    row('مدل یخن',o.collar||'—')+row('مدل آستین',o.sleeve||'—')+row('مدل کیسه',o.bag||'—')+row('شرح دوخت',o.details||'—')+row('تاریخ تحویل',o.delivery||'—');
  }
  const shopProfile=window.omidCloud?.getProfile?.()||{};
