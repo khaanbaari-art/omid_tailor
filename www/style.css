@@ -191,3 +191,43 @@ input:focus,select:focus,textarea:focus{outline:2px solid #b9e1fb;border-color:#
 body.authenticated #authGate{display:none!important}
 
 html.ky-offline-start body #authGate{display:none!important}
+/* KHAYYARY — emerald RTL shell inspired by the approved reference */
+.app-topbar{position:sticky;top:0;z-index:30;direction:ltr;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:76px;padding:10px 14px;background:#fff;border-bottom:1px solid #e6eee9;box-shadow:0 3px 16px #123c2b0d;border-radius:0}
+.topbar-tools{display:flex;align-items:center;gap:8px;min-width:0}
+.header-tool{width:43px;height:43px;flex:0 0 43px;border:1px solid #e7eeea;border-radius:13px;background:#f8fbf9;color:#143c31;display:grid;place-items:center;font-size:23px;padding:0}
+.profile-tool{border:0;border-radius:50%;background:#168b7b;color:#fff;font-size:18px;font-weight:800}
+.language-tool{font-size:25px}
+.subscription-pill{white-space:nowrap;border-radius:30px;padding:10px 13px;background:#e9f6ef;color:#16714f;font-size:11px;font-weight:800}
+.topbar-brand{direction:rtl;display:flex;align-items:center;gap:10px;min-width:0;margin-inline:auto 8px}
+.topbar-brand img{width:48px;height:48px;object-fit:contain;border-radius:12px;background:#eaf5f1;padding:4px}
+.topbar-brand div{display:grid;gap:4px;min-width:0}
+.topbar-brand small{font-size:10px;color:#699084}
+.topbar-brand b{font-size:16px;color:#164c3d;max-width:35vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.menu-toggle{width:44px;height:44px;flex:0 0 44px;padding:0;border:0;background:transparent;color:#173f34;font-size:28px}
+.sidebar-backdrop{position:fixed;inset:0;z-index:39;background:#071e17a6;opacity:0;visibility:hidden;transition:.22s}
+.app-sidebar{position:fixed;z-index:40;top:0;right:0;bottom:0;width:min(86vw,370px);overflow-y:auto;transform:translateX(105%);transition:transform .24s ease;background:#0d4b39;color:#f1faf5;padding:0 13px 28px;box-shadow:-12px 0 35px #001b1433;direction:rtl}
+body.sidebar-open .sidebar-backdrop{opacity:1;visibility:visible}
+body.sidebar-open .app-sidebar{transform:translateX(0)}
+.sidebar-head{display:flex;align-items:center;gap:10px;padding:22px 8px 20px;border-bottom:1px solid #ffffff19}
+.sidebar-head img{width:48px;height:48px;object-fit:contain;border-radius:12px;background:#fff;padding:4px}
+.sidebar-head div{display:grid;gap:5px;min-width:0;flex:1}
+.sidebar-head b{font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sidebar-head small{font-size:10px;color:#b8d4c8}
+.sidebar-head button{width:38px;height:38px;padding:0;border:0;background:#ffffff12;color:#fff;font-size:28px}
+.sidebar-section-title{padding:20px 12px 8px;color:#a9c8ba;font-size:12px;font-weight:700}
+.app-sidebar nav{display:grid;gap:5px;padding:0 0 12px;background:transparent;position:static;box-shadow:none;overflow:visible;border:0}
+.app-sidebar nav button{display:flex;align-items:center;gap:14px;width:100%;min-height:59px;padding:10px 14px;border:0;border-radius:14px;background:transparent;color:#eaf5ef;text-align:right;font:inherit;font-size:15px;white-space:normal}
+.app-sidebar nav button .nav-icon{width:34px;flex:0 0 34px;text-align:center;font-size:25px;color:#d2e9dd}
+.app-sidebar nav button .nav-label{flex:1}
+.app-sidebar nav button.active{background:#17644e;color:#fff;box-shadow:0 5px 15px #001c1528}
+.app-sidebar nav button.active .nav-icon{color:#fff}
+main{max-width:900px;margin-inline:auto}
+body.authenticated{background:#f5f8f6}
+@media(max-width:520px){
+ .app-topbar{min-height:68px;padding:8px 9px;gap:5px}
+ .topbar-tools{gap:5px}.header-tool{width:36px;height:36px;flex-basis:36px;border-radius:11px;font-size:20px}
+ .profile-tool{border-radius:50%;font-size:15px}.subscription-pill{padding:8px 9px;font-size:9px}
+ .topbar-brand{gap:6px;margin-inline:auto 3px}.topbar-brand img{width:40px;height:40px}.topbar-brand b{font-size:12px;max-width:25vw}
+ .menu-toggle{width:35px;flex-basis:35px;font-size:25px}
+}
+@media(max-width:370px){.subscription-pill{display:none}.topbar-brand b{max-width:29vw}}
