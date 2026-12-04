@@ -77,7 +77,7 @@ window.openSample=async function(id){
  }catch(err){console.error(err);alert('بازکردن عکس ممکن نشد.')}
 };
 window.deleteSample=async function(id){if(!confirm('این عکس نمونه‌کار حذف شود؟'))return;try{await sampleStore('readwrite','delete',Number(id));await window.renderSamples()}catch(err){console.error(err);alert('حذف عکس انجام نشد.')}};
-$('sampleFiles')?.addEventListener('change',window.addSamples);
+$('sampleFiles')?.removeAttribute('onchange');$('sampleFiles')?.addEventListener('change',window.addSamples);
 const sl=$('sampleFiles')?.closest('label');if(sl){sl.insertAdjacentHTML('afterend','<button type="button" id="khPickSample" class="gold" style="margin-top:8px;width:100%">＋ انتخاب عکس از گوشی</button>');$('khPickSample').addEventListener('click',()=>$('sampleFiles').click())}
 $('sampleLightbox').addEventListener('close',()=>{const u=$('sampleLightboxImage').dataset.url;if(u)URL.revokeObjectURL(u);$('sampleLightboxImage').removeAttribute('src');$('sampleLightboxImage').dataset.url=''});
 
