@@ -1,0 +1,36 @@
+name: Khayyary build check
+
+on:
+  push:
+    branches:
+      - khayyary-commercial-redesign
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out Khayyary
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Build browser bundles
+        run: npm run build
+      - name: Verify web app entry points
+        run: |
+          test -s www/index.html
+          test -s www/app.js
+          test -s www/cloud.js
+          test -s www/features.js
+          test -s www/language.js
+          test -s www/native-google.bundle.js
+          test -s www/printer.bundle.js
+          test -s www/manifest.json
+          test -s www/sw.js
