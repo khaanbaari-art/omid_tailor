@@ -28,12 +28,18 @@
   const isNetworkError = e => navigator.onLine===false || /failed to fetch|network|timeout|load failed|connection|fetch/i.test(String(e?.message||e||''));
   function applyProfile(){
     const shop=$('shopNameInput'); if(shop)shop.value=profile?.shop_name||'';
+    const address=$('shopAddressInput');if(address)address.value=profile?.shop_address||'';
+    const phone=$('shopPhoneInput');if(phone)phone.value=profile?.shop_phone||'';
     const logo=profile?.logo_data||'';
     if(profile?.shop_name)localStorage.setItem('khayyaryShopName',profile.shop_name);else localStorage.removeItem('khayyaryShopName');
     if(logo)localStorage.setItem('khayyaryLogoData',logo);else localStorage.removeItem('khayyaryLogoData');
     if(logo){if($('shopLogoPreview'))$('shopLogoPreview').src=logo;if($('shopLogoSettingPreview'))$('shopLogoSettingPreview').src=logo}
     if($('shopHeading'))$('shopHeading').textContent=profile?.shop_name||'خیاط‌یار';
     if($('heroShopName'))$('heroShopName').textContent=profile?.shop_name||'مدیریت هوشمند خیاطی';
+    if($('topbarShopName'))$('topbarShopName').textContent=profile?.shop_name||'مدیریت خیاطی';
+    if($('sidebarShopName'))$('sidebarShopName').textContent=profile?.shop_name||'خیاط‌یار';
+    ['topbarShopLogo','sidebarShopLogo'].forEach(id=>{const el=$(id);if(el)el.src=logo||'icon.svg'});
+    if($('headerUserInitial'))$('headerUserInitial').textContent=(profile?.shop_name||'خ')[0]||'خ';
     if($('shopLogoPreview'))$('shopLogoPreview').hidden=!logo;
     if(Array.isArray(profile?.measurement_fields)) window.applyCloudMeasurements?.(profile.measurement_fields,profile.model_options||{});
   }
@@ -48,6 +54,8 @@
       const {error:pendingError}=await client.from('omid_profiles').update({
         shop_name:cached.shop_name||'',
         logo_data:cached.logo_data??null,
+        shop_address:cached.shop_address||'',
+        shop_phone:cached.shop_phone||'',
         measurement_fields:cached.measurement_fields||[],
         model_options:cached.model_options||{}
       }).eq('user_id',user.id);
@@ -264,6 +272,8 @@
   async function saveProfile(){
     if(!user)throw new Error('ابتدا وارد حساب شو.');
     const shop=($('shopNameInput')?.value||'').trim();
+    const address=($('shopAddressInput')?.value||'').trim();
+    const phone=($('shopPhoneInput')?.value||'').trim();
     let logo=profile?.logo_data||null;
     const file=$('shopLogoInput')?.files?.[0];
     if(file){
@@ -276,13 +286,13 @@
         reader.readAsDataURL(file);
       });
     }
-    const update={user_id:user.id,shop_name:shop,logo_data:logo};
+    const update={user_id:user.id,shop_name:shop,logo_data:logo,shop_address:address,shop_phone:phone};
     profile={...profile,...update};
     localStorage.setItem(profileKey(user.id),JSON.stringify(profile));
     localStorage.setItem('khayyaryShopName',shop);
     if(logo)localStorage.setItem('khayyaryLogoData',logo);else localStorage.removeItem('khayyaryLogoData');
     try{
-      const {error}=await client.from('omid_profiles').upsert({user_id:user.id,shop_name:shop,logo_data:logo,measurement_fields:profile.measurement_fields||[],model_options:profile.model_options||{}},{onConflict:'user_id'});
+      const {error}=await client.from('omid_profiles').upsert({user_id:user.id,shop_name:shop,logo_data:logo,shop_address:address,shop_phone:phone,measurement_fields:profile.measurement_fields||[],model_options:profile.model_options||{}},{onConflict:'user_id'});
       if(error)throw error;
       localStorage.removeItem(profilePendingKey(user.id));
     }catch(e){
@@ -291,8 +301,11 @@
     }
     if($('shopHeading'))$('shopHeading').textContent=shop||'خیاط‌یار';
     if($('heroShopName'))$('heroShopName').textContent=shop||'مدیریت هوشمند خیاطی';
+    if($('topbarShopName'))$('topbarShopName').textContent=shop||'مدیریت خیاطی';
+    if($('sidebarShopName'))$('sidebarShopName').textContent=shop||'خیاط‌یار';
+    if($('headerUserInitial'))$('headerUserInitial').textContent=(shop||'خ')[0]||'خ';
     if(logo){$('shopLogoPreview').src=logo;$('shopLogoPreview').hidden=false;$('shopLogoSettingPreview').src=logo}
-    $('profileStatus').textContent=localStorage.getItem(profilePendingKey(user.id))==='1'?'نام و لوگو روی دستگاه ذخیره شد و پس از اتصال اینترنت همگام می‌شود.':'نام و لوگوی خیاطی ذخیره شد.';
+    $('profileStatus').textContent=localStorage.getItem(profilePendingKey(user.id))==='1'?'مشخصات خیاطی روی دستگاه ذخیره شد و پس از اتصال اینترنت همگام می‌شود.':'مشخصات خیاطی ذخیره شد.';
   }
   async function redeemCode(){
     if(!user){say('برای فعال‌سازی، ابتدا با حساب قبلی وارد شو.',true);renewLogin();return}
