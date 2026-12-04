@@ -121,7 +121,7 @@
     [' | یخن: ',' | Collar: '],[' | آستین: ',' | Sleeve: '],[' | کیسه: ',' | Pocket: '],[' | جزئیات اضافی: ',' | Extra Details: '],
     ['یخن ','Collar '],['آستین ','Sleeve '],['کیسه ','Pocket '],['این مشتری ','This customer '],
     [' سفارش ثبت‌شده دارد. پرونده مشتری حذف می‌شود اما سوابق سفارش حفظ خواهد شد.',' orders are registered. The customer profile will be deleted, but order history will remain.'],
-    ['این مشتری حذف شود؟','Delete this customer?'],['مبلغ معتبر نیست','Invalid amount'],['در حال ذخیره پشتیبان در Google Drive…','Saving backup to Google Drive…']
+    ['این مشتری حذف شود؟','Delete this customer?'],['مبلغ معتبر نیست','Invalid amount'],['در حال ذخیره پشتیبان در Google Drive…','Saving backup to Google Drive…'],['مشتری','Customer'],['خیاط','Tailor'],['رسید','Receipt'],['ظرافت در دوخت زیبایی در پوشش','Precision in Stitching, Beauty in Style'],['با تشکر از اعتماد شما','Thank you for your trust']
   ];
   const dict = new Map(pairs);
   const keys = [...dict.keys()].sort((a,b)=>b.length-a.length);
