@@ -478,10 +478,10 @@
       $('authEmail').type='text';
       $('authEmail').inputMode='text';
       $('authEmail').autocomplete='off';
-      $('authEmail').placeholder='نام کاربری';
+      $('authEmail').placeholder='نام کاربری یا شماره تماس';
     }
-    if($('authIdentifierLabel'))$('authIdentifierLabel').childNodes[0].textContent='نام کاربری';
-    say(authMode==='login'?'برای ورود، نام کاربری و رمز عبور را وارد کن.':'برای ساخت حساب رایگان، نام کاربری و رمز عبور را وارد کن.');
+    if($('authIdentifierLabel'))$('authIdentifierLabel').childNodes[0].textContent='نام کاربری یا شماره تماس';
+    say(authMode==='login'?'برای ورود، نام کاربری یا شماره تماس و رمز عبور را وارد کن.':'برای ثبت‌نام رایگان، نام کاربری یا شماره تماس و رمز عبور را وارد کن.');
   }
   if($('authModeToggle'))$('authModeToggle').onclick=()=>setAuthMode(authMode==='login'?'signup':'login');
   setAuthMode('login');
