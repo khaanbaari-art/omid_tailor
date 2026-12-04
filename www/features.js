@@ -94,7 +94,7 @@
  window.openSetting=function(name){
   if(history.state?.khayyarySetting!==name)history.pushState({...history.state,khayyarySetting:name},'',location.pathname+location.search+location.hash);
   const box=$('settingDetail');if(!box)return;box.hidden=false;box.classList.add('setting-fullscreen');document.body.classList.add('setting-open');
-  const names={profile:'نام و لوگوی خیاطی',measure:'مدیریت اندازه‌ها و مدل‌ها',appearance:'نمایش برنامه',backup:'پشتیبان‌گیری سروری',printer:'چاپ و پرینتر',support:'ارتباط با سازنده و پشتیبانی',admin:'مدیریت اشتراک‌ها'};
+  const names={profile:'مشخصات خیاطی',measure:'مدیریت اندازه‌ها و مدل‌ها',appearance:'نمایش برنامه',backup:'پشتیبان‌گیری سروری',printer:'چاپ و پرینتر',support:'ارتباط با سازنده و پشتیبانی',admin:'مدیریت اشتراک‌ها'};
   $('settingDetailTitle').textContent=names[name]||'تنظیمات';
   ['profile','measure','appearance','backup','printer','support','admin'].forEach(k=>{const el=$(k+'Settings');if(el)el.hidden=k!==name});
   if(name==='measure')renderSettings();
