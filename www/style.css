@@ -233,3 +233,19 @@ body.authenticated{background:#f5f8f6}
 @media(max-width:370px){.subscription-pill{display:none}.topbar-brand b{max-width:29vw}}
 
 .subscription-pill.expired{background:#fff0ef;color:#b64a45;border:1px solid #f4d7d4}
+
+/* Language picker and complete LTR presentation */
+.language-tool{cursor:pointer;font-family:Arial,sans-serif}
+.language-menu{position:absolute;z-index:80;top:62px;left:12px;min-width:150px;padding:7px;background:#fff;border:1px solid #dce8f0;border-radius:13px;box-shadow:0 12px 28px #17365d20;display:grid;gap:5px;direction:ltr}
+.language-menu[hidden]{display:none!important}
+.language-menu button{padding:11px 13px;text-align:left;background:#f4f8fb;color:#29475d;border:0;border-radius:9px;font-size:13px;font-weight:700}
+.language-menu button[aria-pressed="true"]{background:#e2f3ff;color:#17669f}
+.lang-en .app-sidebar{right:auto;left:0;direction:ltr;transform:translateX(-105%)}
+.lang-en body.sidebar-open .app-sidebar{transform:translateX(0)}
+.lang-en .sidebar-head,.lang-en .app-sidebar nav button{text-align:left;direction:ltr}
+.lang-en body>header,.lang-en body>main,.lang-en body>.site-footer{margin-right:0;margin-left:224px}
+.lang-en .topbar-brand{direction:ltr;margin-inline:8px auto}
+.lang-en .app-topbar{direction:ltr}
+.lang-en .app-sidebar nav button{justify-content:flex-start}
+.lang-en .app-sidebar nav button .nav-label{text-align:left}
+@media(max-width:700px){.lang-en body>header,.lang-en body>main,.lang-en body>.site-footer{margin-left:0}.lang-en .app-sidebar{transform:translateX(-105%)}.lang-en body.sidebar-open .app-sidebar{transform:translateX(0)}}
