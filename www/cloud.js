@@ -393,7 +393,7 @@
      window.khayyaryI18n?.setLanguage(lang,{persist:false});
      if(!user||!navigator.onLine){localStorage.setItem(profilePendingKey(id),'1');return true}
      try{
-       const {error}=await client.from('omid_profiles').update({language:lang}).eq('user_id',id);
+       const {error}=await client.from('omid_profiles').upsert({user_id:id,shop_name:cached.shop_name||'',logo_data:cached.logo_data??null,shop_address:cached.shop_address||'',shop_phone:cached.shop_phone||'',measurement_fields:cached.measurement_fields||[],model_options:cached.model_options||{},language:lang},{onConflict:'user_id'});
        if(error)throw error;
        localStorage.removeItem(profilePendingKey(id));
        return true;
