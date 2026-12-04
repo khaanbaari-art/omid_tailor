@@ -42,10 +42,25 @@
   if(save)save.hidden=customerWizardStep!==3;
  }
  window.customerWizardNext=function(){
-  if(customerWizardStep===1&&!$('cName').value.trim()){ $('cName').reportValidity();$('cName').focus();return; }
-  showCustomerWizardStep(customerWizardStep+1);
+  const name=$('cName');
+  if(customerWizardStep===1){
+   if(!name||!String(name.value||'').trim()){
+    if(name){name.setCustomValidity('لطفاً نام مشتری را وارد کنید.');name.reportValidity();name.focus();name.addEventListener('input',()=>name.setCustomValidity(''),{once:true});}
+    return false;
+   }
+   name.setCustomValidity('');
+  }
+  if(customerWizardStep<3){showCustomerWizardStep(customerWizardStep+1);$('customerDialog')?.querySelector('.customer-wizard-page.active')?.scrollIntoView?.({block:'nearest'});return true;}
+  return false;
  };
- window.customerWizardPrev=function(){showCustomerWizardStep(customerWizardStep-1)};
+ window.customerWizardPrev=function(){if(customerWizardStep>1)showCustomerWizardStep(customerWizardStep-1)};
+ // Re-bind the wizard controls after the form is present, avoiding stale inline handlers.
+ document.addEventListener('DOMContentLoaded',()=>{
+  const next=$('customerWizardNext'),prev=$('customerWizardPrev');
+  if(next)next.onclick=e=>{e.preventDefault();window.customerWizardNext()};
+  if(prev)prev.onclick=e=>{e.preventDefault();window.customerWizardPrev()};
+ });
+
  window.newCustomer=function(){
   if(!$('measureFields'))return baseNew();
   $('customerForm').reset();$('customerId').value='';renderFields([]);
