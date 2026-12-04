@@ -252,3 +252,11 @@ body.authenticated{background:#f5f8f6}
 
 /* Keep the approved login screen unchanged when the app switches to English. */
 #authGate{direction:rtl}
+
+/* Correct body-scoped selectors for the English sidebar and page offset. */
+body.lang-en .app-sidebar{right:auto;left:0;direction:ltr;transform:translateX(-105%)}
+body.lang-en.sidebar-open .app-sidebar{transform:translateX(0)}
+body.lang-en>header,body.lang-en>main,body.lang-en>.site-footer{margin-right:0;margin-left:224px}
+body.lang-en .sidebar-head,body.lang-en .app-sidebar nav button{text-align:left;direction:ltr}
+body.lang-en .app-sidebar nav button .nav-label{text-align:left}
+@media(max-width:700px){body.lang-en>header,body.lang-en>main,body.lang-en>.site-footer{margin-left:0}body.lang-en .app-sidebar{transform:translateX(-105%)}body.lang-en.sidebar-open .app-sidebar{transform:translateX(0)}}
