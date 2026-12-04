@@ -391,7 +391,7 @@
      localStorage.setItem(key,JSON.stringify(cached));
      localStorage.setItem('khayyaryLanguage:'+id,lang);
      window.khayyaryI18n?.setLanguage(lang,{persist:false});
-     if(!user||!navigator.onLine){if(user)localStorage.setItem(profilePendingKey(id),'1');return true}
+     if(!user||!navigator.onLine){localStorage.setItem(profilePendingKey(id),'1');return true}
      try{
        const {error}=await client.from('omid_profiles').update({language:lang}).eq('user_id',id);
        if(error)throw error;
