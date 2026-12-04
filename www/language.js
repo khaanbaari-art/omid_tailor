@@ -136,6 +136,7 @@
     } else {
       for(const key of keys) if(out.includes(key)) out=out.split(key).join(dict.get(key));
     }
+    out=out.replace(/،/g,',').replace(/[۰-۹٠-٩]/g,ch=>{const p='۰۱۲۳۴۵۶۷۸۹',a='٠١٢٣٤٥٦٧٨٩',i=p.indexOf(ch);return String(i>=0?i:a.indexOf(ch))});
     return out;
   }
   function processText(node){
