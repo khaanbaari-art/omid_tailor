@@ -90,7 +90,7 @@ window.openDebtDetail=function(id){
  let out='<div class="heading"><h3>'+esc(d.name)+'</h3><button type="button" onclick="document.getElementById(\'khDebtDetailDialog\').close()">بستن</button></div><p class="muted">شماره تماس: '+esc(d.phone||'ثبت نشده')+'</p>'+(d.note?'<p class="muted">'+esc(d.note)+'</p>':'')+
  '<div class="kh-balance"><span>مجموع طلب باقی‌مانده</span><br><strong>'+fmt(Math.max(0,bal))+' افغانی</strong></div><div class="kh-actions"><button class="primary" type="button" onclick="openDebtTransaction(\''+esc(d.id)+'\',\'debt\')">＋ طلب جدید</button><button type="button" onclick="openDebtTransaction(\''+esc(d.id)+'\',\'settlement\')" '+(bal<=0?'disabled':'')+'>− تسویه</button><button type="button" onclick="shareDebtTransactions(\''+esc(d.id)+'\')">اشتراک تراکنش‌ها</button><button type="button" onclick="exportDebtPdf(\''+esc(d.id)+'\')">ساخت PDF</button></div><h4>تاریخچه تراکنش‌ها</h4>';
  out+=tx.length?tx.map(t=>'<article class="kh-tx '+(t.type==='debt'?'debt':'settlement')+'"><b>'+(t.type==='debt'?'طلب جدید':'تسویه / پرداخت')+': '+fmt(t.amount)+' افغانی</b><p>'+esc(t.note||'بدون توضیحات')+'</p><small>تاریخ: '+esc(t.date||'—')+' · ساعت: '+esc(t.time||'—')+'</small></article>').join(''):'<p class="muted">هنوز تراکنشی ثبت نشده است.</p>';
- $('khDebtDetail').innerHTML=out;$('khDebtDetailDialog').showModal();
+ $('khDebtDetail').innerHTML=out;if(!$('khDebtDetailDialog').open)$('khDebtDetailDialog').showModal();
 };
 window.renderDebts=function(){
  if(!$('debtList'))return;
