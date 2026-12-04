@@ -231,3 +231,5 @@ body.authenticated{background:#f5f8f6}
  .menu-toggle{width:35px;flex-basis:35px;font-size:25px}
 }
 @media(max-width:370px){.subscription-pill{display:none}.topbar-brand b{max-width:29vw}}
+
+.subscription-pill.expired{background:#fff0ef;color:#b64a45;border:1px solid #f4d7d4}
