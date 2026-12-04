@@ -1,16 +1,31 @@
 <!doctype html><html lang="fa" dir="rtl"><head><script>try{const u=localStorage.getItem("omidBoundUser"),v=localStorage.getItem("omidOfflineEnabled");if(!navigator.onLine&&u&&v===u&&!localStorage.getItem("khayyaryExpiredUser"))document.documentElement.classList.add("ky-offline-start")}catch(e){}</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><meta name="theme-color" content="#103d32"><link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg"><title>خیاط‌یار | مدیریت هوشمند خیاطی</title><link rel="stylesheet" href="style.css"></head><body><section id="authGate" class="auth-gate"><div class="auth-card"><div class="auth-brand"><img src="icon.svg" alt="لوگوی خیاط‌یار"></div><h1>خیاط‌یار</h1><p>مدیریت هوشمند خیاطی</p><form id="authForm"><label id="authIdentifierLabel">نام کاربری یا شماره تلفن<input id="authEmail" name="loginIdentifier" type="text" inputmode="text" required autocomplete="off" placeholder="نام کاربری یا شماره تلفن"></label><label>رمز عبور<input id="authPassword" type="password" minlength="6" required autocomplete="current-password" placeholder="حداقل ۶ نویسه"></label><button class="gold" type="submit" id="authSubmit">ورود به حساب</button></form><button id="authModeToggle" class="auth-choice auth-mode-toggle" type="button">ساخت حساب رایگان</button><p id="authStatus" class="muted"></p><div id="licenseGate" hidden><h3>اشتراک خیاط‌یار پایان یافته است</h3><p>برای ادامه استفاده، اشتراک را تمدید کن. اطلاعات حساب و سوابق تو حذف نمی‌شود.</p><div class="actions"><a class="gold" href="https://wa.me/93791884210?text=%D8%B3%D9%84%D8%A7%D9%85%D8%8C%20%D8%A8%D8%B1%D8%A7%DB%8C%20%D8%AE%D8%B1%DB%8C%D8%AF%20%D8%A7%D8%B4%D8%AA%D8%B1%D8%A7%DA%A9%20%D8%AE%DB%8C%D8%A7%D8%B7%E2%80%8C%DB%8C%D8%A7%D8%B1%20%D8%B1%D8%A7%D9%87%D9%86%D9%85%D8%A7%DB%8C%DB%8C%20%D9%85%DB%8C%E2%80%8C%D8%AE%D9%88%D8%A7%D9%87%D9%85." target="_blank" rel="noopener">خرید اشتراک</a><a href="https://wa.me/93791884210?text=%D8%B3%D9%84%D8%A7%D9%85%D8%8C%20%D8%A8%D8%B1%D8%A7%DB%8C%20%D8%A7%D8%B1%D8%AA%D8%A8%D8%A7%D8%B7%20%D8%A8%D8%A7%20%D8%B3%D8%A7%D8%B2%D9%86%D8%AF%D9%87%20%D8%AE%DB%8C%D8%A7%D8%B7%E2%80%8C%DB%8C%D8%A7%D8%B1%20%D9%BE%DB%8C%D8%A7%D9%85%20%D8%AF%D8%A7%D8%B1%D9%85." target="_blank" rel="noopener">ارتباط با سازنده</a></div><button type="button" onclick="window.omidCloud?.renewLogin()">ورود برای فعال‌سازی اشتراک</button><label>کد فعال‌سازی<input id="activationCode" autocomplete="off"></label><button class="gold" onclick="window.omidCloud?.redeemCode()">فعال‌سازی اشتراک</button></div></div></section>
-<header><div class="brand"><div class="brand-mark" aria-hidden="true">✂</div><div><small>مدیریت هوشمند خیاطی</small><h1 id="shopHeading">خیاط‌یار</h1></div></div><div class="today"><span>تاریخ امروز</span><b id="today">----</b></div></header>
+<header class="app-topbar">
+<div class="topbar-tools">
+<button class="header-tool profile-tool" type="button" onclick="openSetting('profile')" aria-label="مشخصات خیاط"><span id="headerUserInitial">خ</span></button>
+<button class="header-tool" id="themeToggle" type="button" aria-label="تغییر حالت روشن و تاریک" onclick="toggleKhayyarTheme()">☾</button>
+<span class="header-tool language-tool" title="زبان برنامه: فارسی / دری" aria-label="زبان فارسی">◎</span>
+<span class="subscription-pill" id="subscriptionBadge">اشتراک</span>
+</div>
+<div class="topbar-brand"><img id="topbarShopLogo" src="icon.svg" alt="لوگوی خیاطی"><div><small>خیاط‌یار</small><b id="topbarShopName">مدیریت خیاطی</b></div></div>
+<button class="menu-toggle" type="button" onclick="toggleKhayyarSidebar()" aria-label="باز کردن فهرست">☰</button>
+</header>
+<div class="sidebar-backdrop" id="sidebarBackdrop" onclick="closeKhayyarSidebar()"></div>
+<aside class="app-sidebar" id="appSidebar" aria-label="فهرست برنامه">
+<div class="sidebar-head"><img id="sidebarShopLogo" src="icon.svg" alt="لوگوی خیاطی"><div><b id="sidebarShopName">خیاط‌یار</b><small>مدیریت هوشمند خیاطی</small></div><button type="button" onclick="closeKhayyarSidebar()" aria-label="بستن فهرست">‹</button></div>
+<div class="sidebar-section-title">اصلی</div>
 <nav aria-label="منوی اصلی">
-<button class="active" data-tab="home"><span class="nav-icon" aria-hidden="true">⌂</span><span class="nav-label">خانه</span></button>
-<button class="" data-tab="customers"><span class="nav-icon" aria-hidden="true">♙</span><span class="nav-label">مشتریان و اندازه‌ها</span></button>
-<button class="" data-tab="orders"><span class="nav-icon" aria-hidden="true">▤</span><span class="nav-label">سفارشات جاری</span></button>
-<button class="" data-tab="completed"><span class="nav-icon" aria-hidden="true">✓</span><span class="nav-label">تکمیل‌شده</span></button>
-<button class="" data-tab="debts"><span class="nav-icon" aria-hidden="true">◉</span><span class="nav-label">طلب‌ها</span></button>
-<button class="" data-tab="daily"><span class="nav-icon" aria-hidden="true">▥</span><span class="nav-label">گزارش و هزینه‌ها</span></button>
-<button class="" data-tab="dailyHistory"><span class="nav-icon" aria-hidden="true">◷</span><span class="nav-label">تاریخچه روزانه</span></button>
-<button class="" data-tab="finance"><span class="nav-icon" aria-hidden="true">▥</span><span class="nav-label">سود و نمودارها</span></button>
-<button class="" data-tab="settings"><span class="nav-icon" aria-hidden="true">⚙</span><span class="nav-label">تنظیمات</span></button>
+<button class="active" data-tab="home"><span class="nav-icon">⌂</span><span class="nav-label">صفحه مدیریت</span></button>
+<button data-tab="customers"><span class="nav-icon">♙</span><span class="nav-label">مشتریان</span></button>
+<button data-tab="orders"><span class="nav-icon">▤</span><span class="nav-label">سفارش‌ها</span></button>
+<button data-tab="completed"><span class="nav-icon">✓</span><span class="nav-label">تکمیل‌شده</span></button>
+<button data-tab="debts"><span class="nav-icon">◉</span><span class="nav-label">طلب‌ها</span></button>
+<button data-tab="daily"><span class="nav-icon">▥</span><span class="nav-label">مصارف و گزارش‌ها</span></button>
+<button data-tab="dailyHistory"><span class="nav-icon">◷</span><span class="nav-label">تاریخچه روزانه</span></button>
+<button data-tab="finance"><span class="nav-icon">▥</span><span class="nav-label">سود و نمودارها</span></button>
 </nav>
+<div class="sidebar-section-title">تنظیمات</div>
+<nav aria-label="تنظیمات"><button data-tab="settings"><span class="nav-icon">⚙</span><span class="nav-label">تنظیمات</span></button></nav>
+</aside>
 <main>
 <section id="home" class="tab active"><div class="hero-banner">
 <img src="images/hero-tailoring.jpg" alt="خیاطی و دوخت حرفه‌ای">
@@ -46,8 +61,11 @@
 <div id="profileSettings" hidden>
 <label>نام خیاطی<input id="shopNameInput" maxlength="80" placeholder="نام خیاطی خود را وارد کنید"></label>
 <label>لوگوی خیاطی<input id="shopLogoInput" type="file" accept="image/*"></label>
-<img id="shopLogoSettingPreview" class="profile-logo-preview" src="icon.svg" alt="پیش‌نمایش لوگو"><button type="button" onclick="window.omidCloud?.signOut()">خروج از حساب کاربری</button>
-<button class="gold" onclick="saveShopProfile()">ذخیره نام و لوگو</button><p id="profileStatus" class="muted"></p>
+<label>آدرس خیاطی<input id="shopAddressInput" maxlength="240" placeholder="آدرس کامل خیاطی"></label>
+<label>شماره تلفن خیاط<input id="shopPhoneInput" type="tel" inputmode="tel" maxlength="32" placeholder="شماره تماس خیاطی"></label>
+<img id="shopLogoSettingPreview" class="profile-logo-preview" src="icon.svg" alt="پیش‌نمایش لوگو">
+<button type="button" onclick="window.omidCloud?.signOut()">خروج از حساب کاربری</button>
+<button class="gold" onclick="saveShopProfile()">ذخیره مشخصات خیاطی</button><p id="profileStatus" class="muted"></p>
 </div>
 <div id="measureSettings" hidden>
 <p class="muted">نام اندازه‌ها و مدل‌های فرم مشتری را اضافه، ویرایش یا حذف کن. تغییرات برای حساب خودت ذخیره می‌شود.</p>
@@ -93,4 +111,21 @@
 <dialog id="receiptChoiceDialog"><div class="receipt-choice"><h3>سفارش با موفقیت ثبت شد</h3><p id="receiptChoiceOrder" class="muted"></p><div class="actions"><button class="gold" type="button" onclick="printChosenReceipt('customer')">چاپ رسید مشتری</button><button type="button" onclick="printChosenReceipt('tailor')">چاپ رسید خیاط</button><button type="button" onclick="closeDialog('receiptChoiceDialog')">بعداً چاپ می‌کنم</button></div></div></dialog>
 <dialog id="fabricDialog"><form id="fabricForm"><h3>ثبت خرید / ورود پارچه</h3><label>نام یا نوع پارچه<input id="fabricName" required placeholder="مثلاً تترون یا فاستونی"></label><label>کد یا رنگ (اختیاری)<input id="fabricCode"></label><label>مقدار خرید (متر)<input id="fabricQty" type="number" min="0.01" step="0.01" required></label><label>قیمت خرید هر متر (افغانی)<input id="fabricCost" type="number" min="0" required></label><label>تاریخ خرید<input id="fabricDate" required></label><div class="actions"><button class="gold" type="submit">ذخیره خرید</button><button type="button" onclick="closeDialog('fabricDialog')">انصراف</button></div></form></dialog>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script><script src="config.js"></script><script src="cloud.js"></script><script src="native-google.bundle.js"></script><script src="app.js"></script><script src="features.js"></script><script src="printer.bundle.js"></script></body></html>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script><script src="config.js"></script><script src="cloud.js"></script><script src="native-google.bundle.js"></script><script src="app.js"></script><script src="features.js"></script><script src="printer.bundle.js"></script>
+<script>
+function toggleKhayyarSidebar(){document.body.classList.toggle('sidebar-open')}
+function closeKhayyarSidebar(){document.body.classList.remove('sidebar-open')}
+function toggleKhayyarTheme(){
+ const root=document.documentElement,next=root.dataset.theme==='dark'?'light':'dark';
+ root.dataset.theme=next;localStorage.setItem('khayyaryTheme',next);
+ const btn=document.getElementById('themeToggle');if(btn)btn.textContent=next==='dark'?'☀':'☾';
+ const select=document.getElementById('themeMode');if(select)select.value=next;
+}
+(function(){
+ const saved=localStorage.getItem('khayyaryTheme')||'light';
+ document.documentElement.dataset.theme=saved;
+ const btn=document.getElementById('themeToggle');if(btn)btn.textContent=saved==='dark'?'☀':'☾';
+ document.addEventListener('change',e=>{if(e.target?.id==='themeMode'){document.documentElement.dataset.theme=e.target.value;localStorage.setItem('khayyaryTheme',e.target.value);const b=document.getElementById('themeToggle');if(b)b.textContent=e.target.value==='dark'?'☀':'☾'}});
+ document.addEventListener('click',e=>{if(e.target.closest('.app-sidebar nav button'))closeKhayyarSidebar()});
+})();
+</script></body></html>
