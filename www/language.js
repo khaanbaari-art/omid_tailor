@@ -92,7 +92,7 @@
     return out;
   }
   function processText(node){
-    if(!node||!node.parentElement||node.parentElement.closest('script,style,textarea,[data-no-translate]'))return;
+    if(!node||!node.parentElement||node.parentElement.closest('#authGate,script,style,textarea,[data-no-translate]'))return;
     let state=textState.get(node),current=node.nodeValue;
     if(!state){state={fa:current,last:current};textState.set(node,state)}
     else if(current!==state.last){state.fa=current;state.last=current}
@@ -101,7 +101,7 @@
   }
   const attrs=['placeholder','title','aria-label','alt'];
   function processElement(el){
-    if(!(el instanceof Element)||el.closest('[data-no-translate]'))return;
+    if(!(el instanceof Element)||el.closest('#authGate,[data-no-translate]'))return;
     let state=attrState.get(el);if(!state){state={};attrState.set(el,state)}
     for(const attr of attrs){
       if(!el.hasAttribute(attr))continue;
