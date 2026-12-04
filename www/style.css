@@ -249,3 +249,6 @@ body.authenticated{background:#f5f8f6}
 .lang-en .app-sidebar nav button{justify-content:flex-start}
 .lang-en .app-sidebar nav button .nav-label{text-align:left}
 @media(max-width:700px){.lang-en body>header,.lang-en body>main,.lang-en body>.site-footer{margin-left:0}.lang-en .app-sidebar{transform:translateX(-105%)}.lang-en body.sidebar-open .app-sidebar{transform:translateX(0)}}
+
+/* Keep the approved login screen unchanged when the app switches to English. */
+#authGate{direction:rtl}
