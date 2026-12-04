@@ -116,7 +116,12 @@
     ['علامت‌گذاری به‌عنوان خوانده‌شده','Mark as Read'],['هنوز پیامی دریافت نشده است.','No messages have been received yet.'],
     ['دریافت پیام‌ها ناموفق بود.','Could not load messages.'],['به‌روزرسانی پیام انجام نشد.','Message could not be updated.'],
     ['بدون شماره تماس','No phone number'],['سفارش شماره ','Order No. '],[' برای ',' for '],[' ثبت شد.',' saved.'],
-    ['آدرس: ','Address: '],['شماره تماس: ','Phone: '],['خیاطی','Tailoring'],['پارچه','Fabric'],['افغانی','AFN']
+    ['آدرس: ','Address: '],['شماره تماس: ','Phone: '],['خیاطی','Tailoring'],['پارچه','Fabric'],['افغانی','AFN'],['قد','Height'],['شانه','Shoulder'],['آستین','Sleeve'],['بغل','Side Width'],
+    ['شلوار','Trousers'],['یخن','Collar'],['دم پاچه','Trouser Hem'],['دم آستین','Sleeve Cuff'],
+    [' | یخن: ',' | Collar: '],[' | آستین: ',' | Sleeve: '],[' | کیسه: ',' | Pocket: '],[' | جزئیات اضافی: ',' | Extra Details: '],
+    ['یخن ','Collar '],['آستین ','Sleeve '],['کیسه ','Pocket '],['این مشتری ','This customer '],
+    [' سفارش ثبت‌شده دارد. پرونده مشتری حذف می‌شود اما سوابق سفارش حفظ خواهد شد.',' orders are registered. The customer profile will be deleted, but order history will remain.'],
+    ['این مشتری حذف شود؟','Delete this customer?'],['مبلغ معتبر نیست','Invalid amount'],['در حال ذخیره پشتیبان در Google Drive…','Saving backup to Google Drive…']
   ];
   const dict = new Map(pairs);
   const keys = [...dict.keys()].sort((a,b)=>b.length-a.length);
