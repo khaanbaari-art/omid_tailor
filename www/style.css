@@ -213,3 +213,10 @@ body.menu-open{overflow:hidden}
 .debt-customer-card:focus-visible{outline:2px solid #1876a5;outline-offset:2px}
 .admin-user-card .danger{background:#fff0f0;color:#a52b35;border:1px solid #f1caca}
 .side-language-indicator{display:flex;align-items:center;gap:8px;width:100%;border:0;background:transparent;color:inherit;text-align:right;padding:10px;cursor:pointer}
+
+/* English layout adjustments */
+body.english-interface{direction:ltr}
+body.english-interface .side-language-indicator{text-align:left}
+body.english-interface .side-menu{text-align:left}
+body.english-interface .topbar-actions{direction:ltr}
+body.english-interface .settings-grid,body.english-interface .settings-detail{text-align:left}
