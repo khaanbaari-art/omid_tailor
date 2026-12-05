@@ -18,7 +18,7 @@ window.handleKhayyaryBack=()=>{
 window.addEventListener('popstate',()=>{if(window.handleKhayyaryBack())history.pushState({khayyary:true},'','#app')});
 history.replaceState({khayyary:true},'','#app');history.pushState({khayyary:true},'','#app');
 document.addEventListener('DOMContentLoaded',()=>{
- const cap=window.Capacitor?.Plugins?.App;
+ const cap=window.KhayyaryApp||window.Capacitor?.Plugins?.App;
  cap?.addListener?.('backButton',()=>{if(!window.handleKhayyaryBack())cap.exitApp?.()});
 });
 document.querySelectorAll('nav button,.side-menu [data-tab]').forEach(b=>b.onclick=()=>{tab(b.dataset.tab);closeSideMenu()});
