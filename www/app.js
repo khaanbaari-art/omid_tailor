@@ -192,7 +192,7 @@ render();if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.j
 // گالری نمونه‌کارها
 const sampleDBPromise=new Promise((resolve,reject)=>{
  if(!window.indexedDB)return reject(new Error('IndexedDB unavailable'));
- const req=indexedDB.open('KhayyarySamplesDB',1);
+ const req=indexedDB.open('OmidSamplesDB',1);
  req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains('samples'))db.createObjectStore('samples',{keyPath:'id',autoIncrement:true})};
  req.onsuccess=()=>{const db=req.result;db.onversionchange=()=>db.close();resolve(db)};
  req.onerror=()=>reject(req.error||new Error('Database open failed'));
