@@ -49,7 +49,7 @@ $('orderForm').onsubmit=e=>{e.preventDefault();let c=db.customers.find(x=>x.id==
   for(let i=0;i<42;i++){
    const d=new Date(start.getFullYear(),start.getMonth(),start.getDate()+i-offset,12);
    const p=parts(d),inside=same(d,cursor),b=document.createElement('button');
-   b.type='button';b.textContent=String(p.day).replace(/\\d/g,n=>'۰۱۲۳۴۵۶۷۸۹'[Number(n)]);
+   b.type='button';b.textContent=String(p.day).replace(/\d/g,n=>'۰۱۲۳۴۵۶۷۸۹'[Number(n)]);
    b.disabled=!inside;b.setAttribute('aria-label',p.year+'/'+p.month+'/'+p.day);
    if(d.toDateString()===new Date().toDateString())b.classList.add('today');
    if(inside)b.addEventListener('click',()=>{
@@ -63,7 +63,7 @@ $('orderForm').onsubmit=e=>{e.preventDefault();let c=db.customers.find(x=>x.id==
   try{
    cursor=new Date();
    const value=document.getElementById('delivery')?.value||'';
-   const m=value.match(/^(\\d{3,4})\\/(\\d{1,2})\\/(\\d{1,2})$/);
+   const m=value.match(/^(\d{3,4})\/(\d{1,2})\/(\d{1,2})$/);
    if(m){const wanted=m.slice(1).map(Number);for(let n=-240;n<=240;n++){const d=new Date();d.setDate(d.getDate()+n);const p=parts(d);if(p.year===wanted[0]&&p.month===wanted[1]&&p.day===wanted[2]){cursor=d;break}}}
    render();document.getElementById('jalaliCalendarDialog').showModal();
   }catch(e){console.error('Solar Hijri calendar failed',e);alert('تقویم شمسی در این دستگاه باز نشد. برنامه را به‌روز کن و دوباره تلاش کن.')}
