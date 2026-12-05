@@ -203,3 +203,13 @@ body.menu-open{overflow:hidden}
 @media(max-width:430px){.app-topbar{gap:7px;padding:10px}.topbar-actions{gap:5px}.profile-menu-toggle,.menu-toggle{width:38px;height:38px;min-width:38px}.subscription-badge{min-width:38px;padding:7px}.brand-mark{width:46px;height:46px;min-width:46px}.brand-mark svg{width:32px;height:32px}.profile-menu{top:68px;right:10px}}
 @media(prefers-reduced-motion:reduce){.customer-list-card{transition:none}}
 
+
+/* Isolated UI refinements for the seven requested controls */
+.language-toggle{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:42px;padding:7px 10px;border:1px solid #dce8f2;border-radius:13px;background:#f3f9fc;color:#176b94;font-weight:800}
+.topbar-actions{direction:rtl}
+.topbar-actions #sideMenuToggle{order:-1}
+.nav-icon{display:inline-grid;place-items:center;min-width:24px;margin-inline-end:7px;font-size:17px;color:#1876a5}
+.debt-customer-card{cursor:pointer;transition:box-shadow .15s,border-color .15s}
+.debt-customer-card:focus-visible{outline:2px solid #1876a5;outline-offset:2px}
+.admin-user-card .danger{background:#fff0f0;color:#a52b35;border:1px solid #f1caca}
+.side-language-indicator{display:flex;align-items:center;gap:8px;width:100%;border:0;background:transparent;color:inherit;text-align:right;padding:10px;cursor:pointer}
