@@ -1,3 +1,6 @@
+import { App } from '@capacitor/app';
+window.KhayyaryApp = App;
+
 import { SocialLogin } from '@capgo/capacitor-social-login';
 
 let initialized = false;
