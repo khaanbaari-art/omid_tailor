@@ -524,6 +524,7 @@ window.loadAdminLicenses=async function(){
 };
 window.deleteAdminUser=async function(id){
  if(!id)return alert('شناسه کاربر معتبر نیست.');
+ if(String(id)===String(localStorage.getItem('omidBoundUser')||''))return alert('حساب مدیر اصلی قابل حذف نیست.');
  if(!confirm('این کاربر و دسترسی حساب او حذف شود؟ این عمل برگشت‌پذیر نیست.'))return;
  try{const ok=await window.omidCloud?.deleteUser?.(id);if(!ok)throw new Error('سرور حذف کاربر را تأیید نکرد.');await window.loadAdminLicenses();alert('کاربر حذف شد.')}
  catch(e){alert('حذف کاربر انجام نشد: '+(e.message||'خطا'))}
