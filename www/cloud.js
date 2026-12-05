@@ -297,7 +297,8 @@
     e.preventDefault();
     if(!client){say('اتصال سرویس حساب کاربری برقرار نیست.',true);return}
     const identifier=$('authEmail').value.trim(),password=$('authPassword').value;
-    const button=$('authSubmit');button.disabled=true;
+    const button=$('authSubmit'),buttonLabel=button?.textContent||'ورود به حساب';
+    if(button){button.disabled=true;button.textContent='در حال ورود...'}
     try{
       const {data,error}=await client.functions.invoke('khayyary-auth',{body:{action:authMode,identifier,password}});
       if(error){
@@ -318,7 +319,7 @@
         setAuthMode('login');
       }else throw new Error(data?.error||'ورود انجام نشد.');
     }catch(err){say(err.message||'ورود انجام نشد.',true)}
-    finally{button.disabled=false}
+    finally{if(button){button.disabled=false;button.textContent=buttonLabel}}
   }
   $('shopLogoInput')?.addEventListener('change',e=>{
     const file=e.target.files?.[0];if(!file)return;
