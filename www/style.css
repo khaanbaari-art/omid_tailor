@@ -111,3 +111,16 @@ body:not(.authenticated)>header,body:not(.authenticated)>nav,body:not(.authentic
 .support-fab{position:fixed;z-index:20;left:16px;bottom:18px;width:52px;height:52px;border-radius:50%;background:#176f73;color:#fff;border:3px solid #fff;box-shadow:0 8px 24px #17365d35;font-size:25px;font-weight:800;display:grid;place-items:center}
 
 .printer-controls{display:grid;gap:10px;margin-top:12px}.printer-specs{display:grid;grid-template-columns:1fr 1fr;gap:8px}.printer-specs div{padding:10px;background:#f2f7fa;border-radius:10px;display:grid;gap:4px}.printer-specs span{font-size:10px;color:#7b8998}.printer-specs b{font-size:11px;color:#284a62}.printer-select-label{display:block}
+
+/* Dashboard polish and password recovery controls */
+header{padding-top:calc(18px + env(safe-area-inset-top,0px))}
+.stats article{box-shadow:0 8px 22px rgba(24,55,88,.09);transition:transform .38s cubic-bezier(.2,.75,.25,1),box-shadow .38s ease}
+.stats article:hover{transform:translateY(-4px);box-shadow:0 13px 28px rgba(24,55,88,.14)}
+.tab.active .stats article{animation:dashboardCardIn .55s both}
+.tab.active .stats article:nth-child(2){animation-delay:.06s}.tab.active .stats article:nth-child(3){animation-delay:.12s}.tab.active .stats article:nth-child(4){animation-delay:.18s}
+@keyframes dashboardCardIn{from{opacity:.35;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.support-fab{display:grid;place-items:center}.support-fab svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.password-reset-admin{margin-top:20px;padding-top:14px;border-top:1px solid #e7edf4}
+.password-reset-card{display:grid;gap:8px;padding:13px;border:1px solid #e4ebf2;border-radius:13px;background:#f9fbfd}
+.password-reset-card small{color:#7b8795;font-size:10px}
+@media(prefers-reduced-motion:reduce){.stats article,.tab.active .stats article{animation:none;transition:none}}
