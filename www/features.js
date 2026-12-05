@@ -137,10 +137,20 @@ window.logoutFromMenu=async function(){if($('profileMenu'))$('profileMenu').hidd
  };
  window.copyActivationCode=function(){const code=$('newActivationCode')?.querySelector('b')?.textContent;if(code&&navigator.clipboard)navigator.clipboard.writeText(code).then(()=>alert('کد کپی شد.'))};
  window.loadAdminLicenses=async function(){
-  const host=$('adminLicenseList');if(!host)return;if(!window.KHAYYARY_ADMIN){host.textContent='دسترسی مدیر لازم است.';return}
+  const host=$('adminLicenseList');if(!host)return;
+  if(!window.KHAYYARY_ADMIN){host.innerHTML='<p class="muted">دسترسی مدیر لازم است.</p>';return}
   host.innerHTML='<p class="muted">در حال دریافت کاربران...</p>';
-  try{const rows=await window.omidCloud?.loadLicenses?.()||[];host.innerHTML=rows.map(x=>'<article class="item"><b>'+escValue(x.login_id||x.email||'کاربر')+'</b><small>'+escValue(x.email||'')+'</small><p>طرح: '+escValue(x.plan)+' · پایان: '+(x.expires_at?new Date(x.expires_at).toLocaleDateString('fa-IR'):'بدون انقضا')+' · وضعیت: '+(x.active?'فعال':'منقضی')+'</p></article>').join('')||'<p class="muted">کاربری ثبت نشده است.</p>'}
-  catch(e){host.innerHTML='<p class="muted">دریافت فهرست ناموفق بود.</p>'}
+  try{
+   const rows=await window.omidCloud?.loadLicenses?.()||[];
+   host.innerHTML=rows.map(row=>{
+    const id=String(row.user_id||row.id||'');
+    const shop=row.shop_name||row.business_name||row.username||row.email||'نام خیاطی ثبت نشده';
+    const expiry=row.plan==='admin'?'دائمی':(row.expires_at?new Date(row.expires_at).toLocaleDateString('fa-IR'):'ثبت نشده');
+    const state=row.plan==='admin'?'مدیر اصلی':(row.active===false?'غیرفعال':'فعال');
+    const deleteAction=(row.plan==='admin'||id===String(localStorage.getItem('omidBoundUser')||''))?'':'<button type="button" class="danger" data-user-id="'+escValue(id)+'" onclick="deleteAdminUser(this.dataset.userId)">حذف کاربر</button>';
+    return '<article class="item admin-user-card"><b>'+escValue(shop)+'</b><small>'+escValue(row.email||row.login_id||'')+'</small><p>اعتبار اشتراک: '+escValue(expiry)+' · وضعیت: '+escValue(state)+'</p>'+deleteAction+'</article>';
+   }).join('')||'<p class="muted">کاربری ثبت نشده است.</p>';
+  }catch(e){host.innerHTML='<p class="muted">بارگذاری کاربران ناموفق بود: '+escValue(e.message||'خطا')+'</p>'}
  };
 
  window.renderSupportInbox=async function(){
