@@ -167,3 +167,5 @@ main{padding:0 14px 28px}.hero-banner{margin:0 0 24px;min-height:270px;border-ra
 .side-language-indicator{display:flex;align-items:center;gap:10px;padding:13px 14px;border:1px solid #dceaf4;border-radius:13px;background:#edf7fb;color:#087b98;font-size:13px}
 .side-language-indicator>span{font-size:21px}
 body.menu-open{overflow:hidden}
+
+.subscription-icon svg{display:block;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
