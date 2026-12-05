@@ -155,18 +155,33 @@
     return JSON.parse(await new Response(stream).text());
   }
   async function syncBackup(){
-    if(!user||busy)return false; busy=true;
+    if(!user||busy)return false;
+    busy=true;
     try{
-      const syncUserId=user.id;
-      cloudSay('آماده‌سازی و فشرده‌سازی اطلاعات...');const payload=await packBackup(localData());
+      cloudSay('در حال بررسی نشست امن حساب...');
+      const {data:authData,error:authError}=await client.auth.getUser();
+      if(authError)throw authError;
+      const authenticatedId=authData?.user?.id;
+      if(!authenticatedId)throw new Error('نشست حساب معتبر نیست؛ دوباره وارد حساب شو.');
+      if(authenticatedId!==user.id)throw new Error('شناسه نشست با حساب فعال یکسان نیست؛ برای حفظ امنیت، پشتیبان ارسال نشد.');
+      const syncUserId=authenticatedId;
+      cloudSay('آماده‌سازی و فشرده‌سازی اطلاعات...');
+      const payload=await packBackup(localData());
       cloudSay('در حال ارسال پشتیبان به سرور...');
       const syncedAt=new Date().toISOString();
-      const {error}=await client.from('omid_backups').upsert({user_id:syncUserId,payload,updated_at:syncedAt},{onConflict:'user_id'});
+      const {error}=await client.from('omid_backups').upsert(
+        {user_id:syncUserId,payload,updated_at:syncedAt},
+        {onConflict:'user_id'}
+      );
       if(error)throw error;
-      localStorage.setItem(userDbSyncedKey(syncUserId),new Date().toISOString());
-      cloudSay('پشتیبان سرور با موفقیت به‌روز شد · '+new Date().toLocaleString('fa-IR'));return true;
-    }catch(e){cloudSay('ذخیره در سرور ناموفق بود: '+(e.message||'خطای اتصال'));return false}
-    finally{busy=false}
+      localStorage.setItem(userDbSyncedKey(syncUserId),syncedAt);
+      cloudSay('پشتیبان سرور با موفقیت به‌روز شد · '+new Date().toLocaleString('fa-IR'));
+      return true;
+    }catch(e){
+      cloudSay('ذخیره در سرور ناموفق بود: '+(e.message||'خطای اتصال'));
+      console.error('Khayyary server backup failed',e);
+      return false;
+    }finally{busy=false}
   }
   async function loadAccount(){
     if(!user)return;
@@ -351,9 +366,29 @@
   async function restoreNow(){
     if(!user)return;
     if(!confirm('اطلاعات فعلی این دستگاه با پشتیبان سرور جایگزین شود؟'))return;
-    const {data,error}=await client.from('omid_backups').select('payload').eq('user_id',user.id).maybeSingle();
-    if(error||!data?.payload){cloudSay('پشتیبان قابل بازیابی پیدا نشد.');return}
-    const restored=await unpackBackup(data.payload);localStorage.setItem('omidDB',JSON.stringify(restored));localStorage.setItem(userDbUpdatedKey(user.id),new Date().toISOString());localStorage.setItem(userDbSyncedKey(user.id),new Date().toISOString());localStorage.setItem('omidBoundUser',user.id);location.reload();
+    try{
+      const {data:authData,error:authError}=await client.auth.getUser();
+      if(authError)throw authError;
+      const authenticatedId=authData?.user?.id;
+      if(!authenticatedId||authenticatedId!==user.id)throw new Error('نشست حساب معتبر نیست؛ دوباره وارد شو.');
+      cloudSay('در حال دریافت پشتیبان حساب...');
+      const {data,error}=await client.from('omid_backups').select('payload,updated_at').eq('user_id',authenticatedId).maybeSingle();
+      if(error)throw error;
+      if(!data?.payload)throw new Error('برای این حساب هنوز پشتیبانی روی سرور وجود ندارد.');
+      const restored=await unpackBackup(data.payload);
+      if(!Array.isArray(restored.customers)||!Array.isArray(restored.orders))throw new Error('ساختار پشتیبان معتبر نیست.');
+      restored.debtEntries||=[];restored.expenses||=[];
+      localStorage.setItem('omidDB',JSON.stringify(restored));
+      const stamp=data.updated_at||new Date().toISOString();
+      localStorage.setItem(userDbUpdatedKey(authenticatedId),stamp);
+      localStorage.setItem(userDbSyncedKey(authenticatedId),stamp);
+      localStorage.setItem('omidBoundUser',authenticatedId);
+      cloudSay('بازیابی پشتیبان با موفقیت انجام شد.');
+      setTimeout(()=>location.reload(),500);
+    }catch(e){
+      cloudSay('بازیابی ناموفق بود: '+(e.message||'خطای اتصال'));
+      console.error('Khayyary server restore failed',e);
+    }
   }
   async function signOut(){
     if(user){
