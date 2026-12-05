@@ -23,6 +23,7 @@
     return {plan:cached.plan||'trial',active:cached.plan==='admin'||(cached.active===true&&daysRemaining>0),expires_at:cached.expires_at||null,daysRemaining};
   }
   const gate = (show, license=false) => {
+    document.documentElement.classList.add('auth-ready');
     document.documentElement.classList.remove('ky-offline-start');
     document.body.classList.toggle('authenticated',!show);
     if($('authGate')) $('authGate').hidden=!show;
