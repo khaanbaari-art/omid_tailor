@@ -90,20 +90,24 @@
   refreshModels();renderSettings();
  };
  window.openSetting=function(name){
-  const box=$('settingDetail');if(!box)return;box.hidden=false;
-  const names={profile:'نام و لوگوی خیاطی',measure:'مدیریت اندازه‌ها و مدل‌ها',appearance:'نمایش برنامه',backup:'پشتیبان‌گیری سروری',printer:'چاپ و پرینتر',support:'ارتباط با سازنده و پشتیبانی',admin:'مدیریت اشتراک‌ها'};
-  $('settingDetailTitle').textContent=names[name]||'تنظیمات';
+  const box=$('settingDetail'),grid=document.querySelector('#settings .settings-grid'),title=$('settingDetailTitle');if(!box)return;
+  box.hidden=false;if(grid)grid.hidden=true;
+  const names={profile:'پروفایل خیاطی',measure:'مدیریت اندازه‌ها و مدل‌ها',appearance:'نمایش برنامه',backup:'پشتیبان‌گیری',printer:'چاپ و پرینتر',admin:'مدیریت اشتراک‌ها'};
+  if(title)title.textContent=names[name]||'تنظیمات';
   ['profile','measure','appearance','backup','printer','support','admin'].forEach(k=>{const el=$(k+'Settings');if(el)el.hidden=k!==name});
   if(name==='measure')renderSettings();
-  if($('supportInbox'))$('supportInbox').hidden=!(name==='support'&&window.KHAYYARY_ADMIN);if(name==='support'&&window.KHAYYARY_ADMIN)window.renderSupportInbox?.();
   if(name==='admin'&&window.KHAYYARY_ADMIN)window.loadAdminLicenses?.();
   if(name==='profile'){
    const p=window.omidCloud?.getProfile?.()||{};
    if($('shopNameInput'))$('shopNameInput').value=p.shop_name||'';
-   if(p.logo_data){$('shopLogoSettingPreview').src=p.logo_data}
+   if(p.logo_data&&$('shopLogoSettingPreview'))$('shopLogoSettingPreview').src=p.logo_data;
   }
- };
- window.closeSetting=function(){if($('settingDetail'))$('settingDetail').hidden=true};
+};
+window.closeSetting=function(){if($('settingDetail'))$('settingDetail').hidden=true;const grid=document.querySelector('#settings .settings-grid');if(grid)grid.hidden=false};
+window.openSupportWhatsApp=function(){const url='https://wa.me/93791884210?text='+encodeURIComponent('سلام، برای پشتیبانی خیاط‌یار راهنمایی می‌خواهم.');window.open(url,'_blank','noopener')};
+window.toggleProfileMenu=function(){const menu=$('profileMenu'),button=$('profileMenuToggle');if(!menu)return;menu.hidden=!menu.hidden;if(button)button.setAttribute('aria-expanded',String(!menu.hidden))};
+window.openProfileFromMenu=function(){if($('profileMenu'))$('profileMenu').hidden=true;if($('profileMenuToggle'))$('profileMenuToggle').setAttribute('aria-expanded','false');tab('settings');openSetting('profile')};
+window.logoutFromMenu=async function(){if($('profileMenu'))$('profileMenu').hidden=true;if($('profileMenuToggle'))$('profileMenuToggle').setAttribute('aria-expanded','false');if(window.omidCloud?.signOut)await window.omidCloud.signOut()};
  function isoToday(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
  function customerDate(c){if(c.createdAt)return String(c.createdAt).slice(0,10);const n=Number(c.id);return n>100000000000?(()=>{const d=new Date(n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')})():''}
  function renderToday(){
