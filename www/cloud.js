@@ -286,6 +286,7 @@
           refresh_token:data.session.refresh_token
         });
         if(sessionError)throw sessionError;
+        localStorage.setItem('khayyaryLoginIdentifier',identifier);
         say(authMode==='signup'?'حساب ساخته شد. در حال ورود...':'ورود موفق بود.');
         // The auth state listener handles the new session exactly once.
       }else if(data?.created){
@@ -482,7 +483,7 @@
     queueSave(){if(!user)return;localStorage.setItem('omidBoundUser',user.id);try{localStorage.setItem(userDbUpdatedKey(user.id),new Date().toISOString())}catch{}clearTimeout(timer);timer=setTimeout(syncBackup,1300)},
     renewLogin,
     backupNow:syncBackup,restoreNow,redeemCode,signOut,
-    getProfile:()=>profile,saveProfile
+    getProfile:()=>profile,getUsername:()=>localStorage.getItem('khayyaryLoginIdentifier')||user?.email||user?.phone||'',saveProfile
   };
   window.changeAccountPassword=async()=>{
     const password=$('newAccountPassword')?.value||'',confirmPassword=$('confirmAccountPassword')?.value||'';
