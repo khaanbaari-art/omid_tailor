@@ -69,8 +69,10 @@
     applyProfile();
   }
   async function getProfile(){
-    if(localStorage.getItem(profilePendingKey(user.id))==='1'){
-      const cached=(()=>{try{return JSON.parse(localStorage.getItem(profileKey(user.id))||'{}')||{}}catch{return {}}})();
+    const profileUserId=user?.id;
+    if(!profileUserId)return;
+    if(localStorage.getItem(profilePendingKey(profileUserId))==='1'){
+      const cached=(()=>{try{return JSON.parse(localStorage.getItem(profileKey(profileUserId))||'{}')||{}}catch{return {}}})();
       const {error:pendingError}=await client.from('omid_profiles').update({
         shop_name:cached.shop_name||'',
         logo_data:cached.logo_data??null,
@@ -79,14 +81,16 @@
         measurement_fields:cached.measurement_fields||[],
         model_options:cached.model_options||{},
         language:cached.language==='en'?'en':'fa'
-      }).eq('user_id',user.id);
+      }).eq('user_id',profileUserId);
       if(pendingError)throw pendingError;
-      localStorage.removeItem(profilePendingKey(user.id));
+      if(user?.id!==profileUserId)return;
+      localStorage.removeItem(profilePendingKey(profileUserId));
     }
-    const {data,error}=await client.from('omid_profiles').select('*').eq('user_id',user.id).maybeSingle();
+    const {data,error}=await client.from('omid_profiles').select('*') .eq('user_id',profileUserId).maybeSingle();
     if(error) throw error;
+    if(user?.id!==profileUserId)return;
     profile=data||{};
-    localStorage.setItem(profileKey(user.id),JSON.stringify(profile));
+    localStorage.setItem(profileKey(profileUserId),JSON.stringify(profile));
     applyProfile();
   }
   async function expireAccount(){
@@ -369,11 +373,14 @@
     say('اشتراک فعال شد.');activeLoadUserId=null;await loadAccount();
   }
   async function restoreNow(){
-    if(!user)return;
+    const restoreUserId=user?.id;
+    if(!restoreUserId||localStorage.getItem('omidBoundUser')!==restoreUserId)return;
     if(!confirm('اطلاعات فعلی این دستگاه با پشتیبان سرور جایگزین شود؟'))return;
-    const {data,error}=await client.from('omid_backups').select('payload').eq('user_id',user.id).maybeSingle();
+    const {data,error}=await client.from('omid_backups').select('payload').eq('user_id',restoreUserId).maybeSingle();
     if(error||!data?.payload){cloudSay('پشتیبان قابل بازیابی پیدا نشد.');return}
-    const restored=await unpackBackup(data.payload);localStorage.setItem('omidDB',JSON.stringify(restored));localStorage.setItem(userDbUpdatedKey(user.id),new Date().toISOString());localStorage.setItem(userDbSyncedKey(user.id),new Date().toISOString());localStorage.setItem('omidBoundUser',user.id);location.reload();
+    const restored=await unpackBackup(data.payload);
+    if(user?.id!==restoreUserId||localStorage.getItem('omidBoundUser')!==restoreUserId)return;
+    localStorage.setItem('omidDB',JSON.stringify(restored));localStorage.setItem(userDbUpdatedKey(restoreUserId),new Date().toISOString());localStorage.setItem(userDbSyncedKey(restoreUserId),new Date().toISOString());localStorage.setItem('omidBoundUser',restoreUserId);location.reload();
   }
   async function signOut(){
     if(user){
