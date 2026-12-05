@@ -202,3 +202,6 @@ body.menu-open{overflow:hidden}
 #settings .settings-grid[hidden]{display:none!important}
 @media(max-width:430px){.app-topbar{gap:7px;padding:10px}.topbar-actions{gap:5px}.profile-menu-toggle,.menu-toggle{width:38px;height:38px;min-width:38px}.subscription-badge{min-width:38px;padding:7px}.brand-mark{width:46px;height:46px;min-width:46px}.brand-mark svg{width:32px;height:32px}.profile-menu{top:68px;right:10px}}
 @media(prefers-reduced-motion:reduce){.customer-list-card{transition:none}}
+
+/* Keep the approved login screen hidden until the saved session is checked. */
+html:not(.auth-ready) #authGate{visibility:hidden}
