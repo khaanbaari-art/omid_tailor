@@ -145,7 +145,7 @@ function debtEntryFileText(id){
  const x=db.debtEntries.find(v=>String(v.id)===String(id)&&!v.customerId);if(!x)return '';
  const out=['پرونده بدهکار - خیاط‌یار','نام: '+(x.party||'ثبت نشده'),'شماره تماس: '+(x.phone||'ثبت نشده'),'شرح: '+(x.description||'طلب ثبت‌شده'),'مانده: '+debtMoney(x.balance)+' افغانی','','تاریخچه تراکنش‌ها:'];
  (x.transactions||[]).forEach(t=>out.push((t.type==='increase'?'طلب جدید':'تسویه')+' | '+debtMoney(t.amount)+' افغانی | '+(t.date||'—')+' | '+(t.note||'')));
- return out.join('\\n');
+ return out.join('\n');
 }
 window.openDebtFile=id=>{
  const d=customerDebtData(id),dialog=$('debtFileDialog');let rows=[];
@@ -172,7 +172,7 @@ window.printDebtFile=()=>{
  const dialog=$('debtFileDialog'),entryId=dialog.dataset.debtEntryId,id=dialog.dataset.customerId;
  const d=entryId?db.debtEntries.find(x=>String(x.id)===String(entryId)):customerDebtData(id),text=entryId?debtEntryFileText(entryId):debtFileText(id);
  if(!text||!d)return;
- const name=entryId?(d.party||'بدهکار'):(d.customer?.name||'مشتری'),body=text.split('\\n').map(x=>'<p>'+esc(x)+'</p>').join(''),w=window.open('','_blank');
+ const name=entryId?(d.party||'بدهکار'):(d.customer?.name||'مشتری'),body=text.split('\n').map(x=>'<p>'+esc(x)+'</p>').join(''),w=window.open('','_blank');
  if(!w)return alert('اجازه بازکردن پنجره چاپ را بده.');
  w.document.write('<!doctype html><html lang="fa" dir="rtl"><meta charset="utf-8"><title>پرونده بدهی</title><style>body{font-family:Tahoma;padding:24px;line-height:1.9;color:#173e61}p{border-bottom:1px solid #eee;padding:4px}</style><h2>پرونده بدهکار - '+esc(name)+'</h2>'+body+'<button onclick="window.print()">چاپ / ذخیره PDF</button></html>');w.document.close();
 };
