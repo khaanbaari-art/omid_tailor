@@ -217,3 +217,18 @@ body.menu-open{overflow:hidden}
 .order-detail-dialog{max-height:82vh;overflow:auto;min-width:min(88vw,420px)}.order-detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}.order-detail-grid>div{display:grid;gap:4px;padding:11px;background:#f3f8fc;border:1px solid #e2ebf2;border-radius:12px}.order-detail-grid small{color:#71869a}.order-detail-grid b{color:#23435e}
 .date-picker-label input{width:100%;min-height:48px;padding:12px;border:1px solid #b8d2e3;border-radius:13px;background:#f3f8fc}
 .customer-detail-actions{flex-wrap:wrap}.customer-detail-actions button{flex:1 1 45%}
+
+.jalali-calendar-trigger{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:48px;border:1px solid #b8d2e3;border-radius:13px;background:linear-gradient(135deg,#eef7ff,#e8f5fb);color:#126b98;font-weight:800}
+.jalali-calendar-dialog{width:min(92vw,370px);border:1px solid #dceaf4;border-radius:23px;padding:18px;background:#fff;box-shadow:0 20px 55px rgba(20,54,90,.22)}
+.jalali-calendar-dialog::backdrop{background:rgba(12,31,55,.42);backdrop-filter:blur(3px)}
+.jalali-calendar-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:17px;color:#17466c}
+.jalali-calendar-head strong{font-size:16px}.jalali-calendar-head button{width:38px;height:38px;border:0;border-radius:12px;background:#edf6fd;color:#087eae;font-size:25px}
+.jalali-weekdays,.jalali-calendar-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;text-align:center}
+.jalali-weekdays{margin-bottom:7px;color:#7890a5;font-size:12px;font-weight:800}
+.jalali-calendar-days button{min-width:0;height:39px;border:1px solid transparent;border-radius:11px;background:#f5f9fd;color:#234a68;font-size:13px}
+.jalali-calendar-days button:disabled{visibility:hidden}.jalali-calendar-days button.today{border-color:#0b91b6;color:#087ca4;font-weight:900}
+.jalali-calendar-footer{display:flex;gap:10px;margin-top:15px;padding-top:13px;border-top:1px solid #edf2f7}.jalali-calendar-footer button{flex:1}
+.section-icon{width:19px;height:19px;flex:0 0 19px;display:inline-block;vertical-align:middle}
+.side-menu-links button{display:flex;align-items:center;gap:12px}.side-menu-links button .section-icon{color:#0b84b5}
+.settings-icon-wrap{display:grid;place-items:center}.settings-icon-wrap .section-icon{width:22px;height:22px}
+.print-action{display:inline-flex;align-items:center;justify-content:center;gap:9px}
