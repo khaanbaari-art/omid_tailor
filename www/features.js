@@ -147,7 +147,7 @@ window.logoutFromMenu=async function(){if($('profileMenu'))$('profileMenu').hidd
     const shop=row.shop_name||row.business_name||row.username||row.email||'نام خیاطی ثبت نشده';
     const expiry=row.plan==='admin'?'دائمی':(row.expires_at?new Date(row.expires_at).toLocaleDateString('fa-IR'):'ثبت نشده');
     const state=row.plan==='admin'?'مدیر اصلی':(row.active===false?'غیرفعال':'فعال');
-    const deleteAction=row.plan==='admin'?'':('<button type="button" class="danger" onclick="deleteAdminUser(\\''+escValue(id).replace(/'/g,'&#39;')+'\\')">حذف کاربر</button>');
+    const deleteAction=row.plan==='admin'?'':'<button type="button" class="danger" data-user-id="'+escValue(id)+'" onclick="deleteAdminUser(this.dataset.userId)">حذف کاربر</button>';
     return '<article class="item admin-user-card"><b>'+escValue(shop)+'</b><small>'+escValue(row.email||row.login_id||'')+'</small><p>اعتبار اشتراک: '+escValue(expiry)+' · وضعیت: '+escValue(state)+'</p>'+deleteAction+'</article>';
    }).join('')||'<p class="muted">کاربری ثبت نشده است.</p>';
   }catch(e){host.innerHTML='<p class="muted">بارگذاری کاربران ناموفق بود: '+escValue(e.message||'خطا')+'</p>'}
