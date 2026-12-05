@@ -34,15 +34,28 @@
  window.newCustomer=function(){
   if(!$('measureFields'))return baseNew();
   $('customerForm').reset();$('customerId').value='';renderFields([]);
-  $('customerTitle').textContent='ثبت مشتری و اندازه‌ها';$('customerDialog').showModal();
+  $('customerTitle').textContent='ثبت مشتری و اندازه‌ها';window.showCustomerWizardStep(1);$('customerDialog').showModal();
  };
  window.editCustomer=function(id){
   const c=db.customers.find(x=>x.id===id);if(!c)return;
   $('customerForm').reset();$('customerId').value=id;$('cName').value=c.name||'';$('cPhone').value=c.phone||'';if($('customerDetails'))$('customerDetails').value=c.details||'';
   renderFields(window.measureValuesFor(c));window.measureValuesFor(c).forEach((v,i)=>{if($('m'+i))$('m'+i).value=v||''});
   [['collar',c.collar],['sleeve',c.sleeve],['bag',c.bag]].forEach(([id,value])=>{const el=$(id);if(value&&el&&!Array.from(el.options).some(o=>o.value===value))el.add(new Option(value+' (مدل قبلی)',value));if(el)el.value=value||''});
-  $('customerTitle').textContent='ویرایش پرونده مشتری';$('customerDialog').showModal();
+  $('customerTitle').textContent='ویرایش پرونده مشتری';window.showCustomerWizardStep(1);$('customerDialog').showModal();
  };
+ function setCustomerWizardStep(step){
+  const current=Math.max(1,Math.min(3,Number(step)||1));
+  document.querySelectorAll('[data-customer-step]').forEach(section=>{const active=Number(section.dataset.customerStep)===current;section.hidden=!active;section.classList.toggle('active',active)});
+  document.querySelectorAll('.wizard-dot').forEach((dot,index)=>{dot.classList.toggle('active',index<current);dot.classList.toggle('current',index+1===current)});
+  const form=$('customerForm');if(form)form.dataset.step=String(current);
+ }
+ window.showCustomerWizardStep=setCustomerWizardStep;
+ window.customerWizardNext=function(){
+  const step=Number($('customerForm')?.dataset.step||1);
+  if(step===1&&!$('cName').reportValidity())return;
+  setCustomerWizardStep(step+1);
+ };
+ window.customerWizardBack=function(){setCustomerWizardStep(Number($('customerForm')?.dataset.step||1)-1)};
  function renderSettings(){
   const measures=$('measureSettingsList');
   if(measures)measures.innerHTML=keys.map((k,i)=>'<span class="model-chip">'+escValue(k)+' <button type="button" onclick="renameMeasure('+i+')">ویرایش</button><button type="button" onclick="deleteMeasure('+i+')">×</button></span>').join('');
