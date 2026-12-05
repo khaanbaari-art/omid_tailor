@@ -214,9 +214,9 @@
       if(backupResult.error)throw backupResult.error;
     }catch(e){
       if(!isNetworkError(e))throw e;
-      localStorage.setItem('omidBoundUser',accountId);
       if(!isCurrent())return;
-    localStorage.setItem('omidOfflineEnabled',accountId);
+      localStorage.setItem('omidBoundUser',accountId);
+      localStorage.setItem('omidOfflineEnabled',accountId);
       cloudSay('برنامه در حالت آفلاین است؛ اطلاعات روی همین دستگاه ذخیره می‌شود.');
       gate(false);
       if(window.render)window.render();
@@ -250,10 +250,13 @@
       localStorage.setItem('omidBoundUser',accountId);
       if(!isCurrent())return;
       await syncBackup();
+      if(!isCurrent())return;
     }else{
       localStorage.setItem('omidBoundUser',accountId);
       await syncBackup();
+      if(!isCurrent())return;
     }
+    if(!isCurrent())return;
     localStorage.setItem('omidOfflineEnabled',accountId);
     gate(false);
     if(window.render)window.render();
