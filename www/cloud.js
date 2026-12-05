@@ -181,8 +181,62 @@
     if(error)throw error;
     profile={...profile,measurement_fields:fields,model_options:models};
   }
+  const authEndpoint=URL+'/functions/v1/khayyary-auth';
+  async function authAction(action,payload={},requireManager=false){
+    const headers={'Content-Type':'application/json','apikey':KEY};
+    if(requireManager){
+      const {data}=await client.auth.getSession();
+      const token=data?.session?.access_token;
+      if(!token)throw new Error('ابتدا با حساب مدیر وارد شو.');
+      headers.Authorization='Bearer '+token;
+    }
+    const response=await fetch(authEndpoint,{method:'POST',headers,body:JSON.stringify({action,...payload})});
+    const result=await response.json().catch(()=>({}));
+    if(!response.ok)throw new Error(result.error||'درخواست انجام نشد.');
+    return result;
+  }
+  async function requestPasswordReset(){
+    const identifier=prompt('نام کاربری یا شماره تماس حساب را وارد کن:');
+    if(!identifier?.trim())return;
+    const button=$('forgotPasswordButton');if(button)button.disabled=true;
+    try{
+      const result=await authAction('request_password_reset',{identifier:identifier.trim()});
+      say(result.message||'درخواست بازیابی برای مدیر ارسال شد.');
+    }catch(error){say(error.message||'ثبت درخواست انجام نشد.',true)}
+    finally{if(button)button.disabled=false}
+  }
+  async function loadPasswordResetRequests(){
+    const status=$('passwordResetAdminStatus'),list=$('passwordResetRequestList');
+    if(!window.KHAYYARY_ADMIN){if(status)status.textContent='فقط مدیر اصلی دسترسی دارد.';return}
+    if(status)status.textContent='در حال بارگذاری...';
+    if(list)list.replaceChildren();
+    try{
+      const result=await authAction('admin_list_password_resets',{},true);
+      const rows=result.requests||[];
+      if(!rows.length){if(status)status.textContent='درخواستی ثبت نشده است.';return}
+      if(status)status.textContent='تعداد درخواست‌ها: '+rows.length;
+      for(const row of rows){
+        const card=document.createElement('div');card.className='password-reset-card';
+        const heading=document.createElement('b');heading.textContent=row.identifier||'حساب کاربری';
+        const meta=document.createElement('small');meta.textContent=new Date(row.created_at).toLocaleString('fa-IR')+' · '+(row.status==='completed'?'انجام‌شده':'در انتظار بررسی');
+        card.append(heading,meta);
+        if(row.status!=='completed'&&row.target_user_id){
+          const input=document.createElement('input');input.type='password';input.minLength=8;input.autocomplete='new-password';input.placeholder='رمز جدید (حداقل ۸ نویسه)';
+          const button=document.createElement('button');button.type='button';button.className='gold';button.textContent='تعیین رمز جدید';
+          button.addEventListener('click',async()=>{
+            if(input.value.length<8){if(status)status.textContent='رمز جدید باید حداقل ۸ نویسه باشد.';return}
+            button.disabled=true;
+            try{const done=await authAction('admin_reset_password',{target_user_id:row.target_user_id,request_id:row.id,password:input.value},true);input.value='';if(status)status.textContent=done.message||'رمز تغییر کرد.';await loadPasswordResetRequests()}
+            catch(error){if(status)status.textContent=error.message||'تغییر رمز انجام نشد.';button.disabled=false}
+          });
+          card.append(input,button);
+        }
+        list?.append(card);
+      }
+    }catch(error){if(status)status.textContent=error.message||'بارگذاری درخواست‌ها ناموفق بود.'}
+  }
   window.omidCloud={
-    savePreferences,loadLicenses,createActivationCode,
+    savePreferences,loadLicenses,createActivationCode,requestPasswordReset,loadPasswordResetRequests,
     queueSave(){if(!user)return;localStorage.setItem('omidBoundUser',user.id);clearTimeout(timer);timer=setTimeout(syncBackup,1300)},
     backupNow:syncBackup,restoreNow,redeemCode,signOut,
     getProfile:()=>profile,saveProfile
