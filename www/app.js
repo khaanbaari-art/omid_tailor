@@ -142,7 +142,7 @@ $('debtTransactionForm')?.addEventListener('submit',e=>{
 });
 window.shareDebtorTransaction=async function(key){
  const c=db.customers.find(x=>String(x.id)===String(window.currentDebtorId));if(!c)return;const t=debtorTransactions(c).find(x=>x.key===key);if(!t)return;
- const message=['خیاط‌یار','پرونده: '+c.name,'شماره تماس: '+(c.phone||'ثبت نشده'),'نوع: '+(t.type==='decrease'?'رسید پرداخت':'طلب جدید'),'مبلغ: '+Number(t.amount).toLocaleString('en-US')+' افغانی','تاریخ و ساعت: '+transactionDateLabel(t),'شرح: '+(t.note||'—')].join('\\n');
+ const message=['خیاط‌یار','پرونده: '+c.name,'شماره تماس: '+(c.phone||'ثبت نشده'),'نوع: '+(t.type==='decrease'?'رسید پرداخت':'طلب جدید'),'مبلغ: '+Number(t.amount).toLocaleString('en-US')+' افغانی','تاریخ و ساعت: '+transactionDateLabel(t),'شرح: '+(t.note||'—')].join('\n');
  try{if(navigator.share){await navigator.share({title:'تراکنش پرونده '+c.name,text:message});return}if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(message);alert('متن تراکنش کپی شد؛ می‌توانی آن را ارسال کنی.');return}}catch(error){if(error?.name==='AbortError')return}
  window.prompt('متن تراکنش برای اشتراک‌گذاری:',message);
 };
