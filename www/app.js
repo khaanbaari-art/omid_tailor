@@ -471,3 +471,30 @@ render();renderFinance();
  });
 
 })();
+
+
+/* Khayyary bilingual interface. Account preference is persisted locally and synced when online. */
+(function(){
+ const dict={
+ 'خانه':'Home','مشتریان و اندازه‌ها':'Customers & Measurements','سفارشات جاری':'Current Orders','تکمیل‌شده':'Completed','طلب‌ها':'Debts','گزارش و هزینه‌ها':'Reports & Expenses','تاریخچه روزانه':'Daily History','سود و نمودارها':'Profit & Charts','تنظیمات':'Settings','داشبورد':'Dashboard','مشتریان':'Customers','سفارش‌ها':'Orders','طلب مشتریان':'Customer Debts','مشتریان ثبت‌شده امروز':'Customers Registered Today','دسترسی سریع':'Quick Access','مشاهده سفارش‌ها':'View Orders','نمونه‌کارهای خیاطی':'Portfolio','گالری مدل لباس‌ها':'Clothing Models Gallery','مشتری جدید':'New Customer','ثبت مشتری و اندازه‌ها':'Add Customer & Measurements','ویرایش پرونده':'Edit Profile','ویرایش اندازه‌ها':'Edit Measurements','چاپ اندازه‌ها':'Print Measurements','چاپ اندازه و مدل':'Print Measurements & Styles','حذف مشتری':'Delete Customer','جستجوی نام یا شماره تماس':'Search name or phone','نام مشتری':'Customer Name','شماره تماس':'Phone Number','اندازه‌های مشتری':'Customer Measurements','مدل و توضیحات':'Styles & Notes','مدل لباس':'Clothing Style','مدل یخن':'Collar Style','مدل آستین':'Sleeve Style','مدل کیسه':'Pocket Style','ذخیره اندازه‌ها':'Save Measurements','انصراف':'Cancel','مرحله بعد':'Next','مرحله قبل':'Back','ثبت سفارش جدید':'New Order','تاریخ تحویل (شمسی)':'Delivery Date (Solar Hijri)','انتخاب از تقویم':'Choose from calendar','انتخاب تاریخ تحویل':'Choose delivery date','ثبت سفارش':'Save Order','جستجوی مشتری یا شماره سفارش':'Search customer or order number','برای مشاهده پرونده لمس کن':'Tap to open order file','انتخاب نوع رسید':'Receipt Options','ثبت پرداخت':'Add Payment','تکمیل شد':'Complete','حذف سفارش':'Delete Order','چاپ رسید':'Print Receipt','پرونده سفارش':'Order File','بازگشت':'Back','بستن':'Close','سفارشات تکمیل‌شده':'Completed Orders','ثبت هزینه جدید':'Add Expense','عنوان هزینه':'Expense Title','مبلغ (افغانی)':'Amount (AFN)','تاریخ هزینه (شمسی)':'Expense Date','توضیحات (اختیاری)':'Notes (optional)','ثبت هزینه':'Save Expense','جستجوی گزارش روزهای گذشته':'Search Past Reports','از تاریخ':'From Date','تا تاریخ':'To Date','جستجوی گزارش':'Search Report','گزارش امروز':"Today's Report",'تنظیمات خیاط‌یار':'Khayyar Settings','هویت خیاطی':'Shop Profile','نام و لوگوی اختصاصی':'Shop name and logo','اندازه‌ها و مدل‌ها':'Measurements & Styles','مدیریت فیلدها و گزینه‌ها':'Manage fields and options','نمایش برنامه':'App Appearance','پوسته و ظاهر':'Theme and appearance','پشتیبان‌گیری':'Backup','چاپ و پرینتر':'Printing & Printer','پشتیبانی':'Support','روشن':'Light','تیره':'Dark','زبان برنامه':'App Language','فارسی':'Persian','انگلیسی':'English','مشتری پیدا نشد':'No customer found','هنوز مشتری ثبت نشده است.':'No customers yet.','سفارش جاری وجود ندارد.':'No current orders.','هنوز سفارشی تکمیل نشده است.':'No completed orders yet.','هیچ طلب باقی‌مانده‌ای ثبت نشده است.':'No outstanding debts.','تعیین نشده':'Not set','در حال انجام':'In progress','تکمیل‌شده':'Completed','قیمت کل':'Total Price','پیش‌پرداخت':'Deposit','باقی‌مانده':'Balance','متراژ پارچه':'Fabric Length','مشتری':'Customer','شماره سفارش':'Order Number','تاریخ ثبت':'Order Date','تاریخ تحویل':'Delivery Date','مبلغ کل':'Total Amount','پرداخت':'Paid','اندازه‌ها و مدل':'Measurements & Styles','برای چاپ، اجازه بازشدن پنجره چاپ را بده.':'Allow the print window to open.','ثبت مشتری':'Save Customer','ذخیره مشتری':'Save Customer','مشاهده پرونده ←':'Open customer file →','بدون شماره':'No phone number','بدون شماره تماس':'No phone number','تعداد سفارش‌ها':'Number of Orders','سفارش‌های مشتری':'Customer Orders','سفارش':'Order','افغانی':'AFN'
+ };
+ let lang='fa';
+ const exact=new Map(Object.entries(dict));
+ function translate(root){
+  if(lang!=='en'||!root)return;
+  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let node;
+  while((node=walker.nextNode())){const value=node.nodeValue.trim();if(exact.has(value))node.nodeValue=node.nodeValue.replace(value,exact.get(value))}
+  if(root.querySelectorAll)root.querySelectorAll('[placeholder],[aria-label]').forEach(el=>['placeholder','aria-label'].forEach(attr=>{const value=el.getAttribute(attr);if(exact.has(value))el.setAttribute(attr,exact.get(value))}));
+ }
+ window.applyKhayyaryLanguage=function(value){
+  lang=value==='en'?'en':'fa';
+  document.documentElement.lang=lang;
+  document.documentElement.dir=lang==='en'?'ltr':'rtl';
+  if(lang==='en')translate(document.body);
+  const b=document.getElementById('sideLanguageButton');if(b)b.innerHTML='<span aria-hidden="true">🌐</span> '+(lang==='en'?'فارسی':'English');
+ };
+ const observer=new MutationObserver(records=>{if(lang==='en')records.forEach(record=>record.addedNodes.forEach(node=>{if(node.nodeType===1)translate(node)}))});
+ if(document.body)observer.observe(document.body,{childList:true,subtree:true});
+ const uid=localStorage.getItem('omidBoundUser'),key=uid?'khayyaryLanguage:'+uid:'khayyaryLanguage';
+ window.applyKhayyaryLanguage(localStorage.getItem(key)||'fa');
+})();
