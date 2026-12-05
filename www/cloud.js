@@ -26,9 +26,23 @@
     document.documentElement.classList.add('auth-ready');
     document.documentElement.classList.remove('ky-offline-start');
     document.body.classList.toggle('authenticated',!show);
-    if($('authGate')) $('authGate').hidden=!show;
+    const gateElement=$('authGate'),form=$('authForm');
+    if(gateElement){
+      gateElement.hidden=!show;
+      gateElement.inert=!show;
+      if(show){gateElement.style.display='grid';gateElement.style.pointerEvents='auto'}
+    }
     if($('licenseGate')) $('licenseGate').hidden=!license;
-    if($('authForm')) $('authForm').hidden=license;
+    if(form){
+      form.hidden=license;
+      form.inert=!!license;
+      form.querySelectorAll('input').forEach(input=>{
+        input.disabled=false;
+        input.readOnly=false;
+        input.removeAttribute('disabled');
+        input.removeAttribute('readonly');
+      });
+    }
     if($('authModeToggle')) $('authModeToggle').hidden=license;
   };
   const emptyDb = () => ({customers:[],orders:[],expenses:[],debtEntries:[],fabricItems:[],fabricPurchases:[],fabricSales:[],nextOrderNumber:1,settings:{}});
