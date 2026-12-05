@@ -232,3 +232,19 @@ body.menu-open{overflow:hidden}
 .side-menu-links button{display:flex;align-items:center;gap:12px}.side-menu-links button .section-icon{color:#0b84b5}
 .settings-icon-wrap{display:grid;place-items:center}.settings-icon-wrap .section-icon{width:22px;height:22px}
 .print-action{display:inline-flex;align-items:center;justify-content:center;gap:9px}
+
+/* Khayyary 2.2 fixes */
+.brand-mark{display:grid;place-items:center;overflow:hidden}
+.brand-mark img{display:block;width:46px;height:46px;object-fit:contain;border-radius:12px}
+.side-language-indicator{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;min-height:46px;padding:10px 14px;border:1px solid #cfe1ee;border-radius:13px;background:#edf7ff;color:#145b83;font:inherit;font-weight:800;cursor:pointer}
+.side-language-indicator:active{transform:scale(.985)}
+#newDebtorDialog{width:min(92vw,430px);max-width:430px;border:1px solid #dceaf4;border-radius:22px;padding:22px;background:#fff;box-shadow:0 20px 55px rgba(20,54,90,.2)}
+#newDebtorDialog::backdrop{background:rgba(12,31,55,.42);backdrop-filter:blur(3px)}
+#newDebtorForm{display:grid;gap:13px}
+#newDebtorForm h3{margin:0 0 6px;color:#155b85}
+#newDebtorForm label{display:grid;gap:6px;font-weight:700;color:#34536c}
+#newDebtorForm input{width:100%;min-height:45px;border:1px solid #d8e5ef;border-radius:11px;padding:10px 12px;font:inherit}
+#newDebtorForm .actions{display:flex;gap:10px;margin-top:5px}
+#newDebtorForm .actions button{flex:1}
+#debts>.heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#debts>.heading .gold{white-space:nowrap}
