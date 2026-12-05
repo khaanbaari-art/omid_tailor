@@ -4,10 +4,39 @@ let db=JSON.parse(localStorage.omidDB||'{"customers":[],"orders":[],"expenses":[
 db.customers ||= [];db.orders ||= [];db.expenses ||= [];db.debtEntries ||= [];db.settings ||= {};db.nextOrderNumber ||= Math.max(1,...db.orders.map(o=>Number(o.orderNo)||0))+1;db.orders.forEach(o=>{if(!o.orderNo){o.orderNo=String(db.nextOrderNumber++).padStart(3,'0')}o.status ||= 'current';o.payments ||= []});const save=()=>{localStorage.omidDB=JSON.stringify(db);render();window.omidCloud?.queueSave(db)};
 function faDate(d=new Date()){let p=new Intl.DateTimeFormat('en-u-ca-persian-nu-latn',{year:'numeric',month:'numeric',day:'numeric'}).formatToParts(d),v={};p.forEach(x=>v[x.type]=x.value);return `${v.year}/${Number(v.month)}/${Number(v.day)}`}
 $('today').textContent=faDate();setInterval(()=>$('today').textContent=faDate(),60000);
-function tab(id){document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x.dataset.tab===id))}window.tab=tab;document.querySelectorAll('nav button,.side-menu [data-tab]').forEach(b=>b.onclick=()=>{tab(b.dataset.tab);closeSideMenu()});
+let khayyaryTabHistory=['home'];
+function tab(id){const previous=document.querySelector('.tab.active')?.id||'home';if(previous!==id){khayyaryTabHistory.push(id);if(khayyaryTabHistory.length>30)khayyaryTabHistory.shift()}document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x.dataset.tab===id))}
+window.tab=tab;
+window.handleKhayyaryBack=()=>{
+ const openDialog=[...document.querySelectorAll('dialog[open]')].pop();if(openDialog){openDialog.close();return true}
+ if(document.body.classList.contains('menu-open')){closeSideMenu();return true}
+ const detail=$('settingDetail');if(detail&&!detail.hidden){window.closeSetting?.();return true}
+ if(khayyaryTabHistory.length>1){khayyaryTabHistory.pop();const prev=khayyaryTabHistory[khayyaryTabHistory.length-1]||'home';document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.id===prev));document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x.dataset.tab===prev));return true}
+ if((document.querySelector('.tab.active')?.id||'home')!=='home'){tab('home');return true}
+ return false;
+};
+window.addEventListener('popstate',()=>{if(window.handleKhayyaryBack())history.pushState({khayyary:true},'','#app')});
+history.replaceState({khayyary:true},'','#app');history.pushState({khayyary:true},'','#app');
+document.addEventListener('DOMContentLoaded',()=>{
+ const cap=window.Capacitor?.Plugins?.App;
+ cap?.addListener?.('backButton',()=>{if(!window.handleKhayyaryBack())cap.exitApp?.()});
+});
+document.querySelectorAll('nav button,.side-menu [data-tab]').forEach(b=>b.onclick=()=>{tab(b.dataset.tab);closeSideMenu()});
 function openSideMenu(){const menu=$('sideMenu'),backdrop=$('sideMenuBackdrop');if(menu){menu.classList.add('open');menu.setAttribute('aria-hidden','false')}if(backdrop)backdrop.hidden=false;document.body.classList.add('menu-open')}window.openSideMenu=openSideMenu;
 function closeSideMenu(){const menu=$('sideMenu'),backdrop=$('sideMenuBackdrop');if(menu){menu.classList.remove('open');menu.setAttribute('aria-hidden','true')}if(backdrop)backdrop.hidden=true;document.body.classList.remove('menu-open')}window.closeSideMenu=closeSideMenu;
-async function toggleAppLanguage(){const id=localStorage.getItem('omidBoundUser'),key=id?'khayyaryLanguage:'+id:null;const current=key?localStorage.getItem(key)||'fa':'fa';const next=current==='fa'?'en':'fa';try{const ok=await window.omidCloud?.saveLanguage?.(next);if(ok){const button=$('sideLanguageButton');if(button)button.innerHTML='<span aria-hidden="true">🌐</span> '+(next==='fa'?'فارسی':'English');alert(next==='fa'?'زبان فارسی ذخیره شد.':'زبان English ذخیره شد.')}else alert('برای ذخیره زبان ابتدا وارد حساب شو.')}catch(e){alert('ذخیره زبان انجام نشد: '+(e.message||'خطا'))}}window.toggleAppLanguage=toggleAppLanguage;
+async function toggleAppLanguage(){
+ const id=localStorage.getItem('omidBoundUser');if(!id)return alert('ابتدا وارد حساب شو.');
+ const key='khayyaryLanguage:'+id,current=localStorage.getItem(key)||'fa',next=current==='fa'?'en':'fa';
+ try{
+  const ok=await window.omidCloud?.saveLanguage?.(next);if(!ok)throw new Error('ذخیره زبان در حساب انجام نشد.');
+  localStorage.setItem(key,next);
+  document.documentElement.lang=next;document.documentElement.dir=next==='fa'?'rtl':'ltr';
+  const label=next==='fa'?'FA':'EN';
+  const b=$('languageToggle');if(b)b.innerHTML='🌐 <span>'+label+'</span>';
+  const side=$('sideLanguageButton');if(side)side.innerHTML='<span aria-hidden="true">🌐</span><b>'+(next==='fa'?'زبان / Language':'Language / زبان')+'</b>';
+  document.body.classList.toggle('english-interface',next==='en');
+ }catch(e){alert('تغییر زبان ذخیره نشد: '+(e.message||'خطا'))}
+}window.toggleAppLanguage=toggleAppLanguage;
 function showSubscriptionInfo(){const dialog=$('subscriptionDialog');if(!dialog)return;const info=window.omidCloud?.getSubscriptionSummary?.();const plan=$('subscriptionPlanText'),remaining=$('subscriptionRemainingText');if(!info){if(plan)plan.textContent='اطلاعات اشتراک هنوز از سرور دریافت نشده است.';if(remaining)remaining.textContent='';}else if(info.plan==='admin'){if(plan)plan.textContent='طرح مدیر اصلی';if(remaining)remaining.textContent='اعتبار: دائمی و بدون انقضا';}else{if(plan)plan.textContent=info.active?'اشتراک فعال':'اشتراک غیرفعال';if(remaining)remaining.textContent=info.daysRemaining>0?'زمان باقی‌مانده: '+info.daysRemaining+' روز':'اعتبار باقی‌مانده: پایان یافته';}dialog.showModal()}window.showSubscriptionInfo=showSubscriptionInfo;
 function fillSelect(id,arr){$(id).innerHTML=arr.map((x,i)=>`<option value="${i?x:''}">${x}</option>`).join('')}fillSelect('collar',collars);fillSelect('sleeve',sleeves);fillSelect('bag',bags);
 function newCustomer(){ $('customerForm').reset();$('customerId').value='';$('customerTitle').textContent='ثبت مشتری و اندازه‌ها';$('customerDialog').showModal()}window.newCustomer=newCustomer;
@@ -140,7 +169,7 @@ window.printDebtFile=()=>{
 function renderDebts(){
  const host=$('debtList');if(!host)return;
  const customers=db.customers.map(c=>{const d=customerDebtData(c.id);if(d.total<=0)return '';
- return '<article class="item"><b>'+esc(c.name)+'</b><small>'+esc(c.phone||'بدون شماره')+'</small><p>طلب سفارش‌ها: '+debtMoney(d.orderBalance)+' · طلب‌های اضافی: '+debtMoney(d.extra)+'</p><strong>مجموع طلب: '+debtMoney(d.total)+' افغانی</strong><div class="actions"><button class="gold" onclick="openDebtFile(\''+c.id+'\')">پرونده بدهکار</button><button onclick="openDebtDialog(\''+c.id+'\')">طلب جدید</button><button onclick="adjustCustomerDebt(\''+c.id+'\',\'decrease\')">تسویه</button></div></article>'}).join('');
+ return '<article class="item debt-customer-card" role="button" tabindex="0" onclick="openDebtFile(\\''+c.id+'\\')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();openDebtFile(\\''+c.id+'\\')}"><b>'+esc(c.name)+'</b><small>'+esc(c.phone||'بدون شماره')+'</small><p>طلب سفارش‌ها: '+debtMoney(d.orderBalance)+' · طلب‌های اضافی: '+debtMoney(d.extra)+'</p><strong>مجموع طلب: '+debtMoney(d.total)+' افغانی</strong><div class="actions"><button class="gold" onclick="openDebtFile(\''+c.id+'\')">پرونده بدهکار</button><button onclick="openDebtDialog(\''+c.id+'\')">طلب جدید</button><button onclick="adjustCustomerDebt(\''+c.id+'\',\'decrease\')">تسویه</button></div></article>'}).join('');
  const others=db.debtEntries.filter(x=>!x.customerId).map(x=>'<article class="item"><b>'+esc(x.party)+'</b><small>'+esc(x.phone||'بدون شماره')+' · '+esc(x.created||'')+'</small><p>مانده: '+debtMoney(x.balance)+' افغانی</p><div class="actions"><button class="gold" onclick="adjustDebt(\''+x.id+'\',\'increase\')">طلب جدید</button><button onclick="adjustDebt(\''+x.id+'\',\'decrease\')">تسویه</button><button onclick="deleteDebtEntry(\''+x.id+'\')">حذف</button></div></article>').join('');
  host.innerHTML='<div class="heading"><h2>دفتر بدهکاران</h2><button class="gold" onclick="openDebtDialog()">＋ ثبت طلب جدید</button></div>'+(customers+others||'<p class="muted">هیچ طلبی ثبت نشده است.</p>');
 }
@@ -161,9 +190,28 @@ function setPin(){let p=$('newPin').value;if(!/^\d{4,8}$/.test(p))return alert('
 render();if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js');
 
 // گالری نمونه‌کارها
-const sampleDBPromise=new Promise((resolve,reject)=>{const req=indexedDB.open('OmidSamplesDB',1);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains('samples'))req.result.createObjectStore('samples',{keyPath:'id',autoIncrement:true})};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)});
+const sampleDBPromise=new Promise((resolve,reject)=>{
+ if(!window.indexedDB)return reject(new Error('IndexedDB unavailable'));
+ const req=indexedDB.open('KhayyarySamplesDB',1);
+ req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains('samples'))db.createObjectStore('samples',{keyPath:'id',autoIncrement:true})};
+ req.onsuccess=()=>{const db=req.result;db.onversionchange=()=>db.close();resolve(db)};
+ req.onerror=()=>reject(req.error||new Error('Database open failed'));
+ req.onblocked=()=>reject(new Error('Database upgrade blocked'));
+});
 async function sampleStore(mode,action,value){const d=await sampleDBPromise;return new Promise((resolve,reject)=>{const tx=d.transaction('samples',mode),store=tx.objectStore('samples'),r=action==='all'?store.getAll():action==='add'?store.add(value):store.delete(value);r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}
-window.addSamples=async function(e){const files=[...e.target.files].filter(f=>f.type.startsWith('image/'));if(!files.length)return;for(const file of files){if(file.size>12*1024*1024){alert('هر عکس باید کمتر از ۱۲ مگابایت باشد: '+file.name);continue}await sampleStore('readwrite','add',{name:file.name,blob:file,created:Date.now()})}e.target.value='';renderSamples()};
+window.addSamples=async function(e){
+ const input=e?.target,files=[...(input?.files||[])].filter(f=>f.type.startsWith('image/'));
+ if(!files.length)return;
+ try{
+  for(const file of files){
+   if(file.size>12*1024*1024){alert('هر عکس باید کمتر از ۱۲ مگابایت باشد: '+file.name);continue}
+   const blob=new Blob([await file.arrayBuffer()],{type:file.type||'image/jpeg'});
+   await sampleStore('readwrite','add',{name:file.name,blob,created:Date.now()});
+  }
+  if(input)input.value='';
+  await renderSamples();
+ }catch(err){console.error('Sample gallery save failed',err);alert('ذخیره عکس انجام نشد. فضای گوشی و اجازه دسترسی را بررسی کن؛ سپس دوباره تلاش کن.')}
+};
 window.deleteSample=async function(id){if(!confirm('این عکس نمونه‌کار حذف شود؟'))return;await sampleStore('readwrite','delete',Number(id));renderSamples()};
 window.openSample=async function(id){try{const rows=await sampleStore('readonly','all');const item=rows.find(x=>String(x.id)===String(id));if(!item)return;const dlg=$('sampleLightbox');$('sampleLightboxImage').src=URL.createObjectURL(item.blob);$('sampleLightboxCaption').textContent=item.name||'نمونه‌کار خیاطی';dlg.showModal()}catch{alert('بازکردن عکس ممکن نشد')}};
 window.renderSamples=async function(){const host=$('sampleGallery');if(!host)return;try{const rows=await sampleStore('readonly','all');if(!rows.length){host.innerHTML='<p class="muted">هنوز نمونه‌کاری اضافه نشده است.</p>';return}host.innerHTML=rows.sort((a,b)=>b.created-a.created).map(x=>{const url=URL.createObjectURL(x.blob);return `<article class="sample-card"><img src="${url}" alt="${esc(x.name)}" onclick="openSample('${x.id}')" title="برای نمایش کامل لمس کن"><div class="sample-caption">${esc(x.name)}</div><button type="button" onclick="deleteSample('${x.id}')">حذف عکس</button></article>`}).join('')}catch{host.innerHTML='<p class="muted">ذخیره عکس‌ها در این مرورگر پشتیبانی نشد.</p>'}};
@@ -458,3 +506,30 @@ render();renderFinance();
  });
 
 })();
+
+// Admin user list: display shop name and subscription validity, with guarded deletion.
+window.loadAdminLicenses=async function(){
+ const host=$('adminLicenseList');if(!host)return;
+ host.innerHTML='<p class="muted">در حال دریافت فهرست کاربران…</p>';
+ try{
+  const rows=await window.omidCloud?.loadLicenses?.()||[];
+  if(!rows.length){host.innerHTML='<p class="muted">کاربری ثبت نشده است.</p>';return}
+  host.innerHTML=rows.map(row=>{
+   const id=row.user_id||row.id,shop=row.shop_name||row.business_name||row.username||'نام خیاطی ثبت نشده';
+   const expiry=row.expires_at?new Date(row.expires_at).toLocaleDateString('fa-IR'):(row.plan==='admin'?'دائمی':'بدون اعتبار ثبت‌شده');
+   const state=row.plan==='admin'?'مدیر اصلی':(row.active===false?'غیرفعال':'اعتبار تا '+expiry);
+   return '<article class="item admin-user-card"><b>'+esc(shop)+'</b><small>شناسه: '+esc(String(id||''))+'</small><p>اعتبار اشتراک: '+esc(state)+'</p><button type="button" class="danger" onclick="deleteAdminUser(\''+String(id||'').replace(/'/g,'')+'\')">حذف کاربر</button></article>';
+  }).join('');
+ }catch(e){host.innerHTML='<p class="muted">بارگذاری کاربران ناموفق بود: '+esc(e.message||'خطا')+'</p>'}
+};
+window.deleteAdminUser=async function(id){
+ if(!id)return alert('شناسه کاربر معتبر نیست.');
+ if(!confirm('این کاربر و دسترسی حساب او حذف شود؟ این عمل برگشت‌پذیر نیست.'))return;
+ try{const ok=await window.omidCloud?.deleteUser?.(id);if(!ok)throw new Error('سرور حذف کاربر را تأیید نکرد.');await window.loadAdminLicenses();alert('کاربر حذف شد.')}
+ catch(e){alert('حذف کاربر انجام نشد: '+(e.message||'خطا'))}
+};
+window.createAdminCode=async function(){
+ const days=Number($('codeDays')?.value||30);
+ try{const code=await window.omidCloud?.createActivationCode?.(days);$('newActivationCode').textContent=typeof code==='string'?code:JSON.stringify(code); }
+ catch(e){alert('ساخت کد انجام نشد: '+(e.message||'خطا'))}
+};
