@@ -11,9 +11,17 @@
   const cloudSay = msg => { const n=$('cloudBackupStatus'); if(n)n.textContent=msg; };
   const setSubscriptionBadge = (active,plan='trial') => {
     const badge=$('subscriptionBadge');if(!badge)return;
-    badge.textContent=active?(plan==='admin'?'مدیر':'اشتراک فعال'):'منقضی';
-    badge.classList.toggle('expired',!active);
+    const label=$('subscriptionBadgeText');if(label)label.textContent=plan==='admin'?'مدیر':(active?'اشتراک فعال':'منقضی');
+    badge.classList.toggle('expired',!active&&plan!=='admin');
   };
+  function getSubscriptionSummary(){
+    const id=user?.id||localStorage.getItem('omidBoundUser');if(!id)return null;
+    let cached=null;try{cached=JSON.parse(localStorage.getItem(licenseKey(id))||'null')}catch{}
+    if(!cached||cached.user_id!==id)return null;
+    const expiry=Date.parse(cached.expires_at||'');
+    const daysRemaining=Number.isFinite(expiry)?Math.max(0,Math.ceil((expiry-Date.now())/86400000)):0;
+    return {plan:cached.plan||'trial',active:cached.plan==='admin'||(cached.active===true&&daysRemaining>0),expires_at:cached.expires_at||null,daysRemaining};
+  }
   const gate = (show, license=false) => {
     document.documentElement.classList.remove('ky-offline-start');
     document.body.classList.toggle('authenticated',!show);
@@ -470,7 +478,7 @@
   }
 
   window.omidCloud={
-    savePreferences,saveLanguage,loadLicenses,deleteUser,createActivationCode,requestPasswordReset,loadPasswordResetRequests,
+    savePreferences,saveLanguage,loadLicenses,deleteUser,createActivationCode,requestPasswordReset,loadPasswordResetRequests,getSubscriptionSummary,
     queueSave(){if(!user)return;localStorage.setItem('omidBoundUser',user.id);try{localStorage.setItem(userDbUpdatedKey(user.id),new Date().toISOString())}catch{}clearTimeout(timer);timer=setTimeout(syncBackup,1300)},
     renewLogin,
     backupNow:syncBackup,restoreNow,redeemCode,signOut,
