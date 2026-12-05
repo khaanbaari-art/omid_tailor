@@ -7,7 +7,19 @@ $('today').textContent=faDate();setInterval(()=>$('today').textContent=faDate(),
 function tab(id){document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x.dataset.tab===id))}window.tab=tab;document.querySelectorAll('nav button,.side-menu [data-tab]').forEach(b=>b.onclick=()=>{tab(b.dataset.tab);closeSideMenu()});
 function openSideMenu(){const menu=$('sideMenu'),backdrop=$('sideMenuBackdrop');if(menu){menu.classList.add('open');menu.setAttribute('aria-hidden','false')}if(backdrop)backdrop.hidden=false;document.body.classList.add('menu-open')}window.openSideMenu=openSideMenu;
 function closeSideMenu(){const menu=$('sideMenu'),backdrop=$('sideMenuBackdrop');if(menu){menu.classList.remove('open');menu.setAttribute('aria-hidden','true')}if(backdrop)backdrop.hidden=true;document.body.classList.remove('menu-open')}window.closeSideMenu=closeSideMenu;
-async function toggleAppLanguage(){const id=localStorage.getItem('omidBoundUser'),key=id?'khayyaryLanguage:'+id:'khayyaryLanguage';const current=key?localStorage.getItem(key)||'fa':'fa';const next=current==='fa'?'en':'fa';try{if(id)await window.omidCloud?.saveLanguage?.(next);localStorage.setItem(key,next);window.khayyaryI18n?.setLanguage(next,{persist:false});window.applyKhayyaryLanguage?.(next);const button=$('sideLanguageButton');if(button)button.innerHTML='<span aria-hidden="true">🌐</span> '+(next==='fa'?'فارسی':'English');alert(next==='fa'?'زبان فارسی فعال شد.':'English language enabled.')}catch(e){localStorage.setItem(key,next);window.applyKhayyaryLanguage?.(next);alert('زبان در همین دستگاه تغییر کرد؛ همگام‌سازی سرور بعداً انجام می‌شود.')}}window.toggleAppLanguage=toggleAppLanguage;
+async function toggleAppLanguage(){
+ const id=localStorage.getItem('omidBoundUser');
+ const key=id?'khayyaryLanguage:'+id:'khayyaryLanguage';
+ const current=localStorage.getItem(key)||'fa';
+ const next=current==='fa'?'en':'fa';
+ localStorage.setItem(key,next);
+ window.applyKhayyaryLanguage?.(next);
+ const button=$('sideLanguageButton');
+ if(button)button.innerHTML='<span aria-hidden="true">🌐</span><b>'+(next==='fa'?'English':'فارسی')+'</b>';
+ try{
+  if(id&&window.omidCloud?.saveLanguage)await window.omidCloud.saveLanguage(next);
+ }catch(e){console.warn('Language preference sync deferred',e)}
+}window.toggleAppLanguage=toggleAppLanguage;
 function showSubscriptionInfo(){const dialog=$('subscriptionDialog');if(!dialog)return;const info=window.omidCloud?.getSubscriptionSummary?.();const plan=$('subscriptionPlanText'),remaining=$('subscriptionRemainingText');if(!info){if(plan)plan.textContent='اطلاعات اشتراک هنوز از سرور دریافت نشده است.';if(remaining)remaining.textContent='';}else if(info.plan==='admin'){if(plan)plan.textContent='طرح مدیر اصلی';if(remaining)remaining.textContent='اعتبار: دائمی و بدون انقضا';}else{if(plan)plan.textContent=info.active?'اشتراک فعال':'اشتراک غیرفعال';if(remaining)remaining.textContent=info.daysRemaining>0?'زمان باقی‌مانده: '+info.daysRemaining+' روز':'اعتبار باقی‌مانده: پایان یافته';}dialog.showModal()}window.showSubscriptionInfo=showSubscriptionInfo;
 function fillSelect(id,arr){$(id).innerHTML=arr.map((x,i)=>`<option value="${i?x:''}">${x}</option>`).join('')}fillSelect('collar',collars);fillSelect('sleeve',sleeves);fillSelect('bag',bags);
 function newCustomer(){ $('customerForm').reset();$('customerId').value='';$('customerTitle').textContent='ثبت مشتری و اندازه‌ها';$('customerDialog').showModal()}window.newCustomer=newCustomer;
@@ -16,18 +28,55 @@ $('customerForm').onsubmit=e=>{e.preventDefault();if(Number($('customerForm').da
 function newOrder(id){let c=db.customers.find(x=>x.id===id);if(!c)return;$('orderForm').reset();$('orderCustomer').value=id;$('orderCustomerName').textContent='مشتری: '+c.name;$('measureSummary').textContent='اندازه‌ها: '+keys.map((k,i)=>k+' '+(c.measures[i]||'—')).join('، ')+' | یخن: '+(c.collar||'—')+' | آستین: '+(c.sleeve||'—')+' | کیسه: '+(c.bag||'—')+(c.details?' | جزئیات اضافی: '+c.details:'');$('orderDialog').showModal()}window.newOrder=newOrder;
 $('orderForm').onsubmit=e=>{e.preventDefault();let c=db.customers.find(x=>x.id===$('orderCustomer').value);if(!c)return;let o={id:String(Date.now()),createdAt:new Date().toISOString(),orderNo:String(db.nextOrderNumber++).padStart(3,'0'),status:'current',customerId:c.id,customerName:c.name,phone:c.phone,measures:window.measureValuesFor?.(c)||[...c.measures],measureLabels:[...keys],collar:c.collar,sleeve:c.sleeve,bag:c.bag,details:c.details||'',meters:$('meters').value,price:Number($('price').value),paid:Number($('paid').value||0),payments:[],received:faDate(),delivery:$('delivery').value.trim()||$('deliveryPicker')?.value||''};db.orders.unshift(o);save();closeDialog('orderDialog');chooseReceipt(o)};
 
-/* Solar Hijri month-grid calendar */
+/* Reliable Solar Hijri calendar picker */
 (function(){
- const f=new Intl.DateTimeFormat('en-u-ca-persian-nu-latn',{year:'numeric',month:'numeric',day:'numeric'});
+ const fmt=new Intl.DateTimeFormat('en-u-ca-persian-nu-latn',{year:'numeric',month:'numeric',day:'numeric'});
  const titleFmt=new Intl.DateTimeFormat('fa-IR-u-ca-persian',{month:'long',year:'numeric'});
- const parts=d=>{const o={};f.formatToParts(d).forEach(x=>o[x.type]=Number(x.value));return o};
+ const parts=d=>{const p={};fmt.formatToParts(d).forEach(x=>{if(x.type==='year'||x.type==='month'||x.type==='day')p[x.type]=Number(x.value)});return p};
  const same=(a,b)=>{const x=parts(a),y=parts(b);return x.year===y.year&&x.month===y.month};
  let cursor=new Date();
- function first(ref){let d=new Date(ref);while(same(new Date(d.getFullYear(),d.getMonth(),d.getDate()-1),ref))d.setDate(d.getDate()-1);return d}
- function render(){const grid=document.getElementById('jalaliCalendarDays');if(!grid)return;document.getElementById('jalaliCalendarTitle').textContent=titleFmt.format(cursor);const start=first(cursor),offset=(start.getDay()+1)%7;grid.innerHTML='';for(let i=0;i<42;i++){const d=new Date(start.getFullYear(),start.getMonth(),start.getDate()+i-offset),p=parts(d),b=document.createElement('button');b.type='button';b.textContent=String(p.day).replace(/\d/g,n=>'۰۱۲۳۴۵۶۷۸۹'[Number(n)]);b.disabled=!same(d,cursor);if(d.toDateString()===new Date().toDateString())b.classList.add('today');b.addEventListener('click',()=>{const q=parts(d);document.getElementById('delivery').value=q.year+'/'+q.month+'/'+q.day;document.getElementById('jalaliCalendarDialog').close()});grid.appendChild(b)}}
- window.openJalaliCalendar=()=>{cursor=new Date();const v=document.getElementById('delivery').value,m=v.match(/^(\d{3,4})\/(\d{1,2})\/(\d{1,2})$/);if(m){const target=m.slice(1).map(Number);for(let n=-220;n<=220;n++){const d=new Date();d.setDate(d.getDate()+n);const p=parts(d);if(p.year===target[0]&&p.month===target[1]&&p.day===target[2]){cursor=d;break}}}render();document.getElementById('jalaliCalendarDialog').showModal()};
- window.shiftJalaliMonth=step=>{cursor=new Date(cursor.getFullYear(),cursor.getMonth()+step,15);render()};
- window.selectJalaliToday=()=>{const p=parts(new Date());document.getElementById('delivery').value=p.year+'/'+p.month+'/'+p.day;document.getElementById('jalaliCalendarDialog').close()};
+ function monthStart(ref){
+  let d=new Date(ref.getFullYear(),ref.getMonth(),ref.getDate(),12);
+  for(let n=0;n<32;n++){const prev=new Date(d.getFullYear(),d.getMonth(),d.getDate()-1,12);if(!same(prev,ref))break;d=prev}
+  return d;
+ }
+ function render(){
+  const grid=document.getElementById('jalaliCalendarDays'),heading=document.getElementById('jalaliCalendarTitle');
+  if(!grid||!heading)return;
+  heading.textContent=titleFmt.format(cursor);
+  const start=monthStart(cursor),offset=(start.getDay()+1)%7;
+  grid.innerHTML='';
+  for(let i=0;i<42;i++){
+   const d=new Date(start.getFullYear(),start.getMonth(),start.getDate()+i-offset,12);
+   const p=parts(d),inside=same(d,cursor),b=document.createElement('button');
+   b.type='button';b.textContent=String(p.day).replace(/\\d/g,n=>'۰۱۲۳۴۵۶۷۸۹'[Number(n)]);
+   b.disabled=!inside;b.setAttribute('aria-label',p.year+'/'+p.month+'/'+p.day);
+   if(d.toDateString()===new Date().toDateString())b.classList.add('today');
+   if(inside)b.addEventListener('click',()=>{
+    document.getElementById('delivery').value=p.year+'/'+p.month+'/'+p.day;
+    document.getElementById('jalaliCalendarDialog').close();
+   });
+   grid.appendChild(b);
+  }
+ }
+ window.openJalaliCalendar=function(){
+  try{
+   cursor=new Date();
+   const value=document.getElementById('delivery')?.value||'';
+   const m=value.match(/^(\\d{3,4})\\/(\\d{1,2})\\/(\\d{1,2})$/);
+   if(m){const wanted=m.slice(1).map(Number);for(let n=-240;n<=240;n++){const d=new Date();d.setDate(d.getDate()+n);const p=parts(d);if(p.year===wanted[0]&&p.month===wanted[1]&&p.day===wanted[2]){cursor=d;break}}}
+   render();document.getElementById('jalaliCalendarDialog').showModal();
+  }catch(e){console.error('Solar Hijri calendar failed',e);alert('تقویم شمسی در این دستگاه باز نشد. برنامه را به‌روز کن و دوباره تلاش کن.')}
+ };
+ window.shiftJalaliMonth=function(step){
+  const start=monthStart(cursor);
+  cursor=step>0?new Date(start.getFullYear(),start.getMonth(),start.getDate()+35,12):new Date(start.getFullYear(),start.getMonth(),start.getDate()-1,12);
+  render();
+ };
+ window.selectJalaliToday=function(){
+  const p=parts(new Date());document.getElementById('delivery').value=p.year+'/'+p.month+'/'+p.day;
+  document.getElementById('jalaliCalendarDialog').close();
+ };
 })();
 
 let pendingReceiptOrderId=null;
@@ -130,11 +179,32 @@ function renderDebts(){
  host.innerHTML=rows.map(x=>{
   const id=String(x.c.id).replace(/'/g,"\\'");
   return '<button type="button" class="item debtor-list-card" onclick="openDebtorFile(&quot;'+id+'&quot;)"><span class="debtor-list-heading"><b>'+esc(x.c.name)+'</b><strong>'+fmt(x.total)+' افغانی</strong></span><span class="debtor-phone">شماره تماس: '+esc(x.c.phone||'ثبت نشده')+'</span><span class="debtor-open-hint">مشاهده پرونده و سابقه تراکنش‌ها ←</span></button>';
- }).join('')||'<p class="muted">هنوز بدهکاری برای مشتریان ثبت نشده است.</p>';
+ }).join('')||'<p class="muted">هنوز بدهکاری ثبت نشده است؛ برای شروع «افزودن بدهکار» را بزن.</p>';
  const panel=$('debtDetailPanel');
  if(window.currentDebtorId&&db.customers.some(c=>String(c.id)===String(window.currentDebtorId))){host.hidden=true;if(panel)panel.hidden=false;renderDebtorFile();}
  else{window.currentDebtorId=null;host.hidden=false;if(panel)panel.hidden=true;}
 }
+window.openNewDebtor=function(){
+ $('newDebtorForm')?.reset();
+ $('newDebtorDialog')?.showModal();
+};
+$('newDebtorForm')?.addEventListener('submit',e=>{
+ e.preventDefault();
+ const name=$('newDebtorName').value.trim(),phone=$('newDebtorPhone').value.trim();
+ const amount=Number($('newDebtorAmount').value),note=$('newDebtorNote').value.trim();
+ if(!name||!phone||!Number.isFinite(amount)||amount<=0)return alert('نام، شماره تماس و مبلغ معتبر را وارد کن.');
+ let customer=db.customers.find(c=>String(c.phone||'').replace(/\\D/g,'')===phone.replace(/\\D/g,''));
+ if(!customer){
+  customer={id:String(Date.now()),name,phone,measures:keys.map(()=>''),measureLabels:[...keys],measureData:{},collar:'',sleeve:'',bag:'',details:'',createdAt:new Date().toISOString()};
+  db.customers.unshift(customer);
+ }else if(!customer.name)customer.name=name;
+ const createdAt=new Date().toISOString(),date=faDate();
+ db.debtEntries.unshift({id:String(Date.now())+'-'+Math.random().toString(36).slice(2,7),customerId:customer.id,party:customer.name,description:note||'طلب اولیه',balance:amount,created:date,transactions:[{type:'increase',amount,date,createdAt,note:note||'طلب اولیه'}]});
+ save();
+ $('newDebtorDialog')?.close();
+ window.currentDebtorId=customer.id;
+ renderDebts();
+});
 window.openDebtorFile=function(id){const c=db.customers.find(x=>String(x.id)===String(id));if(!c)return;window.currentDebtorId=c.id;renderDebts();};
 window.closeDebtorFile=function(){window.currentDebtorId=null;renderDebts();};
 function renderDebtorFile(){
