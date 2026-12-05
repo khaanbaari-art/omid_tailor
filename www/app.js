@@ -76,64 +76,91 @@ window.closeCustomerDetail=function(){tab('customers');window.currentCustomerDet
 function orderCard(o,done=false){let balance=Math.max(0,Number(o.price||0)-Number(o.paid||0));return `<article class="item"><b>${esc(o.customerName)}</b><small>سفارش ${o.orderNo||o.id} · وصول ${o.received}</small><p>متراژ: ${esc(o.meters)} | کل: ${Number(o.price).toLocaleString('fa-IR')} | پرداخت: ${Number(o.paid||0).toLocaleString('fa-IR')} | باقی: ${balance.toLocaleString('fa-IR')}</p><p>تحویل: ${esc(o.delivery||'تعیین نشده')} · وضعیت: ${done?'تکمیل‌شده':'در حال انجام'}</p><div class="actions"><button onclick="openReceiptChoices('${o.id}')">انتخاب نوع رسید</button>${!done?`<button onclick="addPayment('${o.id}')">ثبت پرداخت</button><button class="gold" onclick="completeOrder('${o.id}')">تکمیل شد</button>`:''}</div></article>`}
 function renderOrders(){let q=$('orderSearch').value.toLowerCase();$('orderList').innerHTML=db.orders.filter(o=>o.status!=='completed'&&(o.customerName+(o.orderNo||o.id)).toLowerCase().includes(q)).map(o=>orderCard(o)).join('')||'<p class="muted">سفارش جاری وجود ندارد.</p>'; $('completedList').innerHTML=db.orders.filter(o=>o.status==='completed').map(o=>orderCard(o,true)).join('')||'<p class="muted">هنوز سفارشی تکمیل نشده است.</p>';let balances={};db.orders.forEach(o=>{balances[o.customerId]=(balances[o.customerId]||0)+Math.max(0,Number(o.price)-Number(o.paid||0))});renderDebts();}
 
-/* Customer and non-tailoring debt ledger */
-db.debtEntries ||= [];
-window.openDebtDialog=customerId=>{
- $('debtForm').reset();
- $('debtCustomer').innerHTML='<option value="">طلب خارج از خیاطی / شخص دیگر</option>'+db.customers.map(c=>'<option value="'+esc(c.id)+'">'+esc(c.name)+'</option>').join('');
- $('debtCustomer').value=customerId||'';
- $('debtParty').value=db.customers.find(c=>c.id===customerId)?.name||'';
- $('debtDate').value=faDate();
- $('debtDialog').showModal();
-};
-$('debtForm').addEventListener('submit',e=>{
- e.preventDefault();
- const customerId=$('debtCustomer').value,customer=db.customers.find(c=>c.id===customerId);
- const party=customer?customer.name:$('debtParty').value.trim();
- const amount=Number($('debtAmount').value),kind=$('debtKind').value,date=$('debtDate').value.trim()||faDate(),note=$('debtNote').value.trim();
- if(!party||amount<=0||dateKey(date)===null)return alert('نام، مبلغ و تاریخ را درست وارد کن.');
- const signed=kind==='increase'?amount:-amount;
- const entry={id:String(Date.now()),customerId:customerId||null,party,description:note||'طلب ثبت‌شده',balance:signed,created:date,transactions:[{type:kind,amount,date,note:note||'ثبت اولیه'}]};
- db.debtEntries.unshift(entry);save();$('debtDialog').close();
-});
-window.adjustDebt=(id,type)=>{
- const x=db.debtEntries.find(v=>v.id===id);if(!x)return;
- const amount=Number(prompt(type==='increase'?'مبلغی که به طلب اضافه می‌شود:':'مبلغی که از طلب کم می‌شود:', ''));
- if(!Number.isFinite(amount)||amount<=0)return alert('مبلغ معتبر نیست.');
- const note=prompt('شرح این تغییر حساب را بنویس:','')||'بدون شرح';
- const signed=type==='increase'?amount:-amount;
- x.balance=Number(x.balance||0)+signed;
- x.transactions||=[];x.transactions.push({type,amount,date:faDate(),note});
- save();
-};
-window.deleteDebtEntry=id=>{
- const x=db.debtEntries.find(v=>v.id===id);if(!x)return;
- if(confirm('این حساب طلب حذف شود؟ سابقه این حساب نیز حذف می‌شود.')){db.debtEntries=db.debtEntries.filter(v=>v.id!==id);save()}
-};
-function renderDebts(){
- const fmt=n=>Number(n||0).toLocaleString('fa-IR',{maximumFractionDigits:2});
- const host=$('debtList');if(!host)return;
- const orderBalances={};db.orders.forEach(o=>{orderBalances[o.customerId]=(orderBalances[o.customerId]||0)+Math.max(0,Number(o.price||0)-Number(o.paid||0))});
- const customerCards=db.customers.map(c=>{
-   const extra=db.debtEntries.filter(x=>x.customerId===c.id).reduce((s,x)=>s+Number(x.balance||0),0);
-   const total=(orderBalances[c.id]||0)+extra;
-   return total>0?'<article class="item"><b>'+esc(c.name)+'</b><p>طلب سفارش‌های خیاطی: '+fmt(orderBalances[c.id]||0)+' افغانی</p><p>طلب‌های اضافی: '+fmt(extra)+' افغانی</p><strong>مجموع طلب: '+fmt(total)+' افغانی</strong><div class="actions"><button class="gold" onclick="openDebtDialog(\''+c.id+'\')">＋ افزایش / کاهش طلب این مشتری</button></div></article>':'';
- }).join('');
- const extraCards=db.debtEntries.map(x=>{
-   const tx=(x.transactions||[]).slice().reverse().map(t=>'<p class="muted">'+esc(t.date)+' · '+(t.type==='increase'?'افزایش':'کاهش')+' '+fmt(t.amount)+' افغانی · '+esc(t.note||'')+'</p>').join('');
-   return '<article class="item"><b>'+esc(x.party)+'</b><small>'+esc(x.description)+' · '+esc(x.created||'')+'</small><p>مانده حساب: <strong>'+fmt(x.balance)+' افغانی</strong></p><div class="actions"><button class="gold" onclick="adjustDebt(\''+x.id+'\',\'increase\')">＋ اضافه کردن طلب</button><button onclick="adjustDebt(\''+x.id+'\',\'decrease\')">− کم کردن طلب</button><button onclick="deleteDebtEntry(\''+x.id+'\')">حذف حساب</button></div><details><summary>تاریخچه تغییرات حساب</summary>'+tx+'</details></article>';
- }).join('');
- host.innerHTML=(customerCards+extraCards)||'<p class="muted">هیچ طلبی ثبت نشده است.</p>';
-}
 
-window.printById=id=>window.openReceiptChoices(id);window.completeOrder=id=>{let o=db.orders.find(x=>x.id===id);if(o&&confirm('این سفارش تکمیل شد و به فهرست تکمیل‌شده منتقل شود؟')){o.status='completed';o.completedDate=faDate();save()}};window.addPayment=id=>{let o=db.orders.find(x=>x.id===id);if(!o)return;let amount=Number(prompt('مبلغ پرداخت جدید را وارد کن:',''));if(!Number.isFinite(amount)||amount<=0)return alert('مبلغ معتبر نیست');if(amount>Number(o.price)-Number(o.paid||0))return alert('مبلغ از باقی‌مانده بیشتر است');o.paid=Number(o.paid||0)+amount;o.payments ||= [];o.payments.push({amount,date:faDate()});save()};window.printerInfo=()=>alert('برای چاپ مستقیم مانند برنامه نمونه، باید نسخه APK اندروید با پشتیبانی بلوتوث کلاسیک SPP و فرمان‌های ESC/POS ساخته شود. نسخه وب/Netlify به‌تنهایی نمی‌تواند این اتصال را روی همه پرینترها برقرار کند.');
+/* Khayyary debtor files: per-customer ledger, receipts, sharing and printable PDF */
+db.debtEntries ||= [];
+window.currentDebtorId = window.currentDebtorId || null;
+function debtorTotals(customer){
+ const orderBalance=db.orders.filter(o=>String(o.customerId)===String(customer.id)).reduce((sum,o)=>sum+Math.max(0,Number(o.price||0)-Number(o.paid||0)),0);
+ const ledgerBalance=db.debtEntries.filter(x=>String(x.customerId||'')===String(customer.id)).reduce((sum,x)=>sum+Number(x.balance||0),0);
+ return {orderBalance,ledgerBalance,total:orderBalance+ledgerBalance};
+}
+function debtorTransactions(customer){
+ const rows=[];
+ db.orders.filter(o=>String(o.customerId)===String(customer.id)).forEach(o=>{
+  const id=String(o.id||o.orderNo||Date.now()),createdAt=o.createdAt||(Number(o.id)>100000000000?new Date(Number(o.id)).toISOString():null);
+  if(Number(o.price||0)>0)rows.push({key:'order:'+id,type:'increase',amount:Number(o.price||0),date:o.received||'—',createdAt,note:'بدهی سفارش '+(o.orderNo||o.id),title:'بدهی سفارش'});
+  const pays=Array.isArray(o.payments)?o.payments:[];
+  pays.forEach((p,i)=>rows.push({key:'payment:'+id+':'+i,type:'decrease',amount:Number(p.amount||0),date:p.date||o.received||'—',createdAt:p.createdAt||null,note:'پرداخت سفارش '+(o.orderNo||o.id),title:'رسید پرداخت'}));
+  if(!pays.length&&Number(o.paid||0)>0)rows.push({key:'payment:'+id+':legacy',type:'decrease',amount:Number(o.paid||0),date:o.received||'—',createdAt:null,note:'پیش‌پرداخت ثبت‌شده در سفارش قدیمی',title:'پرداخت سفارش'});
+ });
+ db.debtEntries.filter(x=>String(x.customerId||'')===String(customer.id)).forEach(entry=>{
+  const txs=Array.isArray(entry.transactions)?entry.transactions:[];
+  txs.forEach((t,i)=>rows.push({key:'entry:'+entry.id+':'+i,type:t.type==='decrease'?'decrease':'increase',amount:Number(t.amount||0),date:t.date||entry.created||'—',createdAt:t.createdAt||null,note:t.note||entry.description||'',title:t.type==='decrease'?'رسید پرداخت':'طلب جدید'}));
+  if(!txs.length&&Number(entry.balance||0)!==0)rows.push({key:'entry:'+entry.id+':legacy',type:Number(entry.balance)<0?'decrease':'increase',amount:Math.abs(Number(entry.balance)),date:entry.created||'—',createdAt:null,note:entry.description||'ثبت قدیمی',title:'تراکنش قدیمی'});
+ });
+ return rows.sort((a,b)=>(Date.parse(a.createdAt||'')||0)-(Date.parse(b.createdAt||'')||0));
+}
+function transactionDateLabel(t){
+ if(t.createdAt){const d=new Date(t.createdAt);if(!Number.isNaN(d.getTime()))return d.toLocaleString('fa-IR',{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'});}
+ return (t.date||'—')+' · ساعت ثبت نشده (سابقه قدیمی)';
+}
+function renderDebts(){
+ const fmt=n=>Number(n||0).toLocaleString('fa-IR',{maximumFractionDigits:2}),host=$('debtList');if(!host)return;
+ const rows=db.customers.map(c=>({c,...debtorTotals(c),tx:debtorTransactions(c)})).filter(x=>x.total>0||x.tx.length>0).sort((a,b)=>b.total-a.total);
+ host.innerHTML=rows.map(x=>{
+  const id=String(x.c.id).replace(/'/g,"\\'");
+  return '<button type="button" class="item debtor-list-card" onclick="openDebtorFile(\\''+id+'\\')"><span class="debtor-list-heading"><b>'+esc(x.c.name)+'</b><strong>'+fmt(x.total)+' افغانی</strong></span><span class="debtor-phone">شماره تماس: '+esc(x.c.phone||'ثبت نشده')+'</span><span class="debtor-open-hint">مشاهده پرونده و سابقه تراکنش‌ها ←</span></button>';
+ }).join('')||'<p class="muted">هنوز بدهکاری برای مشتریان ثبت نشده است.</p>';
+ const panel=$('debtDetailPanel');
+ if(window.currentDebtorId&&db.customers.some(c=>String(c.id)===String(window.currentDebtorId))){host.hidden=true;if(panel)panel.hidden=false;renderDebtorFile();}
+ else{window.currentDebtorId=null;host.hidden=false;if(panel)panel.hidden=true;}
+}
+window.openDebtorFile=function(id){const c=db.customers.find(x=>String(x.id)===String(id));if(!c)return;window.currentDebtorId=c.id;renderDebts();};
+window.closeDebtorFile=function(){window.currentDebtorId=null;renderDebts();};
+function renderDebtorFile(){
+ const c=db.customers.find(x=>String(x.id)===String(window.currentDebtorId));if(!c)return;
+ const totals=debtorTotals(c),tx=debtorTransactions(c),fmt=n=>Number(n||0).toLocaleString('fa-IR',{maximumFractionDigits:2});
+ $('debtorFileName').textContent=c.name;$('debtorFilePhone').textContent='شماره تماس: '+(c.phone||'ثبت نشده');$('debtorFileTotal').textContent=fmt(totals.total)+' افغانی';$('debtorFileOrderDebt').textContent=fmt(totals.orderBalance)+' افغانی';$('debtorFileLedgerDebt').textContent=fmt(totals.ledgerBalance)+' افغانی';
+ $('debtorTransactions').innerHTML=tx.slice().reverse().map(t=>{
+  const label=t.type==='decrease'?'رسید پرداخت':'طلب جدید',key=esc(t.key);
+  return '<article class="debtor-transaction"><div class="debtor-transaction-top"><b>'+label+'</b><strong class="'+(t.type==='decrease'?'paid':'owed')+'">'+(t.type==='decrease'?'−':'+')+fmt(t.amount)+' افغانی</strong></div><small>'+esc(transactionDateLabel(t))+'</small><p>'+esc(t.note||'بدون توضیح')+'</p><button type="button" onclick="shareDebtorTransaction(\\''+key+'\\')">اشتراک‌گذاری تراکنش</button></article>';
+ }).join('')||'<p class="muted">هنوز تراکنشی ثبت نشده است.</p>';
+}
+window.openDebtTransaction=function(type){
+ if(!window.currentDebtorId)return;
+ $('debtTransactionForm').reset();$('debtTransactionType').value=type==='decrease'?'decrease':'increase';$('debtTransactionTitle').textContent=type==='decrease'?'ثبت رسید پرداخت':'ثبت طلب جدید';$('debtTransactionDialog').showModal();
+};
+$('debtTransactionForm')?.addEventListener('submit',e=>{
+ e.preventDefault();const c=db.customers.find(x=>String(x.id)===String(window.currentDebtorId));if(!c)return;
+ const amount=Number($('debtTransactionAmount').value),type=$('debtTransactionType').value,note=$('debtTransactionNote').value.trim();
+ if(!Number.isFinite(amount)||amount<=0)return alert('مبلغ را درست وارد کن.');
+ if(type==='decrease'&&amount>debtorTotals(c).total)return alert('مبلغ رسید نمی‌تواند از مجموع طلب فعلی بیشتر باشد.');
+ const createdAt=new Date().toISOString(),date=faDate(),signed=type==='decrease'?-amount:amount;
+ db.debtEntries.unshift({id:String(Date.now())+'-'+Math.random().toString(36).slice(2,7),customerId:c.id,party:c.name,description:note||(type==='decrease'?'رسید پرداخت':'طلب جدید'),balance:signed,created:date,transactions:[{type,amount,date,createdAt,note:note||(type==='decrease'?'ثبت رسید پرداخت':'ثبت طلب جدید')}]});
+ save();$('debtTransactionDialog').close();
+});
+window.shareDebtorTransaction=async function(key){
+ const c=db.customers.find(x=>String(x.id)===String(window.currentDebtorId));if(!c)return;const t=debtorTransactions(c).find(x=>x.key===key);if(!t)return;
+ const message=['خیاط‌یار','پرونده: '+c.name,'شماره تماس: '+(c.phone||'ثبت نشده'),'نوع: '+(t.type==='decrease'?'رسید پرداخت':'طلب جدید'),'مبلغ: '+Number(t.amount).toLocaleString('en-US')+' افغانی','تاریخ و ساعت: '+transactionDateLabel(t),'شرح: '+(t.note||'—')].join('\\n');
+ try{if(navigator.share){await navigator.share({title:'تراکنش پرونده '+c.name,text:message});return}if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(message);alert('متن تراکنش کپی شد؛ می‌توانی آن را ارسال کنی.');return}}catch(error){if(error?.name==='AbortError')return}
+ window.prompt('متن تراکنش برای اشتراک‌گذاری:',message);
+};
+window.exportDebtorPdf=function(){
+ const c=db.customers.find(x=>String(x.id)===String(window.currentDebtorId));if(!c)return;
+ const totals=debtorTotals(c),tx=debtorTransactions(c),username=window.omidCloud?.getUsername?.()||localStorage.getItem('khayyaryLoginIdentifier')||'ثبت نشده',fmt=n=>Number(n||0).toLocaleString('en-US');
+ const rows=tx.map((t,i)=>'<tr><td>'+(i+1)+'</td><td>'+(t.type==='decrease'?'رسید پرداخت':'طلب جدید')+'</td><td>'+fmt(t.amount)+' افغانی</td><td>'+esc(transactionDateLabel(t))+'</td><td>'+esc(t.note||'—')+'</td></tr>').join('');
+ const w=window.open('','_blank');if(!w){alert('مرورگر اجازه باز کردن صفحه چاپ را نداد.');return}
+ w.document.open();w.document.write('<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><title>گزارش پرونده '+esc(c.name)+'</title><style>body{font-family:Tahoma,Arial,sans-serif;padding:24px;color:#1d2d40}h2{text-align:center}p{line-height:2}.summary{display:flex;gap:24px;flex-wrap:wrap;margin:20px 0;padding:14px;background:#f1f6fb;border-radius:10px}table{width:100%;border-collapse:collapse;font-size:12px}th,td{border:1px solid #ccd6e0;padding:9px;text-align:right}th{background:#eaf1f7}.foot{margin-top:22px;font-size:11px;color:#596b7c}@media print{body{padding:0}.summary{background:#fff}}</style></head><body><h2>گزارش کامل پرونده بدهکار</h2><p>نام بدهکار: '+esc(c.name)+'<br>شماره تماس: '+esc(c.phone||'ثبت نشده')+'<br>نام کاربری خیاط: '+esc(username)+'<br>تاریخ تهیه گزارش: '+new Date().toLocaleString('fa-IR')+'</p><div class="summary"><b>مجموع طلب فعلی: '+fmt(totals.total)+' افغانی</b><span>طلب سفارش‌ها: '+fmt(totals.orderBalance)+' افغانی</span><span>خالص تراکنش‌های پرونده: '+fmt(totals.ledgerBalance)+' افغانی</span></div><table><thead><tr><th>ردیف</th><th>نوع تراکنش</th><th>مبلغ</th><th>تاریخ و ساعت</th><th>شرح</th></tr></thead><tbody>'+rows+'</tbody></table><p class="foot">این گزارش از اطلاعات ثبت‌شده در خیاط‌یار تهیه شده است.</p><script>window.onload=()=>setTimeout(()=>window.print(),350)<\\/script></body></html>');w.document.close();
+};
+window.printById=id=>window.openReceiptChoices(id);window.completeOrder=id=>{let o=db.orders.find(x=>x.id===id);if(o&&confirm('این سفارش تکمیل شد و به فهرست تکمیل‌شده منتقل شود؟')){o.status='completed';o.completedDate=faDate();save()}};window.addPayment=id=>{let o=db.orders.find(x=>x.id===id);if(!o)return;let amount=Number(prompt('مبلغ پرداخت جدید را وارد کن:',''));if(!Number.isFinite(amount)||amount<=0)return alert('مبلغ معتبر نیست');if(amount>Number(o.price)-Number(o.paid||0))return alert('مبلغ از باقی‌مانده بیشتر است');o.paid=Number(o.paid||0)+amount;o.payments ||= [];o.payments.push({amount,date:faDate(),createdAt:new Date().toISOString()});save()};window.printerInfo=()=>alert('برای چاپ مستقیم مانند برنامه نمونه، باید نسخه APK اندروید با پشتیبانی بلوتوث کلاسیک SPP و فرمان‌های ESC/POS ساخته شود. نسخه وب/Netlify به‌تنهایی نمی‌تواند این اتصال را روی همه پرینترها برقرار کند.');
 function dateKey(s){let m=String(s||'').trim().replace(/[۰-۹]/g,c=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(c)).match(/^(\d{3,4})\/(\d{1,2})\/(\d{1,2})$/);return m?Number(m[1])*10000+Number(m[2])*100+Number(m[3]):null}
 function reportRows(from,to){let a=dateKey(from),b=dateKey(to);if(a===null)a=dateKey(faDate());if(b===null)b=a;if(a>b)[a,b]=[b,a];const inside=d=>{let k=dateKey(d);return k!==null&&k>=a&&k<=b};let payments=[];db.orders.forEach(o=>{(o.payments||[]).forEach(x=>{if(inside(x.date))payments.push({name:o.customerName,orderNo:o.orderNo,amount:Number(x.amount)||0,date:x.date})});if(inside(o.received)&&Number(o.paid||0)>0&&!(o.payments||[]).some(x=>x.date===o.received))payments.push({name:o.customerName,orderNo:o.orderNo,amount:Number(o.paid)||0,date:o.received})});return {orders:db.orders.filter(o=>inside(o.received)),expenses:db.expenses.filter(x=>inside(x.date)),payments}}
 function drawReport(from,to){let r=reportRows(from,to),expenseSum=r.expenses.reduce((s,x)=>s+Number(x.amount||0),0),paymentSum=r.payments.reduce((s,x)=>s+Number(x.amount||0),0),sales=r.orders.reduce((s,o)=>s+Number(o.price||0),0);$('dailyOrders').textContent=r.orders.length.toLocaleString('fa-IR');$('dailySales').textContent=sales.toLocaleString('fa-IR');$('dailyPayments').textContent=paymentSum.toLocaleString('fa-IR');$('dailyExpenses').textContent=expenseSum.toLocaleString('fa-IR');$('dailyExpenseCount').textContent=r.expenses.length.toLocaleString('fa-IR');$('dailyNet').textContent=(paymentSum-expenseSum).toLocaleString('fa-IR');$('reportHeading').textContent=`هزینه‌ها از ${from} تا ${to}`;$('dailyExpenseList').innerHTML=r.expenses.slice().sort((a,b)=>(dateKey(b.date)||0)-(dateKey(a.date)||0)).map(x=>`<article class="item"><b>${esc(x.title)}</b><small>${esc(x.date)} · ${Number(x.amount).toLocaleString('fa-IR')} افغانی</small><p>${esc(x.note||'بدون توضیحات')}</p><button onclick="deleteExpense('${x.id}')">حذف هزینه</button></article>`).join('')||'<p class="muted">در این بازه هزینه‌ای ثبت نشده است.</p>';$('dailyOrderList').innerHTML=r.orders.map(o=>`<article class="item"><b>${esc(o.customerName)}</b><p>سفارش ${esc(o.orderNo)} · فروش ${Number(o.price||0).toLocaleString('fa-IR')} افغانی</p></article>`).join('')||'<p class="muted">سفارشی در این بازه ثبت نشده است.</p>';$('dailyPaymentList').innerHTML=r.payments.map(x=>`<article class="item"><b>${esc(x.name)}</b><p>${esc(x.date)} · دریافت ${x.amount.toLocaleString('fa-IR')} افغانی</p></article>`).join('')||'<p class="muted">دریافتی ثبت نشده است.</p>'}
 function searchDailyReport(){let f=$('reportFrom').value.trim()||faDate(),t=$('reportTo').value.trim()||f;if(dateKey(f)===null||dateKey(t)===null)return alert('تاریخ را به شکل سال/ماه/روز وارد کن؛ مانند ۱۴۰۵/۸/۳۰');drawReport(f,t)}window.searchDailyReport=searchDailyReport;function showTodayReport(){let t=faDate();$('reportFrom').value=t;$('reportTo').value=t;drawReport(t,t)}window.showTodayReport=showTodayReport;
 $('expenseForm').onsubmit=e=>{e.preventDefault();let date=$('expenseDate').value.trim()||faDate();if(dateKey(date)===null)return alert('تاریخ را به شکل سال/ماه/روز وارد کن');db.expenses.unshift({id:String(Date.now()),title:$('expenseTitle').value.trim(),amount:Number($('expenseAmount').value),date,note:$('expenseNote').value.trim()});e.target.reset();$('expenseDate').value=faDate();save();$('reportFrom').value=date;$('reportTo').value=date;drawReport(date,date);alert('هزینه ثبت شد')};window.deleteExpense=id=>{if(confirm('این هزینه حذف شود؟')){db.expenses=db.expenses.filter(x=>x.id!==id);save();searchDailyReport()}};
 function renderDaily(){if(!$('dailyExpenses'))return;$('expenseDate').value ||= faDate();$('reportFrom').value ||= faDate();$('reportTo').value ||= faDate();drawReport(faDate(),faDate())}window.renderDaily=renderDaily;
-function render(){renderCustomers();renderOrders();renderDebts();renderDaily();if($('customerCount'))$('customerCount').textContent=db.customers.length;$('orderCount').textContent=db.orders.filter(o=>o.status!=='completed').length;$('completedCount').textContent=db.orders.filter(o=>o.status==='completed').length;const debtorNames=new Set();db.debtEntries.filter(x=>Number(x.balance)>0).forEach(x=>debtorNames.add(String(x.customerId||x.party||x.id)));db.orders.filter(o=>o.status!=='completed'&&Number(o.price)>Number(o.paid||0)).forEach(o=>debtorNames.add(String(o.customerId||o.customerName||o.id)));if($('debtorCount'))$('debtorCount').textContent=debtorNames.size.toLocaleString('fa-IR');$('debtTotal').textContent=(db.orders.reduce((s,o)=>s+Math.max(0,Number(o.price)-Number(o.paid||0)),0)+db.debtEntries.reduce((s,x)=>s+Math.max(0,Number(x.balance)||0),0)).toLocaleString('fa-IR')}
+function render(){renderCustomers();renderOrders();renderDebts();renderDaily();if($('customerCount'))$('customerCount').textContent=db.customers.length;$('orderCount').textContent=db.orders.filter(o=>o.status!=='completed').length;$('completedCount').textContent=db.orders.filter(o=>o.status==='completed').length;$('debtTotal').textContent=(db.orders.reduce((s,o)=>s+Math.max(0,Number(o.price)-Number(o.paid||0)),0)+db.debtEntries.reduce((s,x)=>s+Math.max(0,Number(x.balance)||0),0)).toLocaleString('fa-IR')}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function closeDialog(id){$(id).close()}window.closeDialog=closeDialog;
 function backup(){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([JSON.stringify(db,null,2)],{type:'application/json'}));a.href=u;a.download='omid-backup.json';a.click();URL.revokeObjectURL(u)}window.backup=backup;
