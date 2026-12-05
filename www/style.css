@@ -163,3 +163,7 @@ main{padding:0 14px 28px}.hero-banner{margin:0 0 24px;min-height:270px;border-ra
 @media(min-width:600px){main{max-width:900px;margin:auto}.dashboard-stats{grid-template-columns:repeat(4,minmax(0,1fr))}.dashboard-stats article{min-height:145px}}
 @media(max-width:430px){.app-topbar{margin:8px 10px 14px;padding:10px 11px;border-radius:20px}.app-topbar .brand h1{font-size:16px}.subscription-badge{min-width:40px;padding:7px 9px}.subscription-badge #subscriptionBadgeText{display:none}.hero-banner{min-height:235px}.hero-banner>img{height:255px}.hero-copy{width:64%;right:13px}.dashboard-stats article{min-height:112px;padding:15px}.dashboard-stats article b{font-size:29px}}
 @media(prefers-reduced-motion:reduce){.side-menu,.dashboard-stats article{transition:none}.tab.active .stats article{animation:none}}
+
+.side-language-indicator{display:flex;align-items:center;gap:10px;padding:13px 14px;border:1px solid #dceaf4;border-radius:13px;background:#edf7fb;color:#087b98;font-size:13px}
+.side-language-indicator>span{font-size:21px}
+body.menu-open{overflow:hidden}
