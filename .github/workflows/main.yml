@@ -7,6 +7,7 @@ on:
       - main
       - khayyary-commercial-redesign
       - feature/version-2-1
+      - feature/seven-approved-ui-fixes
 
 jobs:
   build:
