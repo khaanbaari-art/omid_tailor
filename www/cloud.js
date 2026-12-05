@@ -6,7 +6,7 @@
   const client = window.supabase?.createClient(URL, KEY, {
     auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
   });
-  let user = null, profile = null, timer = null, busy = false, authMode = 'login', activeLoadUserId = null, loadedUserId = null;
+  let user = null, profile = null, timer = null, busy = false, authMode = 'login', activeLoadUserId = null, loadedUserId = null, sessionEpoch = 0;
   const say = (msg, bad=false) => { const n=$('authStatus'); if(n){n.textContent=msg;n.dataset.error=bad?'1':'0';} };
   const cloudSay = msg => { const n=$('cloudBackupStatus'); if(n)n.textContent=msg; };
   const setSubscriptionBadge = (active,plan='trial') => {
@@ -155,60 +155,75 @@
     return JSON.parse(await new Response(stream).text());
   }
   async function syncBackup(){
-    if(!user||busy)return false; busy=true;
+    const syncUserId=user?.id;
+    if(!syncUserId||busy||localStorage.getItem('omidBoundUser')!==syncUserId)return false;
+    busy=true;
     try{
-      const syncUserId=user.id;
-      cloudSay('آماده‌سازی و فشرده‌سازی اطلاعات...');const payload=await packBackup(localData());
+      // Freeze this account's snapshot before any asynchronous compression.
+      const snapshot=JSON.parse(JSON.stringify(localData()));
+      cloudSay('آماده‌سازی و فشرده‌سازی اطلاعات...');
+      const payload=await packBackup(snapshot);
+      // A login/logout may happen while compression is running. Never write
+      // an old account's payload with a different account's JWT.
+      if(user?.id!==syncUserId||localStorage.getItem('omidBoundUser')!==syncUserId)return false;
+      const {data:sessionData,error:sessionError}=await client.auth.getSession();
+      if(sessionError)throw sessionError;
+      if(sessionData?.session?.user?.id!==syncUserId)return false;
       cloudSay('در حال ارسال پشتیبان به سرور...');
       const syncedAt=new Date().toISOString();
       const {error}=await client.from('omid_backups').upsert({user_id:syncUserId,payload,updated_at:syncedAt},{onConflict:'user_id'});
       if(error)throw error;
+      if(user?.id!==syncUserId)return false;
       localStorage.setItem(userDbSyncedKey(syncUserId),new Date().toISOString());
       cloudSay('پشتیبان سرور با موفقیت به‌روز شد · '+new Date().toLocaleString('fa-IR'));return true;
     }catch(e){cloudSay('ذخیره در سرور ناموفق بود: '+(e.message||'خطای اتصال'));return false}
     finally{busy=false}
   }
-  async function loadAccount(){
-    if(!user)return;
-    if(!await checkLicense())return;
-    try{await getProfile()}catch(e){
+  async function loadAccount(epoch=sessionEpoch){
+    const accountId=user?.id;
+    const isCurrent=()=>epoch===sessionEpoch&&user?.id===accountId;
+    if(!accountId)return;
+    if(!await checkLicense()||!isCurrent())return;
+    try{await getProfile();if(!isCurrent())return}catch(e){if(!isCurrent())return;
       if(!isNetworkError(e))throw e;
       restoreCachedProfile();
     }
     let bound=localStorage.getItem('omidBoundUser');
-    if(bound && bound!==user.id){
+    if(bound && bound!==accountId){
       try{localStorage.setItem(userDbKey(bound),JSON.stringify(localData()))}catch{}
       localStorage.setItem('omidDB',JSON.stringify(emptyDb()));
       localStorage.removeItem('omidBoundUser');
       bound=null;
     }
     if(!bound){
-      const cachedDb=localStorage.getItem(userDbKey(user.id));
+      const cachedDb=localStorage.getItem(userDbKey(accountId));
       if(cachedDb){
         try{localStorage.setItem('omidDB',JSON.stringify(JSON.parse(cachedDb)))}catch{localStorage.setItem('omidDB',JSON.stringify(emptyDb()))}
-        localStorage.setItem('omidBoundUser',user.id);
-        bound=user.id;
+        localStorage.setItem('omidBoundUser',accountId);
+        bound=accountId;
       }
     }
     let backupResult;
     try{
-      backupResult=await client.from('omid_backups').select('payload,updated_at').eq('user_id',user.id).maybeSingle();
+      backupResult=await client.from('omid_backups').select('payload,updated_at').eq('user_id',accountId).maybeSingle();
       if(backupResult.error)throw backupResult.error;
     }catch(e){
       if(!isNetworkError(e))throw e;
-      localStorage.setItem('omidBoundUser',user.id);
-      localStorage.setItem('omidOfflineEnabled',user.id);
+      localStorage.setItem('omidBoundUser',accountId);
+      if(!isCurrent())return;
+    localStorage.setItem('omidOfflineEnabled',accountId);
       cloudSay('برنامه در حالت آفلاین است؛ اطلاعات روی همین دستگاه ذخیره می‌شود.');
       gate(false);
       if(window.render)window.render();
       return;
     }
+    if(!isCurrent())return;
     const data=backupResult.data;
     if(data?.payload){
       const local=localData();
       const remoteAt=Date.parse(data.updated_at||'')||0;
-      const localAt=Date.parse(localStorage.getItem(userDbUpdatedKey(user.id))||'')||0;
-      const syncedAt=Date.parse(localStorage.getItem(userDbSyncedKey(user.id))||'')||0;
+      const localAt=Date.parse(localStorage.getItem(userDbUpdatedKey(accountId))||'')||0;
+      const syncedAt=Date.parse(localStorage.getItem(userDbSyncedKey(accountId))||'')||0;
       const localHasData=hasLocalData(local);
       const remoteIsNewer=remoteAt>localAt&&remoteAt>syncedAt;
       if((!bound&&!localHasData)||remoteIsNewer){
@@ -218,27 +233,31 @@
         }
         if(restoreRemote){
           const restored=await unpackBackup(data.payload);
+          if(!isCurrent())return;
           localStorage.setItem('omidDB',JSON.stringify(restored));
-          localStorage.setItem(userDbUpdatedKey(user.id),data.updated_at||new Date().toISOString());
-          localStorage.setItem(userDbSyncedKey(user.id),data.updated_at||new Date().toISOString());
-          localStorage.setItem('omidBoundUser',user.id);
+          localStorage.setItem(userDbUpdatedKey(accountId),data.updated_at||new Date().toISOString());
+          localStorage.setItem(userDbSyncedKey(accountId),data.updated_at||new Date().toISOString());
+          localStorage.setItem('omidBoundUser',accountId);
           location.reload();return;
         }
-        localStorage.setItem(userDbUpdatedKey(user.id),new Date().toISOString());
+        localStorage.setItem(userDbUpdatedKey(accountId),new Date().toISOString());
       }
-      localStorage.setItem('omidBoundUser',user.id);
+      localStorage.setItem('omidBoundUser',accountId);
+      if(!isCurrent())return;
       await syncBackup();
     }else{
-      localStorage.setItem('omidBoundUser',user.id);
+      localStorage.setItem('omidBoundUser',accountId);
       await syncBackup();
     }
-    localStorage.setItem('omidOfflineEnabled',user.id);
+    localStorage.setItem('omidOfflineEnabled',accountId);
     gate(false);
     if(window.render)window.render();
   }
   async function onSession(session){
-    user=session?.user||null;
-    if(!user){
+    const epoch=++sessionEpoch;
+    const sessionUser=session?.user||null;
+    user=sessionUser;
+    if(!sessionUser){
       activeLoadUserId=null;loadedUserId=null;
       const bound=localStorage.getItem('omidBoundUser');
       const offlineUser=localStorage.getItem('omidOfflineEnabled');
@@ -256,16 +275,17 @@
       gate(true,!!localStorage.getItem('khayyaryExpiredUser'));
       return;
     }
-    if(activeLoadUserId===user.id||loadedUserId===user.id)return;
-    activeLoadUserId=user.id;
+    if(loadedUserId===sessionUser.id&&document.body.classList.contains('authenticated'))return;
+    activeLoadUserId=sessionUser.id;
     try{
-      await loadAccount();
-      if(document.body.classList.contains('authenticated'))loadedUserId=user.id;
+      await loadAccount(epoch);
+      if(epoch===sessionEpoch&&user?.id===sessionUser.id&&document.body.classList.contains('authenticated'))loadedUserId=sessionUser.id;
     }catch(e){
+      if(epoch!==sessionEpoch||user?.id!==sessionUser.id)return;
       gate(true);
       say('خطا در اتصال حساب: '+(e.message||'دوباره تلاش کن'),true);
     }finally{
-      if(activeLoadUserId===user.id)activeLoadUserId=null;
+      if(epoch===sessionEpoch&&activeLoadUserId===sessionUser.id)activeLoadUserId=null;
     }
   }
   async function submitAuth(e){
