@@ -169,3 +169,36 @@ main{padding:0 14px 28px}.hero-banner{margin:0 0 24px;min-height:270px;border-ra
 body.menu-open{overflow:hidden}
 
 .subscription-icon svg{display:block;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* Focused customer, settings-page and profile-menu improvements */
+.brand-mark{width:54px;height:54px;min-width:54px;border-radius:13px;background:#0d9994;color:#fff;display:grid;place-items:center;box-shadow:0 5px 14px rgba(10,137,143,.2)}
+.brand-mark svg{width:37px;height:37px;fill:none;stroke:currentColor;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
+.topbar-actions{display:flex;align-items:center;gap:8px}
+.profile-menu-toggle{width:42px;height:42px;border:1px solid #e1eaf2;border-radius:50%;background:#e8f6f5;color:#087f86;display:grid;place-items:center}
+.profile-menu-toggle svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.profile-menu{position:absolute;z-index:95;top:78px;right:14px;width:190px;padding:8px;background:#fff;border:1px solid #e6edf4;border-radius:16px;box-shadow:0 12px 32px rgba(22,52,82,.18)}
+.profile-menu button{width:100%;display:flex;align-items:center;gap:11px;text-align:right;padding:13px 12px;border:0;border-radius:11px;background:transparent;color:#183b5a;font-weight:700}
+.profile-menu button:active{background:#eef6fb}.profile-menu .logout-action{color:#c34d5a;border-top:1px solid #edf0f4;border-radius:0 0 10px 10px}
+.customer-list-card{cursor:pointer;border:1px solid #e5edf5;border-radius:18px;padding:16px;background:#fff;box-shadow:0 5px 16px rgba(29,68,119,.08);margin-bottom:12px;transition:transform .18s ease,box-shadow .18s ease}
+.customer-list-card:active{transform:scale(.99);box-shadow:0 2px 8px rgba(29,68,119,.12)}
+.customer-card-heading,.customer-card-foot{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.customer-card-heading b{font-size:16px;color:#173e61}.customer-card-heading span,.customer-card-foot small{font-size:12px;color:#74869a}
+.customer-measure-preview{margin:12px 0;color:#45647e;font-size:13px;line-height:1.9}
+.customer-card-foot{padding-top:10px;border-top:1px solid #edf1f5}.customer-card-foot span{font-size:12px;color:#0785a6;font-weight:700}
+.customer-detail-page{padding-bottom:24px}.customer-detail-top{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:14px}
+.customer-detail-top button{border:1px solid #dce8f1;background:#fff;color:#17628a;border-radius:13px;padding:11px 14px;font-weight:700}
+.customer-profile-card{background:linear-gradient(135deg,#f1f9ff,#fff);border:1px solid #dfebf5;border-radius:20px}
+.customer-profile-card h2{margin:0 0 8px;color:#173e61}.customer-profile-card p{color:#637b91}
+.customer-detail-meta{display:flex;justify-content:space-between;align-items:center;padding-top:12px;border-top:1px solid #e8eff5;color:#61768b}
+.customer-detail-meta b{font-size:21px;color:#0785a6}
+.measure-detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.measure-detail-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px;border:1px solid #e8eef5;border-radius:12px;background:#f9fbfd;margin:7px 0}
+.measure-detail-row span{color:#60758b;font-size:13px}.measure-detail-row b{color:#174b70}
+.customer-detail-actions{display:flex;gap:10px}.customer-detail-actions button{flex:1}
+#settings .setting-detail{position:fixed;inset:0;z-index:70;display:block;overflow-y:auto;overscroll-behavior:contain;margin:0;padding:calc(18px + env(safe-area-inset-top,0px)) 16px calc(24px + env(safe-area-inset-bottom,0px));border:0;border-radius:0;background:#f7faff}
+#settings .setting-detail[hidden]{display:none!important}
+#settings .setting-detail>.heading{position:sticky;top:0;z-index:2;padding:10px 0 14px;background:#f7faff;border-bottom:1px solid #e4edf5;margin-bottom:18px}
+#settings .setting-detail>.heading h3{color:#183e61}
+#settings .settings-grid[hidden]{display:none!important}
+@media(max-width:430px){.app-topbar{gap:7px;padding:10px}.topbar-actions{gap:5px}.profile-menu-toggle,.menu-toggle{width:38px;height:38px;min-width:38px}.subscription-badge{min-width:38px;padding:7px}.brand-mark{width:46px;height:46px;min-width:46px}.brand-mark svg{width:32px;height:32px}.profile-menu{top:68px;right:10px}}
+@media(prefers-reduced-motion:reduce){.customer-list-card{transition:none}}
