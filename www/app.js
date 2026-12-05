@@ -47,7 +47,32 @@ function printReceipt(o,type){
  </style></head><body><section class="receipt"><img class="logo" src="${logoUrl}" alt="لوگوی خیاطی"><h3>${esc(localStorage.getItem('khayyaryShopName')||'خیاط‌یار')}</h3><p class="small">ظرافت در دوخت زیبایی در پوشش</p><div class="tag">رسید ${isCustomer?'مشتری':'خیاط'}</div>${rows}<div class="footer">با تشکر از اعتماد شما<br></div></section><script>window.onload=()=>setTimeout(()=>window.print(),450)<\/script></body></html>`);w.document.close()
 }
 window.omidGetDB=()=>db;
-function renderCustomers(){let q=$('customerSearch').value.toLowerCase();$('customerList').innerHTML=db.customers.filter(c=>(c.name+c.phone).toLowerCase().includes(q)).map(c=>`<article class="item"><b>${esc(c.name)}</b><small>${esc(c.phone||'بدون شماره')} · ${db.orders.filter(o=>o.customerId===c.id).length} سفارش</small><p>اندازه‌ها: ${c.measures.map((v,i)=>keys[i]+': '+(v||'—')).join('، ')}</p>${c.details?`<p>جزئیات اضافی: ${esc(c.details)}</p>`:''}<p>یخن: ${esc(c.collar||'—')} | آستین: ${esc(c.sleeve||'—')} | کیسه: ${esc(c.bag||'—')}</p><div class="actions"><button class="gold" onclick="newOrder('${c.id}')">＋ ثبت سفارش جدید</button><button onclick="editCustomer('${c.id}')">ویرایش اندازه‌ها</button></div></article>`).join('')||'<p class="muted">هنوز مشتری ثبت نشده است.</p>'}
+function renderCustomers(){
+ const q=($('customerSearch')?.value||'').toLowerCase();
+ $('customerList').innerHTML=db.customers.filter(c=>(String(c.name||'')+String(c.phone||'')).toLowerCase().includes(q)).map(c=>{
+  const labels=c.measureLabels||keys,vals=c.measures||[];
+  const summary=labels.map((k,i)=>vals[i]?esc(k)+': '+esc(vals[i]):'').filter(Boolean).slice(0,4).join(' · ');
+  const id=String(c.id).replace(/'/g,"\\'");
+  return '<article class="item customer-list-card" role="button" tabindex="0" onclick="openCustomerDetail(\''+id+'\')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();openCustomerDetail(\''+id+'\')}"><div class="customer-card-heading"><b>'+esc(c.name)+'</b><span>'+esc(c.phone||'بدون شماره')+'</span></div><p class="customer-measure-preview">'+(summary||'هنوز اندازه‌ای ثبت نشده است')+'</p><div class="customer-card-foot"><small>'+db.orders.filter(o=>o.customerId===c.id).length+' سفارش</small><span>مشاهده پرونده ←</span></div></article>';
+ }).join('')||'<p class="muted">هنوز مشتری ثبت نشده است.</p>';
+}
+window.openCustomerDetail=function(id){
+ const c=db.customers.find(x=>String(x.id)===String(id));if(!c)return;
+ window.currentCustomerDetailId=id;
+ const labels=c.measureLabels||keys,vals=c.measures||[];
+ const rows=labels.map((label,i)=>'<div class="measure-detail-row"><span>'+esc(label)+'</span><b>'+esc(vals[i]||'—')+'</b></div>').join('');
+ const orders=db.orders.filter(o=>String(o.customerId)===String(c.id));
+ const safeId=String(c.id).replace(/'/g,"\\'");
+ $('customerDetailContent').innerHTML=
+ '<section class="panel customer-profile-card"><h2>'+esc(c.name)+'</h2><p>'+esc(c.phone||'بدون شماره تماس')+'</p><div class="customer-detail-meta"><span>تعداد سفارش‌ها</span><b>'+orders.length+'</b></div></section>'+
+ '<section class="panel"><h3>اندازه‌های مشتری</h3><div class="measure-detail-grid">'+(rows||'<p class="muted">اندازه‌ای ثبت نشده است.</p>')+'</div></section>'+
+ '<section class="panel"><h3>مدل و توضیحات</h3><div class="measure-detail-row"><span>یخن</span><b>'+esc(c.collar||'—')+'</b></div><div class="measure-detail-row"><span>آستین</span><b>'+esc(c.sleeve||'—')+'</b></div><div class="measure-detail-row"><span>کیسه</span><b>'+esc(c.bag||'—')+'</b></div><p>'+esc(c.details||'بدون توضیحات')+'</p></section>'+
+ '<section class="panel"><h3>سفارش‌های مشتری</h3>'+(orders.map(o=>'<div class="measure-detail-row"><span>سفارش '+esc(o.orderNo||o.id)+'</span><b>'+esc(o.status==='completed'?'تکمیل‌شده':'در حال انجام')+'</b></div>').join('')||'<p class="muted">هنوز سفارشی ثبت نشده است.</p>')+'</section>'+
+ '<div class="customer-detail-actions"><button class="gold" onclick="newOrder(\''+safeId+'\')">＋ ثبت سفارش جدید</button><button onclick="editCustomer(\''+safeId+'\')">ویرایش اندازه‌ها</button></div>';
+ tab('customerDetailPage');
+};
+window.closeCustomerDetail=function(){tab('customers');window.currentCustomerDetailId=null};
+
 function orderCard(o,done=false){let balance=Math.max(0,Number(o.price||0)-Number(o.paid||0));return `<article class="item"><b>${esc(o.customerName)}</b><small>سفارش ${o.orderNo||o.id} · وصول ${o.received}</small><p>متراژ: ${esc(o.meters)} | کل: ${Number(o.price).toLocaleString('fa-IR')} | پرداخت: ${Number(o.paid||0).toLocaleString('fa-IR')} | باقی: ${balance.toLocaleString('fa-IR')}</p><p>تحویل: ${esc(o.delivery||'تعیین نشده')} · وضعیت: ${done?'تکمیل‌شده':'در حال انجام'}</p><div class="actions"><button onclick="openReceiptChoices('${o.id}')">انتخاب نوع رسید</button>${!done?`<button onclick="addPayment('${o.id}')">ثبت پرداخت</button><button class="gold" onclick="completeOrder('${o.id}')">تکمیل شد</button>`:''}</div></article>`}
 function renderOrders(){let q=$('orderSearch').value.toLowerCase();$('orderList').innerHTML=db.orders.filter(o=>o.status!=='completed'&&(o.customerName+(o.orderNo||o.id)).toLowerCase().includes(q)).map(o=>orderCard(o)).join('')||'<p class="muted">سفارش جاری وجود ندارد.</p>'; $('completedList').innerHTML=db.orders.filter(o=>o.status==='completed').map(o=>orderCard(o,true)).join('')||'<p class="muted">هنوز سفارشی تکمیل نشده است.</p>';let balances={};db.orders.forEach(o=>{balances[o.customerId]=(balances[o.customerId]||0)+Math.max(0,Number(o.price)-Number(o.paid||0))});renderDebts();}
 
