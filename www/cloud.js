@@ -427,7 +427,7 @@
      if(!id)return false;
      const key=profileKey(id);
      let cached={};try{cached=JSON.parse(localStorage.getItem(key)||'{}')||{}}catch{}
-     cached.language=lang;
+     cached={...(profile||{}),...cached,language:lang};
      if(user)profile={...profile,language:lang};
      localStorage.setItem(key,JSON.stringify(cached));
      localStorage.setItem('khayyaryLanguage:'+id,lang);
