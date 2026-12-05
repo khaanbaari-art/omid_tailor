@@ -124,3 +124,8 @@ header{padding-top:calc(18px + env(safe-area-inset-top,0px))}
 .password-reset-card{display:grid;gap:8px;padding:13px;border:1px solid #e4ebf2;border-radius:13px;background:#f9fbfd}
 .password-reset-card small{color:#7b8795;font-size:10px}
 @media(prefers-reduced-motion:reduce){.stats article,.tab.active .stats article{animation:none;transition:none}}
+
+/* Restore approved Khayyary login logo and identifier controls */
+.auth-brand img{display:block;width:100%;height:100%;object-fit:contain;border-radius:inherit}
+.auth-choice{cursor:pointer}
+#forgotPasswordButton{display:block;margin:10px auto 0;background:transparent;border:0;color:#176f9d;font-weight:700;padding:9px 12px}
