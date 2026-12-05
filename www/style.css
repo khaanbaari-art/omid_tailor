@@ -220,3 +220,10 @@ body.english-interface .side-language-indicator{text-align:left}
 body.english-interface .side-menu{text-align:left}
 body.english-interface .topbar-actions{direction:ltr}
 body.english-interface .settings-grid,body.english-interface .settings-detail{text-align:left}
+
+
+/* Android WebView: keep the approved login form fully touchable and editable. */
+#authGate:not([hidden]){display:grid!important;pointer-events:auto!important;touch-action:pan-y;z-index:2147483000}
+#authGate .auth-card,#authGate #authForm,#authGate #authForm label,#authGate #authForm input{pointer-events:auto!important}
+#authGate #authForm input{display:block;position:relative;z-index:1;width:100%;min-height:46px;color:#203044;background:#fff;-webkit-user-select:text;user-select:text;-webkit-touch-callout:default;touch-action:manipulation}
+#authGate #authForm input:focus{outline:2px solid #79b9d0;border-color:#2788ad}
