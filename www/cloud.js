@@ -216,6 +216,12 @@
     try{
       backupResult=await client.from('omid_backups').select('payload,updated_at').eq('user_id',accountId).maybeSingle();
       if(backupResult.error)throw backupResult.error;
+      // If the latest snapshot row is missing, recover this account's newest immutable version.
+      if(!backupResult.data?.payload){
+        const versionResult=await client.from('omid_backup_versions').select('payload,created_at').eq('user_id',accountId).order('created_at',{ascending:false}).limit(1).maybeSingle();
+        if(versionResult.error)throw versionResult.error;
+        if(versionResult.data?.payload)backupResult={data:{payload:versionResult.data.payload,updated_at:versionResult.data.created_at},error:null};
+      }
     }catch(e){
       if(!isNetworkError(e))throw e;
       if(!isCurrent())return;
@@ -384,8 +390,14 @@
     const restoreUserId=user?.id;
     if(!restoreUserId||localStorage.getItem('omidBoundUser')!==restoreUserId)return;
     if(!confirm('اطلاعات فعلی این دستگاه با پشتیبان سرور جایگزین شود؟'))return;
-    const {data,error}=await client.from('omid_backups').select('payload').eq('user_id',restoreUserId).maybeSingle();
-    if(error||!data?.payload){cloudSay('پشتیبان قابل بازیابی پیدا نشد.');return}
+    let {data,error}=await client.from('omid_backups').select('payload').eq('user_id',restoreUserId).maybeSingle();
+    if(error){cloudSay('خواندن پشتیبان از سرور ناموفق بود: '+(error.message||''));return}
+    if(!data?.payload){
+      const versionResult=await client.from('omid_backup_versions').select('payload').eq('user_id',restoreUserId).order('created_at',{ascending:false}).limit(1).maybeSingle();
+      if(versionResult.error){cloudSay('خواندن نسخه‌های پشتیبان ناموفق بود: '+(versionResult.error.message||''));return}
+      data=versionResult.data;
+    }
+    if(!data?.payload){cloudSay('برای این حساب پشتیبان قابل بازیابی پیدا نشد.');return}
     const restored=await unpackBackup(data.payload);
     if(user?.id!==restoreUserId||localStorage.getItem('omidBoundUser')!==restoreUserId)return;
     localStorage.setItem('omidDB',JSON.stringify(restored));localStorage.setItem(userDbUpdatedKey(restoreUserId),new Date().toISOString());localStorage.setItem(userDbSyncedKey(restoreUserId),new Date().toISOString());localStorage.setItem('omidBoundUser',restoreUserId);location.reload();
