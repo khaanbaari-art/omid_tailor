@@ -1,4 +1,5 @@
 /* Temporary local-only mode: Supabase auth, sync and server backup are not loaded. */
+/* This mode is intentionally reversible; server-side data remains untouched. */
 (() => {
   const $ = id => document.getElementById(id);
   document.documentElement.classList.add('auth-ready');
