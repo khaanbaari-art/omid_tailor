@@ -175,12 +175,16 @@
       if(sessionError)throw sessionError;
       if(sessionData?.session?.user?.id!==syncUserId)return false;
       cloudSay('در حال ارسال پشتیبان به سرور...');
-      const syncedAt=new Date().toISOString();
-      const {error}=await client.from('omid_backups').upsert({user_id:syncUserId,payload,updated_at:syncedAt},{onConflict:'user_id'});
+      const encoded=new TextEncoder().encode(JSON.stringify(payload));
+      const digest=await crypto.subtle.digest('SHA-256',encoded);
+      const checksum=Array.from(new Uint8Array(digest)).map(v=>v.toString(16).padStart(2,'0')).join('');
+      if(user?.id!==syncUserId||localStorage.getItem('omidBoundUser')!==syncUserId)return false;
+      const {data:saveResult,error}=await client.rpc('omid_store_backup',{p_payload:payload,p_checksum:checksum});
       if(error)throw error;
+      if(!saveResult?.ok)throw new Error('تأیید ذخیره پشتیبان از سرور دریافت نشد.');
       if(user?.id!==syncUserId)return false;
       localStorage.setItem(userDbSyncedKey(syncUserId),new Date().toISOString());
-      cloudSay('پشتیبان سرور با موفقیت به‌روز شد · '+new Date().toLocaleString('fa-IR'));return true;
+      cloudSay('پشتیبان امن حساب شما ذخیره و تأیید شد · '+new Date().toLocaleString('fa-IR'));return true;
     }catch(e){cloudSay('ذخیره در سرور ناموفق بود: '+(e.message||'خطای اتصال'));return false}
     finally{busy=false}
   }
