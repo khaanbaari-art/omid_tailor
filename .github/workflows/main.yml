@@ -1,4 +1,5 @@
 name: Khayyary Android APK
+# Keep Android build validation enabled for the manual-backup isolation patch.
 
 on:
   workflow_dispatch:
@@ -8,6 +9,7 @@ on:
       - khayyary-commercial-redesign
       - feature/version-2-1
       - fix/secure-backup-history
+      - fix/manual-server-backup-isolation-20261206
 
 jobs:
   build:

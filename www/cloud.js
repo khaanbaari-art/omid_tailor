@@ -6,7 +6,7 @@
   const client = window.supabase?.createClient(URL, KEY, {
     auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
   });
-  let user = null, profile = null, timer = null, busy = false, authMode = 'login', activeLoadUserId = null, loadedUserId = null, sessionEpoch = 0;
+  let user = null, profile = null, busy = false, authMode = 'login', activeLoadUserId = null, loadedUserId = null, sessionEpoch = 0;
   const say = (msg, bad=false) => { const n=$('authStatus'); if(n){n.textContent=msg;n.dataset.error=bad?'1':'0';} };
   const cloudSay = msg => { const n=$('cloudBackupStatus'); if(n)n.textContent=msg; };
   const setSubscriptionBadge = (active,plan='trial') => {
@@ -179,8 +179,21 @@
       const digest=await crypto.subtle.digest('SHA-256',encoded);
       const checksum=Array.from(new Uint8Array(digest)).map(v=>v.toString(16).padStart(2,'0')).join('');
       if(user?.id!==syncUserId||localStorage.getItem('omidBoundUser')!==syncUserId)return false;
-      const {data:saveResult,error}=await client.rpc('omid_store_backup',{p_payload:payload,p_checksum:checksum});
-      if(error)throw error;
+      // Pin this upload to the exact account token captured above. If the
+      // customer switches accounts while the request is in flight, the
+      // snapshot still cannot be sent using the next account's session.
+      const response=await fetch(URL+'/rest/v1/rpc/omid_store_backup',{
+        method:'POST',
+        headers:{
+          apikey:KEY,
+          Authorization:'Bearer '+sessionData.session.access_token,
+          'Content-Type':'application/json'
+        },
+        body:JSON.stringify({p_payload:payload,p_checksum:checksum})
+      });
+      let saveResult=null;
+      try{saveResult=await response.json()}catch{}
+      if(!response.ok)throw new Error(saveResult?.message||saveResult?.error||('HTTP '+response.status));
       if(!saveResult?.ok)throw new Error('تأیید ذخیره پشتیبان از سرور دریافت نشد.');
       if(user?.id!==syncUserId)return false;
       localStorage.setItem(userDbSyncedKey(syncUserId),new Date().toISOString());
@@ -199,19 +212,32 @@
     }
     let bound=localStorage.getItem('omidBoundUser');
     if(bound && bound!==accountId){
+      // Preserve the previous owner's local database under that owner's key,
+      // then clear the shared working slot before another account can use it.
       try{localStorage.setItem(userDbKey(bound),JSON.stringify(localData()))}catch{}
-      localStorage.setItem('omidDB',JSON.stringify(emptyDb()));
-      window.omidReplaceDB?.(emptyDb());
+      const empty=emptyDb();
+      localStorage.setItem('omidDB',JSON.stringify(empty));
+      window.omidReplaceDB?.(empty);
       localStorage.removeItem('omidBoundUser');
       bound=null;
     }
     if(!bound){
+      // An unbound legacy database has no provable owner. Quarantine it instead
+      // of assigning it to the next account that signs in.
+      const orphaned=localData();
+      if(hasLocalData(orphaned)&&!localStorage.getItem('khayyaryUnassignedLocalData')){
+        try{localStorage.setItem('khayyaryUnassignedLocalData',JSON.stringify(orphaned))}catch{}
+      }
+      const empty=emptyDb();
+      localStorage.setItem('omidDB',JSON.stringify(empty));
+      window.omidReplaceDB?.(empty);
       const cachedDb=localStorage.getItem(userDbKey(accountId));
       if(cachedDb){
-        try{const cached=JSON.parse(cachedDb);localStorage.setItem('omidDB',JSON.stringify(cached));window.omidReplaceDB?.(cached)}catch{localStorage.setItem('omidDB',JSON.stringify(emptyDb()));window.omidReplaceDB?.(emptyDb())}
-        localStorage.setItem('omidBoundUser',accountId);
-        bound=accountId;
+        try{const cached=JSON.parse(cachedDb);localStorage.setItem('omidDB',JSON.stringify(cached));window.omidReplaceDB?.(cached)}
+        catch{localStorage.setItem('omidDB',JSON.stringify(empty));window.omidReplaceDB?.(empty)}
       }
+      localStorage.setItem('omidBoundUser',accountId);
+      bound=accountId;
     }
     let backupResult;
     try{
@@ -265,13 +291,8 @@
         localStorage.setItem(userDbUpdatedKey(accountId),new Date().toISOString());
       }
       localStorage.setItem('omidBoundUser',accountId);
-      if(!isCurrent())return;
-      await syncBackup();
-      if(!isCurrent())return;
     }else{
       localStorage.setItem('omidBoundUser',accountId);
-      await syncBackup();
-      if(!isCurrent())return;
     }
     if(!isCurrent())return;
     localStorage.setItem('omidOfflineEnabled',accountId);
@@ -417,9 +438,8 @@
     localStorage.setItem('omidDB',JSON.stringify(restored));window.omidReplaceDB?.(restored);localStorage.setItem(userDbKey(restoreUserId),JSON.stringify(restored));localStorage.setItem(userDbUpdatedKey(restoreUserId),new Date().toISOString());localStorage.setItem(userDbSyncedKey(restoreUserId),new Date().toISOString());localStorage.setItem('omidBoundUser',restoreUserId);location.reload();
   }
   async function signOut(){
-    if(user){
+    if(user&&localStorage.getItem('omidBoundUser')===user.id){
       try{localStorage.setItem(userDbKey(user.id),JSON.stringify(localData()))}catch{}
-      if(navigator.onLine)await syncBackup();
     }
     try{await client.auth.signOut({scope:'local'})}catch{}
     localStorage.removeItem('omidBoundUser');
@@ -541,7 +561,22 @@
 
   window.omidCloud={
     savePreferences,saveLanguage,loadLicenses,deleteUser,createActivationCode,requestPasswordReset,loadPasswordResetRequests,getSubscriptionSummary,
-    queueSave(data){if(!user)return;localStorage.setItem('omidBoundUser',user.id);try{if(data&&typeof data==='object'){const json=JSON.stringify(data);localStorage.setItem('omidDB',json);localStorage.setItem(userDbKey(user.id),json)}else localStorage.setItem(userDbKey(user.id),JSON.stringify(localData()));localStorage.setItem(userDbUpdatedKey(user.id),new Date().toISOString())}catch{}clearTimeout(timer);timer=setTimeout(syncBackup,1300)},
+    queueSave(data){
+      // Local-only save. Never change account ownership here and never upload
+      // in the background; server backup is exclusively user-triggered.
+      if(!user||localStorage.getItem('omidBoundUser')!==user.id)return;
+      try{
+        if(data&&typeof data==='object'){
+          const json=JSON.stringify(data);
+          localStorage.setItem('omidDB',json);
+          localStorage.setItem(userDbKey(user.id),json);
+        }else{
+          localStorage.setItem(userDbKey(user.id),JSON.stringify(localData()));
+        }
+        localStorage.setItem(userDbUpdatedKey(user.id),new Date().toISOString());
+        cloudSay('اطلاعات روی همین دستگاه ذخیره شد؛ برای ارسال به سرور، دکمه «شروع ارسال پشتیبان به سرور» را بزن.');
+      }catch{}
+    },
     renewLogin,
     backupNow:syncBackup,restoreNow,redeemCode,signOut,
     getProfile:()=>profile,saveProfile
