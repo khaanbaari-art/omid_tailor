@@ -1,7 +1,7 @@
 /* Khayyary cloud identity, per-account data isolation, 30-day trial and server backup. */
 (() => {
-  const URL = 'https://mptqppomgdlvxlojplzx.supabase.co';
-  const KEY = 'sb_publishable_j412bhiD-PTPoI9DChLi5g_NBJd_NjS';
+  const URL = 'https://eidhxcjyrvtzccbopfco.supabase.co';
+  const KEY = 'sb_publishable_XBfKf7h3XOCv6ohNwhkeFg_s5AUlhFE';
   const $ = id => document.getElementById(id);
   const client = window.supabase?.createClient(URL, KEY, {
     auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
@@ -60,8 +60,9 @@
     try{
       cloudSay('آماده‌سازی و فشرده‌سازی اطلاعات...');const payload=await packBackup(localData());
       cloudSay('در حال ارسال پشتیبان به سرور...');
-      const {error}=await client.from('omid_backups').upsert({user_id:user.id,payload,updated_at:new Date().toISOString()},{onConflict:'user_id'});
+      const {data,error}=await client.rpc('omid_save_backup',{p_payload:payload});
       if(error)throw error;
+      if(!data?.saved)throw new Error('سرور ذخیره شدن پشتیبان را تأیید نکرد.');
       cloudSay('پشتیبان سرور با موفقیت به‌روز شد · '+new Date().toLocaleString('fa-IR'));return true;
     }catch(e){cloudSay('ذخیره در سرور ناموفق بود: '+(e.message||'خطای اتصال'));return false}
     finally{busy=false}
