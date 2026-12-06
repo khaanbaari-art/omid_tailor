@@ -34,6 +34,9 @@ jobs:
       - name: Validate application JavaScript
         run: node --check www/app.js && node --check www/cloud.js && node --check www/features.js && node --check www/printer.js
 
+      - name: Exclude server integration from local APK
+        run: rm -f www/cloud.js
+
       - name: Build Google Login Bundle
         run: npm run build
 
