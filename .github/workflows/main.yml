@@ -10,6 +10,7 @@ on:
       - feature/version-2-1
       - fix/secure-backup-history
       - fix/manual-server-backup-isolation-20261206
+      - fix/temporary-local-only-no-supabase-20261207
 
 jobs:
   build:
