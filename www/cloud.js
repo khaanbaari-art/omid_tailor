@@ -242,13 +242,17 @@
       const syncedAt=Date.parse(localStorage.getItem(userDbSyncedKey(accountId))||'')||0;
       const localHasData=hasLocalData(local);
       const remoteIsNewer=remoteAt>localAt&&remoteAt>syncedAt;
-      if((!bound&&!localHasData)||remoteIsNewer){
-        let restoreRemote=!localHasData;
+      const remoteSnapshot=await unpackBackup(data.payload);
+      const remoteHasData=hasLocalData(remoteSnapshot);
+      // A cached but empty local database must never block restoring a real cloud backup.
+      // Only offer replacement when this device already contains records and the cloud copy is newer.
+      if((!localHasData&&remoteHasData)||(localHasData&&remoteIsNewer)){
+        let restoreRemote=!localHasData&&remoteHasData;
         if(localHasData&&remoteIsNewer){
           restoreRemote=confirm('یک پشتیبان تازه‌تر روی سرور وجود دارد. برای بازیابی نسخه تازه‌تر «تأیید» و برای نگه‌داشتن اطلاعات همین دستگاه «لغو» را بزن.');
         }
         if(restoreRemote){
-          const restored=await unpackBackup(data.payload);
+          const restored=remoteSnapshot;
           if(!isCurrent())return;
           localStorage.setItem('omidDB',JSON.stringify(restored));
           window.omidReplaceDB?.(restored);
