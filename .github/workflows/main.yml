@@ -8,6 +8,7 @@ on:
       - khayyary-commercial-redesign
       - feature/version-2-1
       - fix/secure-backup-history
+      - fix/manual-server-backup-isolation-20261206
 
 jobs:
   build:
