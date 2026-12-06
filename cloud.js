@@ -1,7 +1,7 @@
 /* Khayyary cloud identity, per-account data isolation, 30-day trial and server backup. */
 (() => {
-  const URL = 'https://mptqppomgdlvxlojplzx.supabase.co';
-  const KEY = 'sb_publishable_j412bhiD-PTPoI9DChLi5g_NBJd_NjS';
+  const URL = 'https://eidhxcjyrvtzccbopfco.supabase.co';
+  const KEY = 'sb_publishable_XBfKf7h3XOCv6ohNwhkeFg_s5AUlhFE';
   const $ = id => document.getElementById(id);
   const client = window.supabase?.createClient(URL, KEY, {
     auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
