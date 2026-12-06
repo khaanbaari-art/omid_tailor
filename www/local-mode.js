@@ -1,4 +1,4 @@
-/* Temporary local-only mode: Supabase auth, sync and server backup are not loaded. */
+/* Temporary local-only mode: account login, online sync and server backup are not loaded. */
 /* This mode is intentionally reversible; server-side data remains untouched. */
 (() => {
   const $ = id => document.getElementById(id);
