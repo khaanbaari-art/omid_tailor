@@ -294,6 +294,8 @@
       return;
     }
     if(loadedUserId===sessionUser.id&&document.body.classList.contains('authenticated'))return;
+    // Prevent the auth event and the explicit post-login handoff from loading the same account twice.
+    if(activeLoadUserId===sessionUser.id)return;
     activeLoadUserId=sessionUser.id;
     try{
       await loadAccount(epoch);
@@ -325,8 +327,10 @@
           refresh_token:data.session.refresh_token
         });
         if(sessionError)throw sessionError;
-        say(authMode==='signup'?'حساب ساخته شد. در حال ورود...':'ورود موفق بود.');
-        // The auth state listener handles the new session exactly once.
+        if(!sessionData?.session)throw new Error('نشست ورود ساخته نشد. دوباره تلاش کن.');
+        say(authMode==='signup'?'حساب ساخته شد. در حال ورود به برنامه...':'ورود موفق بود. در حال باز کردن حساب...');
+        // Explicitly hand the confirmed session to the account loader. The listener remains as a fallback.
+        await onSession(sessionData.session);
       }else if(data?.created){
         say('حساب ساخته شد. اکنون از گزینه ورود استفاده کن.');
         setAuthMode('login');
