@@ -179,8 +179,21 @@
       const digest=await crypto.subtle.digest('SHA-256',encoded);
       const checksum=Array.from(new Uint8Array(digest)).map(v=>v.toString(16).padStart(2,'0')).join('');
       if(user?.id!==syncUserId||localStorage.getItem('omidBoundUser')!==syncUserId)return false;
-      const {data:saveResult,error}=await client.rpc('omid_store_backup',{p_payload:payload,p_checksum:checksum});
-      if(error)throw error;
+      // Pin this upload to the exact account token captured above. If the
+      // customer switches accounts while the request is in flight, the
+      // snapshot still cannot be sent using the next account's session.
+      const response=await fetch(URL+'/rest/v1/rpc/omid_store_backup',{
+        method:'POST',
+        headers:{
+          apikey:KEY,
+          Authorization:'Bearer '+sessionData.session.access_token,
+          'Content-Type':'application/json'
+        },
+        body:JSON.stringify({p_payload:payload,p_checksum:checksum})
+      });
+      let saveResult=null;
+      try{saveResult=await response.json()}catch{}
+      if(!response.ok)throw new Error(saveResult?.message||saveResult?.error||('HTTP '+response.status));
       if(!saveResult?.ok)throw new Error('تأیید ذخیره پشتیبان از سرور دریافت نشد.');
       if(user?.id!==syncUserId)return false;
       localStorage.setItem(userDbSyncedKey(syncUserId),new Date().toISOString());
