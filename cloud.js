@@ -60,8 +60,9 @@
     try{
       cloudSay('آماده‌سازی و فشرده‌سازی اطلاعات...');const payload=await packBackup(localData());
       cloudSay('در حال ارسال پشتیبان به سرور...');
-      const {error}=await client.from('omid_backups').upsert({user_id:user.id,payload,updated_at:new Date().toISOString()},{onConflict:'user_id'});
+      const {data,error}=await client.rpc('omid_save_backup',{p_payload:payload});
       if(error)throw error;
+      if(!data?.saved)throw new Error('سرور ذخیره شدن پشتیبان را تأیید نکرد.');
       cloudSay('پشتیبان سرور با موفقیت به‌روز شد · '+new Date().toLocaleString('fa-IR'));return true;
     }catch(e){cloudSay('ذخیره در سرور ناموفق بود: '+(e.message||'خطای اتصال'));return false}
     finally{busy=false}
