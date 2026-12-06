@@ -562,7 +562,7 @@ function translate(root){
   const original=originalText.get(n),trimmed=original.trim();
   if(!trimmed)continue;
   const value=lang==='en'?tr(trimmed):trimmed;
-  if(value!==trimmed)n.nodeValue=original.replace(trimmed,value);else if(lang==='fa')n.nodeValue=original;
+  if(value!==trimmed)n.nodeValue=original.replace(trimmed,value);else if(lang==='fa'&&n.nodeValue!==original)n.nodeValue=original;
  }
  root.querySelectorAll?.('input,textarea,[aria-label],[title]').forEach(e=>{
   if(e.closest('#authGate'))return;
