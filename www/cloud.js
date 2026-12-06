@@ -272,8 +272,14 @@
     if(window.render)window.render();
   }
   async function onSession(session){
-    const epoch=++sessionEpoch;
     const sessionUser=session?.user||null;
+    // Supabase emits SIGNED_IN after setSession. submitAuth also hands the same
+    // confirmed session to this function directly. Ignore that duplicate event
+    // BEFORE incrementing sessionEpoch, otherwise it invalidates the active
+    // loadAccount() request and leaves the login screen stuck forever.
+    if(sessionUser && activeLoadUserId===sessionUser.id){user=sessionUser;return}
+    if(sessionUser && loadedUserId===sessionUser.id && document.body.classList.contains('authenticated')){user=sessionUser;return}
+    const epoch=++sessionEpoch;
     user=sessionUser;
     if(!sessionUser){
       activeLoadUserId=null;loadedUserId=null;
@@ -293,9 +299,6 @@
       gate(true,!!localStorage.getItem('khayyaryExpiredUser'));
       return;
     }
-    if(loadedUserId===sessionUser.id&&document.body.classList.contains('authenticated'))return;
-    // Prevent the auth event and the explicit post-login handoff from loading the same account twice.
-    if(activeLoadUserId===sessionUser.id)return;
     activeLoadUserId=sessionUser.id;
     try{
       await loadAccount(epoch);
