@@ -1,4 +1,5 @@
 name: Khayyary Android APK
+# Keep Android build validation enabled for the manual-backup isolation patch.
 
 on:
   workflow_dispatch:
