@@ -1,4 +1,4 @@
-/* Temporary local-only mode: account login, online sync and server backup are not loaded. */
+/* Local-only mode: this app runs on this device without account login or online sync. */
 /* This mode is intentionally reversible; server-side data remains untouched. */
 (() => {
   const $ = id => document.getElementById(id);
